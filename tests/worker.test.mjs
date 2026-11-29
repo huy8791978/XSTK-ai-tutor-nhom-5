@@ -418,9 +418,10 @@ test('every generated multiple-choice set must pick the option its own solution 
   assert.ok(!text('practice', { kind: 'essay', topic: 'x' }).includes('KHỚP với kết quả của lời giải')); // essays have no options
 });
 
-test('a lesson checks its formulas against the course map', () => {
+test('a lesson checks its formulas against the course, without the whole course map', () => {
   const s = buildRequest('lesson', { name: 'phân phối chuẩn', topic: 'x' }).body.contents[0].parts[0].text;
-  assert.ok(s.includes('Đối chiếu MỌI công thức') && s.includes('## Bài 3'));
+  assert.ok(s.includes('Đối chiếu MỌI công thức') && s.includes('\\varphi(x)=\\frac{1}{\\sqrt{2\\pi}}'));
+  assert.ok(!s.includes('## Bài 3')); // the 10 KB map made a lesson run past 2 minutes and Gemini timed out
 });
 
 test('reflect comments on the student\'s own answer to the opening question', () => {
