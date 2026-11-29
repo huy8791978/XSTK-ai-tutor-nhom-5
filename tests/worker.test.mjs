@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { admit, settle, estimateTokens, pacificDay } from '../worker/limits.js';
 import { buildRequest, extractJson } from '../worker/prompts.js';
+import { FORMULA_BY_NAME } from '../worker/spoken.js';
 
 const empty = { window: [], day: '', dayCount: 0 };
 const L = { rpm: 3, tpm: 1000, rpd: 5 };
@@ -402,6 +403,14 @@ test('mathNotes for a spoken formula follows the by-name rule: the whole chain, 
   assert.ok(s.includes('GỌI TÊN') && s.includes('KHÔNG dài dòng'));
   assert.ok(s.includes('Muốn sử dụng bảng phân phối chuẩn, ta chuẩn hoá:') && s.includes('$\\displaystyle')); // lead-in and formula on one line
   assert.ok(!buildRequest('mathNotes', { kind: 'document', text: 'x' }).body.contents[0].parts[0].text.includes('GỌI TÊN'));
+});
+
+test('the model mean interval uses s, not σ, when σ² is unknown and n ≥ 30', () => {
+  for (const lang of ['vi', 'en']) {
+    const s = FORMULA_BY_NAME[lang];
+    assert.ok(!/n \\ge 30\$ (hoặc|or)/.test(s), lang); // «n ≥ 30 or σ² known» with σ in the formula is wrong
+    assert.ok(s.includes('z_{\\alpha/2}\\frac{s}{\\sqrt{n}}'), lang);
+  }
 });
 
 test('mathNotes for a spoken formula writes exactly what the tutor read back, when given', () => {

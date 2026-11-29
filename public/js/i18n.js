@@ -238,7 +238,7 @@ const DICT = {
   'Lỗ hổng kiến thức': 'Knowledge gaps', 'Sai lầm trong buổi vấn đáp': 'Mistakes in this oral exam', 'Cần làm tiếp': 'Next steps', 'Câu trước': 'Previous',
   'Chọn một chủ đề rồi bấm "Bắt đầu vấn đáp". Gia sư sẽ mở đầu bằng một tình huống thực tế, rồi hỏi sâu dần qua 4 giai đoạn.': 'Pick a topic and press "Start oral exam". The tutor opens with a real-life situation, then goes deeper through 4 stages.',
   // mind map
-  'AI vẽ bản đồ': 'AI draws a map', 'Bản đồ toàn môn': 'Whole-course map', 'Mở hết': 'Expand all', 'Vừa khung': 'Fit', 'Bản đồ tư duy tương tác': 'Interactive mind map',
+  'AI vẽ bản đồ': 'AI draws a map', 'Hãy nhập chủ đề, hoặc bấm «Bản đồ toàn môn».': 'Type a topic, or press «Whole-course map».','Bản đồ toàn môn': 'Whole-course map', 'Mở hết': 'Expand all', 'Vừa khung': 'Fit', 'Bản đồ tư duy tương tác': 'Interactive mind map',
   'Ví dụ: Kiểm định giả thuyết về tỉ lệ': 'e.g. Hypothesis test for a proportion', 'AI đang vẽ bản đồ…': 'The AI is drawing the map…', 'Đang tải bản đồ tư duy…': 'Loading the mind map…',
   'AI chưa vẽ được bản đồ. Thử lại.': 'The AI could not draw the map. Try again.', 'Không tải được thư viện bản đồ tư duy. Kiểm tra kết nối mạng rồi tải lại trang.': 'Could not load the mind-map library. Check your connection and reload.',
   // stats & profile

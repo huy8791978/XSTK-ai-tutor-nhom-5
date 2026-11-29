@@ -66,7 +66,7 @@ export function render(root) {
       h('div.qtable', { role: 'table', 'aria-label': 'Bảng phân vị' },
         h('div.qt-row', { role: 'row' }, h('span', { role: 'columnheader' }, 'α'), ...ALPHAS.map((a) => h('span', { role: 'columnheader' }, vn(a, 3)))),
         h('div.qt-row', { role: 'row' }, h('span', { role: 'rowheader' }, D.sym(dfs)), ...ALPHAS.map((a) => h('span', { role: 'cell', 'data-hl': mode === 'q' && Math.abs(a - right) < 1e-9 ? '' : null }, vn(D.q(a, dfs), 3))))),
-      dist === 'z' ? h('p.muted', { style: 'margin-top:8px' }, t('Giáo trình làm tròn: z₀,₀₅ ≈ 1,65; z₀,₀₂₅ ≈ 1,96; z₀,₀₀₅ ≈ 2,58.')) : null);
+      ...(dist === 'z' ? [h('p.muted', { style: 'margin-top:8px' }, t('Giáo trình làm tròn: z₀,₀₅ ≈ 1,65; z₀,₀₂₅ ≈ 1,96; z₀,₀₀₅ ≈ 2,58.'))] : []));
   };
   const show = (msg) => { board.replaceChildren(h('div.error', { role: 'alert' }, msg)); plot.replaceChildren(); table.replaceChildren(); };
   [k1, k2, xIn, aIn].forEach((el) => el.addEventListener('input', paint));

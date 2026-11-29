@@ -1,5 +1,5 @@
 // Interactive mind map (markmap): click a node to fold/unfold, drag to pan, pinch/scroll to zoom. KaTeX inside nodes.
-import { h, run, loading } from '../ui.js';
+import { h, run, loading, toast } from '../ui.js';
 import { ai } from '../api.js';
 import { plainMath } from '../md.js';
 import { COURSE, COURSE_EN } from '../course-map.js';
@@ -76,7 +76,7 @@ export function render(root) {
   };
   bMake.onclick = () => {
     const t = input.value.trim();
-    if (!t) { input.focus(); return; }
+    if (!t) { input.focus(); return toast('Hãy nhập chủ đề, hoặc bấm «Bản đồ toàn môn».'); }
     run(bMake, status, async () => {
       const d = await ai('mindmap', { topic: t });
       if (!d.markdown) throw new Error('AI chưa vẽ được bản đồ. Thử lại.');

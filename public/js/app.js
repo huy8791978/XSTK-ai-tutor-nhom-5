@@ -32,6 +32,11 @@ const ROUTES = {
   'giong-noi': voice, 'cong-thuc': formula, 'thong-ke': mistakes, 'ban-do': mindmap, 'dien-dan': forum, 'ho-so': profile,
 };
 const routeKey = () => location.hash.slice(1).split('?')[0];
+// Phone bottom bar scrolls sideways: fade its right edge until the last item is in view, so it reads as "more →".
+const navEl = document.querySelector('.nav');
+const navEnd = () => navEl?.classList.toggle('at-end', navEl.scrollLeft + navEl.clientWidth >= navEl.scrollWidth - 2);
+navEl?.addEventListener('scroll', navEnd, { passive: true });
+addEventListener('resize', navEnd);
 const ORDER = Object.keys(ROUTES);
 const view = document.querySelector('[data-view]');
 const title = document.querySelector('[data-title]');
@@ -51,6 +56,7 @@ function go() {
   title.textContent = mod.meta.title; lede.textContent = mod.meta.lede;
   document.title = `${tr(mod.meta.title)} · AI Classroom`;
   document.querySelector('.nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  navEnd();
   // Each feature keeps its own pane, hidden while you are elsewhere, so work in progress survives switching.
   // Pages showing shared or freshly computed data are rebuilt on every visit.
   if (current) { scrollY[current] = window.scrollY; panes[current].hidden = true; }
