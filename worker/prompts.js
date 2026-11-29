@@ -176,7 +176,7 @@ Trả JSON: {"stage": "Trải nghiệm|Hình thành|Củng cố|Vận dụng", "
 - Củng cố: 3 câu trắc nghiệm nhận diện/vận dụng trực tiếp trong trường hợp đơn giản, đặc trưng${theorem ? '' : ', và thể hiện khái niệm trong ngữ cảnh khác'}.
 - Vận dụng: 1 bài toán thực tiễn/phức hợp hơn, có chiến lược (không lộ đáp án) và lời giải 4 bước Polya.
 - Củng cố: mỗi câu BẮT BUỘC có đủ 4 phương án trong "options". ${KEY_CHECK}
-- Đối chiếu MỌI công thức, kí hiệu và định nghĩa với giáo trình; giữ đúng kí hiệu giáo trình (ví dụ hàm mật độ chuẩn tắc $\\varphi(x)=\\frac{1}{\\sqrt{2\\pi}}e^{-x^2/2}$, khác hàm mật độ của $N(\\mu;\\sigma^2)$; nhị thức $E(X)=np$, $V(X)=npq$; Poisson $E(X)=V(X)=\\lambda$).
+- Đối chiếu MỌI công thức, kí hiệu và định nghĩa với giáo trình; giữ đúng kí hiệu giáo trình (ví dụ hàm mật độ chuẩn tắc $\\varphi(x)=\\frac{1}{\\sqrt{2\\pi}}e^{-x^2/2}$, khác hàm mật độ của $N(\\mu;\\sigma^2)$; nhị thức $E(X)=np$, $V(X)=npq$; Poisson $E(X)=V(X)=\\lambda$; $\\Phi$ là hàm Laplace $\\Phi(x)=P(0\\le Z\\le x)$, ví dụ $\\Phi(1)=0{,}3413$, $P(Z<x)=0{,}5+\\Phi(x)$, KHÔNG dùng $\\Phi$ cho hàm phân phối tích luỹ).
 Trả JSON: {"name": "...", "topic": "<chủ đề>",
 "experience": {"situation": "<tình huống, markdown>", "question": "<câu hỏi cho sinh viên>", "insight": "<điều rút ra sau trải nghiệm>", "viz": <viz hoặc null>},
 ${formation},

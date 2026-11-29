@@ -422,6 +422,7 @@ test('a lesson checks its formulas against the course, without the whole course 
   const s = buildRequest('lesson', { name: 'phân phối chuẩn', topic: 'x' }).body.contents[0].parts[0].text;
   assert.ok(s.includes('Đối chiếu MỌI công thức') && s.includes('\\varphi(x)=\\frac{1}{\\sqrt{2\\pi}}'));
   assert.ok(!s.includes('## Bài 3')); // the 10 KB map made a lesson run past 2 minutes and Gemini timed out
+  assert.ok(s.includes('hàm Laplace') && s.includes('0{,}3413')); // a live lesson used Φ(1) = 0,8413 (the CDF), not the course's Laplace Φ
 });
 
 test('reflect comments on the student\'s own answer to the opening question', () => {
