@@ -3,6 +3,7 @@
 // their choice meanwhile) or until they press «Hoàn thành».
 import { h, smooth, rich, run, toast } from '../ui.js';
 import { ai } from '../api.js';
+import { plainMath } from '../md.js';
 import { odometer } from '../viz.js';
 import { addSession } from '../profile.js';
 import { QUIZ_LEVELS, QUIZ_SIZE } from '../topics.js';
