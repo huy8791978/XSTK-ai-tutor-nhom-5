@@ -5,6 +5,11 @@
 export const modelList = (value, fallback) => String(value || fallback).split(',').map((s) => s.trim()).filter(Boolean);
 
 /** How long to skip a model after this HTTP status (ms), or 0 to try it again next time. */
+// One Gemini call may hang for minutes: cut it and try the next model; start no new model after TRY_UNTIL_MS,
+// so the answer (or a clear error) reaches the browser before its own deadline (AI_TIMEOUT_MS in public/js/api.js).
+export const CALL_TIMEOUT_MS = 60_000;
+export const TRY_UNTIL_MS = 80_000;
+
 export function benchFor(status) {
   if (status === 429) return 60_000; // quota is per minute (or per day: it simply gets benched again)
   if (status === 403 || status === 404) return 10 * 60_000; // no access / model does not exist

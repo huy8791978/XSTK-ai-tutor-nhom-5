@@ -1,13 +1,13 @@
 // Interactive distribution tables: the Laplace function Φ(x), Student t, χ² and Fisher F, read both ways
 // (value → probability, α → upper quantile), the area drawn on the curve, and the printed table row for the chosen df.
 import { h } from '../ui.js';
-import { tr as t } from '../i18n.js';
+import { tr as t, dec } from '../i18n.js';
 import { densityPlot } from '../viz.js';
 import { laplace, normPdf, zUpper, tUpper, chiUpper, fUpper, tCdf, chi2Cdf, fCdf, tPdf, chi2Pdf, fPdf } from '../statlib.js';
 
 export const meta = { title: 'Bảng tra phân phối', lede: 'Tra hàm Laplace Φ(x), phân vị Student, χ² và Fisher như bảng in cuối giáo trình, nhưng thấy được diện tích trên đồ thị.\nKết quả tính chính xác bằng máy, không dùng AI.' };
 
-export const vn = (x, d = 4) => (Number.isFinite(x) ? String(+x.toFixed(d)).replace('.', ',').replace('-', '−') : '—');
+export const vn = (x, d = 4) => (Number.isFinite(x) ? dec(+x.toFixed(d)).replace('-', '−') : '—');
 const num = (el) => Number(String(el.value).replace(',', '.'));
 const ALPHAS = [0.1, 0.05, 0.025, 0.01, 0.005];
 
@@ -24,8 +24,8 @@ export function render(root) {
   const modes = h('div.chips', { role: 'group', 'aria-label': 'Cách tra' });
   const k1 = h('input', { type: 'number', id: 'bt-k1', min: 1, max: 500, step: 1, value: 10, inputmode: 'numeric' });
   const k2 = h('input', { type: 'number', id: 'bt-k2', min: 1, max: 500, step: 1, value: 12, inputmode: 'numeric' });
-  const xIn = h('input', { type: 'text', id: 'bt-x', value: '1,96', inputmode: 'decimal' });
-  const aIn = h('input', { type: 'text', id: 'bt-a', value: '0,05', inputmode: 'decimal' });
+  const xIn = h('input', { type: 'text', id: 'bt-x', value: dec('1.96'), inputmode: 'decimal' });
+  const aIn = h('input', { type: 'text', id: 'bt-a', value: dec('0.05'), inputmode: 'decimal' });
   const f1 = h('label.field', { for: k1.id }, h('span', {}, 'Bậc tự do k (k₁)'), k1);
   const f2 = h('label.field', { for: k2.id }, h('span', {}, 'Bậc tự do k₂'), k2);
   const fx = h('label.field', { for: xIn.id }, h('span', {}, 'Giá trị x'), xIn);
@@ -56,7 +56,7 @@ export function render(root) {
       marks: [{ x, label: `x = ${vn(x)}` }], ticks: dist === 'z' ? [-3, -2, -1, 0, 1, 2, 3].map((v) => ({ x: v, label: vn(v) })) : [], label: D.name }),
     h('figcaption', {}, `${t(D.name)}: ${t('phần tô đỏ là diện tích bên phải x, bằng')} ${vn(right)}`));
     const rows = dist === 'z'
-      ? [['Φ(x)', 'P{0 ≤ Z ≤ x}', laplace(x)], ['P(Z < x)', '0,5 + Φ(x)', 0.5 + laplace(x)], ['P(Z > x)', '0,5 − Φ(x)', right]]
+      ? [['Φ(x)', 'P{0 ≤ Z ≤ x}', laplace(x)], ['P(Z < x)', `${dec(0.5)} + Φ(x)`, 0.5 + laplace(x)], ['P(Z > x)', `${dec(0.5)} − Φ(x)`, right]]
       : [['P(X < x)', 'Diện tích bên trái', 1 - right], ['P(X > x)', 'Diện tích bên phải (α)', right]];
     board.replaceChildren(
       h('div.row.top-tier', {}, h('b', {}, mode === 'q' ? D.sym(dfs) : 'x'), h('span', {}, mode === 'q' ? `${t('Phân vị trên mức')} α = ${vn(right)}` : t('Giá trị đã nhập')), h('em', {}, vn(x))),

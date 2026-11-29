@@ -3,7 +3,7 @@
 import { h, rich } from '../ui.js';
 import { stepRail, untouched } from '../steprail.js';
 import { dataRows } from '../datarows.js';
-import { tr as t } from '../i18n.js';
+import { tr as t, dec } from '../i18n.js';
 import { densityPlot } from '../viz.js';
 import { vn } from './tables.js';
 import { describe, normPdf, tPdf, chi2Pdf, fPdf, testMean, testProp, testVar, testTwoMeans, testTwoProps, testTwoVars } from '../statlib.js';
@@ -39,7 +39,7 @@ export function render(root) {
         const set = (k, v) => {
           const el = fields.querySelector(`[name="${k}"]`);
           if (!el) return;
-          el.value = String(+v.toFixed(6)).replace('.', ',');
+          el.value = dec(+v.toFixed(6));
           el.classList.add('filled'); setTimeout(() => el.classList.remove('filled'), 1200); // show which fields changed
         };
         set('n', d.n); set('xbar', d.mean); set('s', d.s); set('s2', d.s2);
@@ -97,7 +97,7 @@ export function render(root) {
   }
   tail.onchange = paint; alpha.onchange = paint;
   buildFields(); paint();
-  addEventListener('langchange', paint); // the 4 steps are built with tr()
+  addEventListener('langchange', () => { [...alpha.options].forEach((o) => { o.textContent = vn(Number(o.value), 2); }); paint(); }); // steps use tr(), α labels the decimal sign
 
   root.append(
     h('div', { style: 'margin-bottom:22px' }, chips),

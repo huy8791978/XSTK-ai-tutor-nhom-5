@@ -3,7 +3,7 @@ import { admit, settle, estimateTokens } from './limits.js';
 import { buildRequest, extractJson, wrongLanguage, LANGUAGE_RETRY, proseLeaves } from './prompts.js';
 import { validatePost, validateReport, FORUM_TOPICS, signMod, verifyMod, sameText, MOD_TTL } from './forum.js';
 import { buildTts, ttsAudio } from './tts.js';
-import { modelList, benchFor, usable, thinkingFor, AI_MODELS, TTS_MODELS } from './models.js';
+import { modelList, benchFor, usable, thinkingFor, AI_MODELS, TTS_MODELS, CALL_TIMEOUT_MS, TRY_UNTIL_MS } from './models.js';
 import { LiveRelay, orderLive, LIVE_MODELS, LIVE_URL } from './live.js';
 
 const json = (data, status = 200, headers = {}) =>
@@ -110,7 +110,9 @@ async function inLanguage(env, ctx, task, data, lang) {
  */
 async function callModels(env, ctx, body, tokens, think) {
   let wait = Infinity, lastStatus = 0;
+  const start = Date.now();
   for (const model of usable(modelList(env.GEMINI_MODELS, AI_MODELS), aiBenched, Date.now())) {
+    if (Date.now() - start > TRY_UNTIL_MS) break; // no time left for another model before the browser gives up
     const limiter = env.LIMITER.get(env.LIMITER.idFromName(`model:${model}`));
     const slot = await limiter.acquire('-', tokens, true);
     if (!slot.ok) { wait = Math.min(wait, slot.retryAfter); continue; } // our cap for this model: try the next one
@@ -235,8 +237,10 @@ export class Limiter extends DurableObject {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-goog-api-key': this.env.GEMINI_API_KEY },
         body: JSON.stringify(body),
+        signal: AbortSignal.timeout(CALL_TIMEOUT_MS), // a hung call becomes a network error (0): the next model is tried
       });
-      return { status: res.status, data: await res.json().catch(() => ({})) };
+      const data = await res.json().catch((e) => (e?.name === 'TimeoutError' ? null : {}));
+      return data ? { status: res.status, data } : { status: 0, data: {} }; // cut mid-body: not an empty success
     } catch {
       return { status: 0, data: {} };
     }

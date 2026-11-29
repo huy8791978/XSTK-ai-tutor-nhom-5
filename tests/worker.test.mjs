@@ -405,6 +405,19 @@ test('mathNotes for a spoken formula follows the by-name rule: the whole chain, 
   assert.ok(!buildRequest('mathNotes', { kind: 'document', text: 'x' }).body.contents[0].parts[0].text.includes('GỌI TÊN'));
 });
 
+test('grading says plainly when the final answer is wrong and caps the score', () => {
+  const s = buildRequest('grade', { problem: 'P(tổng = 7)?', answer: 'P = 7/36' }).body.contents[0].parts[0].text;
+  assert.ok(s.includes('Đáp số cuối chưa đúng') && s.includes('tối đa 6/10'));
+  assert.ok(s.includes('KHÔNG nêu đáp số đúng')); // the student still finds the answer: the tutor does not give it away
+});
+
+test('the Worker gives up on Gemini before the browser gives up on the Worker', async () => {
+  const { CALL_TIMEOUT_MS, TRY_UNTIL_MS } = await import('../worker/models.js');
+  const { AI_TIMEOUT_MS } = await import('../public/js/api.js');
+  assert.ok(CALL_TIMEOUT_MS >= 45_000, 'a long exercise set still has time to finish');
+  assert.ok(TRY_UNTIL_MS + CALL_TIMEOUT_MS + 5_000 <= AI_TIMEOUT_MS, 'the last model tried still answers in time');
+});
+
 test('the model mean interval uses s, not σ, when σ² is unknown and n ≥ 30', () => {
   for (const lang of ['vi', 'en']) {
     const s = FORMULA_BY_NAME[lang];

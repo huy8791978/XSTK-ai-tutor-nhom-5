@@ -4,6 +4,8 @@
 const KEY = 'xstk.lang';
 let lang = (() => { try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'vi'; } catch { return 'vi'; } })();
 export const getLang = () => lang;
+/** A number as text: decimal comma in Vietnamese, decimal point in English. */
+export const dec = (x, l = lang) => (l === 'en' ? String(x) : String(x).replace('.', ','));
 
 const DICT = {
   // voice commands
@@ -264,7 +266,7 @@ const DICT = {
   '← Tất cả bài viết': '← All posts', 'Trả lời': 'Reply', 'Viết câu trả lời của bạn…': 'Write your reply…', 'Gửi trả lời': 'Send reply', 'Đang gửi…': 'Sending…', 'Đang tải bài viết…': 'Loading the post…',
   'Xoá': 'Delete', 'Xoá bài này?': 'Delete this post?', 'Đã xoá.': 'Deleted.', 'Mất kết nối mạng. Thử lại sau.': 'Network lost. Try again later.',
   // errors
-  'AI đang suy nghĩ…': 'The AI is thinking…', 'Đã có lỗi xảy ra. Vui lòng thử lại.': 'Something went wrong. Please try again.', 'Mất kết nối mạng. Kiểm tra Internet rồi thử lại.': 'Network lost. Check your connection and try again.',
+  'AI đang suy nghĩ…': 'The AI is thinking…', 'Đã có lỗi xảy ra. Vui lòng thử lại.': 'Something went wrong. Please try again.', 'Mất kết nối mạng. Kiểm tra Internet rồi thử lại.': 'Network lost. Check your connection and try again.', 'AI trả lời quá lâu. Bấm thử lại.': 'The AI is taking too long. Press again to retry.',
   'AI trả về dữ liệu trống. Bấm thử lại.': 'The AI returned nothing. Try again.', 'Không đọc được tệp.': 'Could not read the file.', 'Không có lời giải.': 'No solution available.',
   'Biểu đồ cột': 'Bar chart', 'Biểu đồ Venn': 'Venn diagram', 'Cách bấm máy CASIO fx-580VN X': 'CASIO fx-580VN X key steps',
   'Bảng Galton: các viên bi rơi ngẫu nhiên tạo thành phân phối gần chuẩn': 'Galton board: random balls form a near-normal distribution',

@@ -2,6 +2,7 @@
 // The problem and the work (image/PDF/Word, OCR by Gemini) are entered once on the left; each step keeps its result.
 import { h, icon, rich, list, run, POLYA, polyaGuide, toast, casio } from '../ui.js';
 import { ai } from '../api.js';
+import { dec } from '../i18n.js';
 import { uploader, readButton } from '../uploader.js';
 import { mathField } from '../mathinput.js';
 import { chart, odometer, galton } from '../viz.js';
@@ -208,4 +209,4 @@ export function solveView(d) {
 }
 
 export const mistakes = (ms) => h('div', {}, ...ms.map((m) => h('div.mistake', {}, h('div.tags', {}, h('span.tag', {}, m.type || 'Lỗi'), m.topic ? h('span.tag.topic', {}, m.topic) : null), rich(m.detail))));
-const fmt = (x) => String(x ?? '—').replace('.', ',');
+const fmt = (x) => dec(x ?? '—');

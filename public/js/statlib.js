@@ -1,6 +1,7 @@
 // Exact statistics for the course (no AI): distribution functions, upper quantiles as the printed tables use them
 // (z_α, t_α(k), χ²_α(k), F_α(k1;k2) leave α to their RIGHT), descriptive statistics and the hypothesis tests of
 // Bài 6–7 written exactly as in the lecturer's slides. Pure and unit-tested (tests/statlib.test.mjs).
+import { dec } from './i18n.js';
 
 // ---- Special functions
 const G = [676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
@@ -147,7 +148,7 @@ const sym = (dist, df) => ({ z: (a) => `z_{${a}}`, t: (a) => `t_{${a}}(${df})` }
 /** Symmetric (Z or T) decision as in the slides. */
 function symmetric(dist, stat, alpha, tail, df) {
   const q = (a) => (dist === 'z' ? zUpper(a) : tUpper(a, df)), S = sym(dist, df);
-  const fmt = (x) => String(+x.toFixed(4)).replace('.', ',');
+  const fmt = (x) => dec(+x.toFixed(4));
   if (tail === 'two') {
     const crit = q(alpha / 2);
     return { crit, reject: Math.abs(stat) > crit, W: `(-\\infty;-${S('\\alpha/2')})\\cup(${S('\\alpha/2')};+\\infty)=(-\\infty;-${fmt(crit)})\\cup(${fmt(crit)};+\\infty)` };
@@ -181,7 +182,7 @@ export function testProp({ n, k, p0, alpha, tail }) {
 
 /** χ² test (μ unknown) or F test: lo/hi are the lower/upper critical values. */
 function oneSidedPair(stat, tail, loQ, hiQ, alpha, names) {
-  const fmt = (x) => String(+x.toFixed(4)).replace('.', ',');
+  const fmt = (x) => dec(+x.toFixed(4));
   if (tail === 'two') {
     const lo = loQ(1 - alpha / 2), hi = hiQ(alpha / 2);
     return { lo, hi, reject: stat < lo || stat > hi, W: `(-\\infty;${names(`1-\\alpha/2`)})\\cup(${names('\\alpha/2')};+\\infty)=(-\\infty;${fmt(lo)})\\cup(${fmt(hi)};+\\infty)` };

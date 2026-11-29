@@ -69,6 +69,7 @@ Trả JSON: {"topic": "<chủ đề>", "given": ["..."], "find": ["..."], "condi
 ${workSource(p)} Hãy nhận dạng chữ (OCR) bài làm rồi CHẤM ĐIỂM thang 10 theo từng bước.
 ${p.barem ? `BAREM ĐIỂM của giáo viên (chấm đúng theo barem này, mỗi mục barem là một dòng rubric):\n${p.barem}\n` : 'Chưa có barem: tự lập barem hợp lí theo 4 bước Polya.\n'}Bài làm có thể là ảnh chụp, PDF hoặc ảnh viết tay trên bảng (iPad).
 Chỉ chấm và nhận xét bài làm; KHÔNG viết lời giải đúng hoàn chỉnh, KHÔNG nêu đáp số đúng.
+Tự giải để kiểm tra đáp số cuối. Nếu đáp số cuối sai: câu đầu của summary nói rõ «Đáp số cuối chưa đúng», bước kết quả 0 điểm, và tổng điểm tối đa 6/10 dù cách làm đúng phần lớn.
 Trả JSON: {"transcript": "<bài làm đã nhận dạng, dùng LaTeX>", "score": <0-10>, "summary": "...", "rubric": [{"step": "...", "points": <số>, "max": <số>, "comment": "..."}], "strengths": ["..."], "mistakes": [${MISTAKE}], "advice": ["..."]}`,
   }),
   solve: (p) => ({

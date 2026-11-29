@@ -1,7 +1,7 @@
 // Interval estimation (Bài 5) and the sample size needed for a precision ε, step by step as in the slides,
 // computed exactly in the browser (statlib.js). No AI.
 import { h, rich } from '../ui.js';
-import { tr as t } from '../i18n.js';
+import { tr as t, dec } from '../i18n.js';
 import { densityPlot } from '../viz.js';
 import { dataRows } from '../datarows.js';
 import { vn } from './tables.js';
@@ -38,7 +38,7 @@ export function render(root) {
         const set = (k, v) => {
           const el = fields.querySelector(`[name="${k}"]`);
           if (!el) return;
-          el.value = String(+v.toFixed(6)).replace('.', ',');
+          el.value = dec(+v.toFixed(6));
           el.classList.add('filled'); setTimeout(() => el.classList.remove('filled'), 1200); // show which fields changed
         };
         set('n', d.n); set('xbar', d.mean); set('s', d.s); set('s2', d.s2);

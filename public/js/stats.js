@@ -1,4 +1,5 @@
 // Pure profile analytics (unit-tested). Sessions: { serial, at, feature, topic, score (0-10|null), mistakes: [{topic,type,detail}] }
+import { dec } from './i18n.js';
 
 export const FEATURES = {
   tutor: 'Chấm bài', concept: 'Lí thuyết', theorem: 'Định lí', 'practice-mcq': 'Trắc nghiệm', 'practice-essay': 'Tự luận', quiz: 'Mini-game', oral: 'Vấn đáp',
@@ -7,7 +8,7 @@ export const FEATURES = {
 const round1 = (x) => Math.round(x * 10) / 10;
 
 /** Vietnamese decimal: 7.5 → "7,5", 10 → "10". */
-export const fmtScore = (x) => (x == null || Number.isNaN(x) ? '—' : String(round1(x)).replace('.', ','));
+export const fmtScore = (x) => (x == null || Number.isNaN(x) ? '—' : dec(round1(x)));
 
 export const newSerial = (rand = Math.random) => `XS·${String(Math.floor(rand() * 1e6)).padStart(6, '0')}`;
 

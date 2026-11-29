@@ -1,9 +1,10 @@
 // Sample data typed one value per row: xᵢ in its own cell, nᵢ with − / + buttons. Enter goes to the next row,
 // pasting several numbers into a cell splits them into rows. Used by «Thống kê mô tả» and «Kiểm định giả thuyết».
+import { dec } from './i18n.js';
 import { h, icon } from './ui.js';
 import { parseNumbers, collectRows } from './statlib.js';
 
-const show = (v) => String(v).replace('.', ',');
+const show = (v) => dec(v);
 
 /** { el, data() → { xs, ns } (throws «Dòng k: …»), clear() }. onChange runs after every edit. */
 export function dataRows({ freq = true, start = 3, onChange = () => {} } = {}) {

@@ -30,13 +30,14 @@ function speakAll(text, { onStart, onEnd } = {}) {
   for (const s of String(text).match(/(?:[^.!?;\n]|\.(?=\d))+[.!?;]*\s*/g) || []) {
     if (parts.length && (parts.at(-1) + s).length < 900) parts[parts.length - 1] += s; else parts.push(s);
   }
-  let i = 0, started = false;
+  let i = 0, started = false, stopped = false;
   const next = () => {
+    if (stopped) return; // a stopped reading must not report "done" later: that would reset the next question's status
     if (i >= parts.length) { onEnd?.(); return; }
-    speak(parts[i++], { onStart: () => { if (!started) { started = true; onStart?.(); } }, onEnd: next });
+    speak(parts[i++], { onStart: () => { if (!started && !stopped) { started = true; onStart?.(); } }, onEnd: next });
   };
   next();
-  return () => { i = parts.length; stopSpeaking(); };
+  return () => { stopped = true; stopSpeaking(); };
 }
 
 export function render(root) {

@@ -30,3 +30,11 @@ test('row-numbered messages and labels translate', () => {
   assert.equal(t('«x» không phải là số.'), '«x» is not a number.');
   assert.equal(t('Đã chụp 2/3'), 'Taken 2/3');
 });
+
+test('numbers use a decimal comma in Vietnamese and a decimal point in English', async () => {
+  const { dec } = await import('../public/js/i18n.js');
+  assert.equal(dec('0.05', 'vi'), '0,05');
+  assert.equal(dec('0.05', 'en'), '0.05');
+  assert.equal(dec(1.96, 'en'), '1.96');
+  assert.equal(dec('—', 'vi'), '—');
+});

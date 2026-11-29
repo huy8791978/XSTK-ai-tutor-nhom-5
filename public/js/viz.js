@@ -1,11 +1,12 @@
 // Illustrations: distribution charts from AI "viz" specs, the guilloche rosette, the score odometer, a Galton board.
+import { dec } from './i18n.js';
 import { h } from './ui.js';
 import { fmtScore } from './stats.js';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NS = 'http://www.w3.org/2000/svg';
 const num = (x, d) => (Number.isFinite(+x) ? +x : d);
-const vn = (x, p = 3) => String(+(+x).toFixed(p)).replace('.', ',');
+const vn = (x, p = 3) => dec(+(+x).toFixed(p));
 
 function lnFact(n) { let s = 0; for (let i = 2; i <= n; i++) s += Math.log(i); return s; }
 const binom = (n, p, k) => Math.exp(lnFact(n) - lnFact(k) - lnFact(n - k) + k * Math.log(p) + (n - k) * Math.log(1 - p));

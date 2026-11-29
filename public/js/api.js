@@ -5,6 +5,9 @@ export class AIError extends Error {
   constructor(message, retryAfter) { super(message); this.retryAfter = retryAfter; }
 }
 
+// The Worker gives up on Gemini itself well before this; past it the spinner would only spin on.
+export const AI_TIMEOUT_MS = 150_000;
+
 export async function ai(task, payload = {}) {
   await ensureConsent(); // nothing reaches Gemini before the user has agreed
   let res;
@@ -13,8 +16,10 @@ export async function ai(task, payload = {}) {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ task, payload: { ...payload, lang: getLang() } }),
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     });
-  } catch {
+  } catch (e) {
+    if (e?.name === 'TimeoutError') throw new AIError('AI trả lời quá lâu. Bấm thử lại.');
     throw new AIError('Mất kết nối mạng. Kiểm tra Internet rồi thử lại.');
   }
   const body = await res.json().catch(() => ({}));
