@@ -134,7 +134,7 @@ Thứ tự: câu 1–7 LÍ THUYẾT (khái niệm, định nghĩa, tính chất,
 Mỗi câu sinh viên phải đọc và trả lời được trong TỐI ĐA 30 GIÂY: đề 1–2 câu ngắn, số liệu tròn, phép tính nhẩm được hoặc một bước bấm máy, 4 phương án ngắn và cùng dạng (cùng đơn vị, cùng số chữ số), phương án sai là sai lầm hay gặp chứ không vô lí.
 Không lặp ý giữa các câu. Vị trí đáp án đúng phân bố đều A, B, C, D.
 ${KEY_CHECK}
-Trả JSON: {"questions": [{"kind": "Lí thuyết" | "Bài tập" | "Thực tiễn", "topic": "<chủ đề hợp lệ>", "prompt": "<đề>", "options": ["<A>", "<B>", "<C>", "<D>"], "answer": <chỉ số 0-3 của phương án đúng>, "explain": "<1–3 câu: vì sao đúng, công thức hoặc phép tính, vì sao phương án dễ nhầm là sai>"}]}`,
+Trả JSON: {"questions": [{"kind": "Lí thuyết" | "Bài tập" | "Thực tiễn", "topic": "<chủ đề hợp lệ>", "prompt": "<đề>", "options": ["<A>", "<B>", "<C>", "<D>"], "answer": <chỉ số 0-3 của phương án đúng>, "explain": "<1–3 câu: vì sao đúng, công thức hoặc phép tính, vì sao phương án dễ nhầm là sai; KHÔNG nhắc chữ cái A/B/C/D (thứ tự phương án sẽ bị xáo), hãy nhắc chính giá trị của phương án>"}]}`,
     };
   },
   // One new problem like a practice problem the student just did: same chapter and type, only the numbers change.

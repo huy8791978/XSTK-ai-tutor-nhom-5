@@ -225,6 +225,22 @@ test('mini-game keeps only playable questions and scores out of 10', async () =>
   assert.deepEqual(scoreGame([], []), { correct: 0, total: 0, score: 0 });
 });
 
+test('mini-game drops a question with two equal options and shuffles the rest so the key is not always A', async () => {
+  const { cleanQuestions, shuffleOptions } = await import('../public/js/quiz.js');
+  const base = { kind: 'Bài tập', prompt: 'V(X)?', options: ['1', '3', '9', '1,'], answer: 0, explain: 'V = 5 − 4 = 1' };
+  assert.equal(cleanQuestions([base]).length, 0); // «1» and «1,» are the same choice: two right answers
+  const q = cleanQuestions([{ ...base, options: ['1', '3', '9', '2'] }])[0];
+  const seen = new Set();
+  let r = 0;
+  for (let i = 0; i < 40; i++) {
+    const s = shuffleOptions(q, () => ((r = (r * 9301 + 49297) % 233280) / 233280));
+    assert.equal(s.options[s.answer], '1'); // the key follows its option
+    assert.deepEqual([...s.options].sort(), ['1', '2', '3', '9']);
+    seen.add(s.answer);
+  }
+  assert.ok(seen.size >= 3, 'the right option lands in different places');
+});
+
 test('continuous dictation keeps listening through pauses and restarts when the browser stops at one', async () => {
   const made = [];
   class FakeRec { constructor() { made.push(this); } start() {} stop() { this.onend?.(); } }

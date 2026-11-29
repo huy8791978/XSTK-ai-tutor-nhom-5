@@ -6,7 +6,7 @@ import { ai } from '../api.js';
 import { odometer } from '../viz.js';
 import { addSession } from '../profile.js';
 import { QUIZ_LEVELS, QUIZ_SIZE } from '../topics.js';
-import { cleanQuestions, scoreGame, QUIZ_SECONDS } from '../quiz.js';
+import { cleanQuestions, shuffleOptions, scoreGame, QUIZ_SECONDS } from '../quiz.js';
 
 export const meta = { title: 'Mini-game trắc nghiệm', lede: `Chọn độ khó rồi bấm Bắt đầu chơi: bộ ${QUIZ_SIZE} câu từ lí thuyết, bài tập đến liên hệ thực tiễn.\nMỗi câu có ${QUIZ_SECONDS} giây; đáp án hiện khi hết giờ, hoặc ngay khi bạn bấm Hoàn thành.` };
 
@@ -19,7 +19,7 @@ async function makeSet(level) {
     qs = [...qs, ...cleanQuestions(d.questions).filter((q) => !known.has(q.prompt.toLowerCase()))];
   }
   if (qs.length < 10) throw new Error('AI chưa tạo đủ câu hỏi. Bấm Bắt đầu chơi để thử lại.');
-  return qs.slice(0, QUIZ_SIZE);
+  return qs.slice(0, QUIZ_SIZE).map((q) => shuffleOptions(q));
 }
 
 export function render(root) {
