@@ -113,7 +113,7 @@ function game(qs, level, again) {
       h('div.quiz-review', {}, qs.map((q, k) => {
         const p = picks[k], ok = p === q.answer;
         return h('details.quiz-item', {},
-          h('summary', {}, h('b', {}, `Câu ${k + 1}`), h(`span.tag${ok ? '.ok' : ''}`, {}, ok ? 'Đúng' : p == null ? 'Bỏ trống' : 'Sai'), h('span.quiz-sum', {}, q.prompt.replace(/\$[^$]*\$/g, '…').slice(0, 90))),
+          h('summary', {}, h('b', {}, `Câu ${k + 1}`), h(`span.tag${ok ? '.ok' : ''}`, {}, ok ? 'Đúng' : p == null ? 'Bỏ trống' : 'Sai'), h('span.quiz-sum', {}, plainMath(q.prompt.replace(/\$[^$]*\$/g, '…')).slice(0, 90))), // a \% outside $…$ showed raw
           rich(q.prompt),
           h('p', {}, h('strong', {}, 'Bạn chọn: '), p == null ? 'không chọn' : 'ABCD'[p], ' · ', h('strong', {}, 'Đáp án: '), 'ABCD'[q.answer], '. ', rich(q.options[q.answer], 'span')),
           q.explain ? rich(q.explain) : null);
