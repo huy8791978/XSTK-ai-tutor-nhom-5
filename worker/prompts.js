@@ -40,6 +40,8 @@ function workSource(p) {
 }
 
 const MISTAKE =`{"topic": "<chủ đề hợp lệ>", "type": "<loại lỗi hợp lệ>", "detail": "<mô tả ngắn>"}`;
+// A tester met a game question whose explanation computed 0,40 while "answer" pointed at 0,30.
+const KEY_CHECK = 'KIỂM TRA ĐÁP ÁN mỗi câu trước khi trả: tự giải lại, tính ra kết quả cuối, rồi đặt "answer" là chỉ số của phương án KHỚP với kết quả của lời giải (giải thích/lời giải phải đi tới đúng phương án đó); chỉ đúng 1 phương án khớp, các phương án còn lại phải sai.';
 
 const TASKS = {
   // Re-render content already on screen in the other language after the EN/VI switch.
@@ -84,7 +86,8 @@ Các bài phải TƯƠNG TỰ bài mẫu sau (cùng dạng, đổi số liệu v
 ${p.focus.map((f) => `- ${String(f).slice(0, 300)}`).join('\n').slice(0, 1500)}` : ''}${p.files?.length || p.docs?.length ? `
 Bài mẫu nằm trong tệp đính kèm (ảnh/PDF: hãy nhận dạng chữ OCR; Word: văn bản ở cuối). Các bài phải TƯƠNG TỰ bài mẫu đó (cùng dạng, đổi số liệu và bối cảnh); nếu tệp có nhiều bài, lấy đủ các dạng. Chủ đề khi đó theo bài mẫu.` : ''}
 Trả JSON: {"questions": [{"prompt": "...", ${p.kind === 'mcq' ? '"options": ["A","B","C","D"], "answer": <chỉ số 0-3>, ' : ''}"topic": "<chủ đề>", ${POLYA_Q}, "solution": "<lời giải chi tiết 4 bước Polya, markdown>", ${CASIO}, "viz": <viz hoặc null>}]}
-Mỗi câu đi kèm đủ 4 bước giải toán Polya để sinh viên tự củng cố. Bước 1, 2 và 4 là câu hỏi dẫn dắt, TUYỆT ĐỐI không lộ đáp số.`,
+Mỗi câu đi kèm đủ 4 bước giải toán Polya để sinh viên tự củng cố. Bước 1, 2 và 4 là câu hỏi dẫn dắt, TUYỆT ĐỐI không lộ đáp số.${p.kind === 'mcq' ? `
+${KEY_CHECK}` : ''}`,
   }),
   explain: (p) => ({
     text: `Câu trắc nghiệm: ${p.question}\nCác phương án: ${(p.options || []).map((o, i) => `${'ABCD'[i]}. ${o}`).join(' | ')}\nĐáp án đúng: ${'ABCD'[p.answer] ?? '?'}. Sinh viên đã chọn: ${'ABCD'[p.picked] ?? '(chưa chọn)'}.
@@ -130,6 +133,7 @@ Trả JSON: ${kind === 'turn' ? `{"math": "<markdown: mỗi công thức một d
 Thứ tự: câu 1–7 LÍ THUYẾT (khái niệm, định nghĩa, tính chất, nhận diện công thức); câu 8–14 BÀI TẬP tính nhanh; câu 15–20 LIÊN HỆ THỰC TIỄN (tình huống kinh tế, ngân hàng, y tế, sản xuất ở Việt Nam).
 Mỗi câu sinh viên phải đọc và trả lời được trong TỐI ĐA 30 GIÂY: đề 1–2 câu ngắn, số liệu tròn, phép tính nhẩm được hoặc một bước bấm máy, 4 phương án ngắn và cùng dạng (cùng đơn vị, cùng số chữ số), phương án sai là sai lầm hay gặp chứ không vô lí.
 Không lặp ý giữa các câu. Vị trí đáp án đúng phân bố đều A, B, C, D.
+${KEY_CHECK}
 Trả JSON: {"questions": [{"kind": "Lí thuyết" | "Bài tập" | "Thực tiễn", "topic": "<chủ đề hợp lệ>", "prompt": "<đề>", "options": ["<A>", "<B>", "<C>", "<D>"], "answer": <chỉ số 0-3 của phương án đúng>, "explain": "<1–3 câu: vì sao đúng, công thức hoặc phép tính, vì sao phương án dễ nhầm là sai>"}]}`,
     };
   },
@@ -142,7 +146,7 @@ Trả JSON: {"questions": [{"kind": "Lí thuyết" | "Bài tập" | "Thực ti�
 Tạo đúng 1 bài TƯƠNG TỰ bài gốc theo đúng nghĩa sau:
 - GIỮ NGUYÊN: chương, chủ đề, dạng bài, cấu trúc câu hỏi, số ý hỏi, đại lượng cần tìm, phương pháp và công thức giải, bối cảnh của bài.
 - CHỈ THAY ĐỔI số liệu đề cho (các con số), sao cho số liệu mới hợp lí (xác suất trong [0; 1], tổng các xác suất bằng 1, tham số hợp lệ) và khác hẳn bài gốc.
-- Tính lại toàn bộ lời giải và đáp số theo số liệu mới, kiểm tra kĩ phép tính.${mcq ? '\n- Viết lại 4 phương án theo số liệu mới, chỉ 1 phương án đúng; vị trí đáp án đúng có thể khác bài gốc.' : ''}
+- Tính lại toàn bộ lời giải và đáp số theo số liệu mới, kiểm tra kĩ phép tính.${mcq ? '\n- Viết lại 4 phương án theo số liệu mới, chỉ 1 phương án đúng; vị trí đáp án đúng có thể khác bài gốc.\n- ' + KEY_CHECK : ''}
 Trả JSON: {"questions": [{"prompt": "...", ${mcq ? '"options": ["A","B","C","D"], "answer": <chỉ số 0-3>, ' : ''}"topic": "${p.topic || '<chủ đề>'}", ${POLYA_Q}, "solution": "<lời giải chi tiết 4 bước Polya, markdown>", ${CASIO}, "viz": <viz hoặc null>}]}
 Bước 1, 2 và 4 là câu hỏi dẫn dắt, TUYỆT ĐỐI không lộ đáp số.`,
     };
@@ -171,11 +175,27 @@ Trả JSON: {"stage": "Trải nghiệm|Hình thành|Củng cố|Vận dụng", "
 - Trải nghiệm: tình huống thực tiễn hoặc nội bộ môn toán gần gũi với sinh viên Việt Nam, ${theorem ? 'cho sinh viên tiếp cận giả thiết và kết luận, khơi gợi nhu cầu chứng minh/kiểm chứng' : 'giúp cảm nhận dấu hiệu bản chất của khái niệm'}; kết thúc bằng một câu hỏi để sinh viên suy nghĩ.
 - Củng cố: 3 câu trắc nghiệm nhận diện/vận dụng trực tiếp trong trường hợp đơn giản, đặc trưng${theorem ? '' : ', và thể hiện khái niệm trong ngữ cảnh khác'}.
 - Vận dụng: 1 bài toán thực tiễn/phức hợp hơn, có chiến lược (không lộ đáp án) và lời giải 4 bước Polya.
+- Củng cố: mỗi câu BẮT BUỘC có đủ 4 phương án trong "options". ${KEY_CHECK}
+- Đối chiếu MỌI công thức, kí hiệu và định nghĩa với bản đồ môn học dưới đây; giữ đúng kí hiệu giáo trình (ví dụ hàm mật độ chuẩn tắc $\\varphi(x)=\\frac{1}{\\sqrt{2\\pi}}e^{-x^2/2}$, khác hàm mật độ của $N(\\mu;\\sigma^2)$).
+${COURSE_NOTES.vi}
 Trả JSON: {"name": "...", "topic": "<chủ đề>",
 "experience": {"situation": "<tình huống, markdown>", "question": "<câu hỏi cho sinh viên>", "insight": "<điều rút ra sau trải nghiệm>", "viz": <viz hoặc null>},
 ${formation},
 "consolidate": [{"prompt": "...", "options": ["A","B","C","D"], "answer": <0-3>, "topic": "<chủ đề>", "strategy": ["gợi ý"], "solution": "<giải thích>", "viz": null}],
 "apply": {"prompt": "...", "topic": "<chủ đề>", "strategy": ["gợi ý, KHÔNG lộ đáp án"], "solution": "<lời giải 4 bước Polya>", ${CASIO}, "viz": <viz hoặc null>}}`,
+    };
+  },
+  // Trải nghiệm: the student's own guess at the opening question, answered before the lesson's insight is shown.
+  reflect: (p) => {
+    if (typeof p.answer !== 'string' || !p.answer.trim()) throw new Error('Thiếu câu trả lời của sinh viên.');
+    return {
+      text: `Tình huống trải nghiệm: ${String(p.situation || '').slice(0, 2000)}
+Câu hỏi: ${String(p.question || '').slice(0, 600)}
+Sinh viên trả lời: ${p.answer.slice(0, 1200)}
+Điều rút ra (của bài học): ${String(p.insight || '').slice(0, 1500)}
+
+Nhận xét câu trả lời của sinh viên bằng lời dễ hiểu cho người mất gốc, 2–4 câu: chỉ ra CỤ THỂ chỗ đúng và chỗ sai trong chính câu trả lời đó (trích phép tính hay ý của sinh viên), và vì sao sai; không giảng lại cả bài.
+Trả JSON: {"feedback": "<markdown + LaTeX>"}`,
     };
   },
   mindmap: (p) => ({

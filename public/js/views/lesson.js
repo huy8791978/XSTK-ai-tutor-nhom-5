@@ -56,7 +56,10 @@ function lesson(kind, K, d, topicName) {
   let cur = 0;
   const rail = h('div');
   const stage = h('section.panel', { 'aria-live': 'polite' });
-  const results = new Array((d.consolidate || []).length).fill(null);
+  // A question the AI left without its choices cannot be answered: drop it and say so.
+  const quiz = (d.consolidate || []).filter((q) => Array.isArray(q.options) && q.options.length >= 2);
+  const dropped = (d.consolidate || []).length - quiz.length;
+  const results = new Array(quiz.length).fill(null);
   let logged = false;
   const topic = d.topic || topicName;
 
@@ -70,15 +73,28 @@ function lesson(kind, K, d, topicName) {
   const views = [
     () => {
       const e = d.experience, insight = h('div');
+      const guess = mathField({ label: 'Suy nghĩ / dự đoán của bạn', name: `exp-${kind}`, rows: 3, placeholder: 'Viết dự đoán trước khi xem gợi ý…' });
+      const takeaway = () => h('div.reveal', {}, h('h3', {}, 'Điều rút ra'), rich(e.insight || ''));
+      const bShow = h('button.btn', { type: 'button' }, 'Xem điều rút ra');
+      // With a guess written, the AI first says what in that guess is right or wrong; then the lesson's takeaway.
+      bShow.onclick = () => {
+        const answer = guess.querySelector('textarea').value.trim();
+        if (!answer) return insight.replaceChildren(takeaway());
+        run(bShow, insight, async () => {
+          const r = await ai('reflect', { situation: e.situation, question: e.question, answer, insight: e.insight });
+          return [r.feedback ? h('div.reveal', {}, h('h3', {}, 'Nhận xét câu trả lời của bạn'), rich(r.feedback)) : null, takeaway()].filter(Boolean);
+        }, 'Đang đọc câu trả lời của bạn…');
+      };
       return [h('h2', {}, 'Trải nghiệm'), rich(e.situation), chart(e.viz),
         h('div.definition', { style: 'background:var(--gold-wash);border-color:var(--gold)' }, h('b', { style: 'color:var(--gold-ink)' }, 'Câu hỏi'), rich(e.question)),
-        h('div', { style: 'margin-top:16px' }, mathField({ label: 'Suy nghĩ / dự đoán của bạn', name: `exp-${kind}`, rows: 3, placeholder: 'Viết dự đoán trước khi xem gợi ý…' })),
-        h('div.btn-row', { style: 'margin-top:12px' }, h('button.btn', { type: 'button', onclick: () => insight.replaceChildren(h('div.reveal', {}, h('h3', {}, 'Điều rút ra'), rich(e.insight || ''))) }, 'Xem điều rút ra')),
+        h('div', { style: 'margin-top:16px' }, guess),
+        h('div.btn-row', { style: 'margin-top:12px' }, bShow),
         insight];
     },
     () => (kind === 'theorem' ? theoremFormation(d.formation) : conceptFormation(d.formation)),
     () => [h('h2', {}, 'Củng cố'), h('p.muted', { style: 'margin:6px 0 16px' }, 'Nhận diện trong những trường hợp đơn giản, đặc trưng. Chấm từng câu; kết quả được lưu vào hồ sơ.'),
-      h('div.lesson-list', {}, (d.consolidate || []).map((q, i) => mcq({ topic, ...q }, i, (r) => { results[i] = r; log(); })))],
+      dropped ? h('p.error', { role: 'status' }, 'Có câu AI soạn thiếu phương án nên đã bỏ. Muốn đủ câu, hãy bấm «Bắt đầu học» lần nữa.') : null,
+      h('div.lesson-list', {}, quiz.map((q, i) => mcq({ topic, ...q }, i, (r) => { results[i] = r; log(); })))],
     () => [h('h2', {}, 'Vận dụng'), h('p.muted', { style: 'margin:6px 0 16px' }, 'Bài toán thực tế. Xem chiến lược nếu cần, tự làm, rồi bấm Chấm bài.'),
       d.apply?.prompt ? essay({ topic, ...d.apply }, 0, (r) => addSession({ feature: kind, topic, score: r.score, mistakes: r.mistakes })) : h('p.muted', {}, 'Không có bài vận dụng.')],
   ];

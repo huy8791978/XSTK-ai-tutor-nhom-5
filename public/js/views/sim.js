@@ -42,7 +42,7 @@ function lln() {
   const flip = (k) => { const pv = +p.input.value; for (let i = 0; i < k && flips.length < 100000; i++) flips.push(Math.random() < pv ? 1 : 0); draw(); };
   p.input.addEventListener('change', () => { flips = []; draw(); });
   draw();
-  return { name: 'Luật số lớn', draw, el: [h('div.toolbar', {}, p.el, h('div.btn-row', {}, ...[1, 10, 100, 1000].map((k) => h(k === 100 ? 'button.btn.btn-primary' : 'button.btn', { type: 'button', onclick: () => flip(k) }, 'Tung', ` ${k}`)),
+  return { name: 'Luật số lớn', draw, el: [h('div.toolbar', {}, p.el, h('div.btn-row', {}, ...[1, 10, 100, 1000].map((k) => h(k === 100 ? 'button.btn.btn-primary' : 'button.btn', { type: 'button', onclick: () => flip(k) }, 'Tung thêm', ` ${k}`)),
     h('button.btn.btn-ghost', { type: 'button', onclick: () => { flips = []; draw(); } }, 'Làm lại'))), h('div.work', {}, fig, board)] };
 }
 
@@ -78,7 +78,7 @@ function clt() {
   n.input.addEventListener('change', reset); pop.addEventListener('change', reset);
   draw();
   return { name: 'Định lí giới hạn trung tâm', draw, el: [h('div.toolbar', {}, h('label.field', { for: pop.id }, h('span', {}, 'Tổng thể'), pop), n.el,
-    h('div.btn-row', {}, h('button.btn', { type: 'button', onclick: () => sample(1) }, 'Lấy 1 mẫu'), h('button.btn.btn-primary', { type: 'button', onclick: () => sample(500) }, 'Lấy 500 mẫu'), h('button.btn.btn-ghost', { type: 'button', onclick: reset }, 'Làm lại'))),
+    h('div.btn-row', {}, h('button.btn', { type: 'button', onclick: () => sample(1) }, 'Lấy 1 mẫu'), h('button.btn.btn-primary', { type: 'button', onclick: () => sample(500) }, 'Lấy thêm 500 mẫu'), h('button.btn.btn-ghost', { type: 'button', onclick: reset }, 'Làm lại'))),
   h('div.work', {}, fig, board)] };
 }
 
@@ -109,7 +109,7 @@ function ci() {
   draw();
   return { name: 'Khoảng tin cậy', draw, el: [h('p.muted', { style: 'margin-bottom:14px' }, 'Tổng thể N(50; 10²), σ đã biết: mỗi mẫu cho khoảng x̄ ± ε với ε = z(α/2)·σ/√n, như Bài 5.'),
     h('div.toolbar', {}, n.el, h('label.field', { for: conf.id }, h('span', {}, 'Độ tin cậy'), conf),
-      h('div.btn-row', {}, h('button.btn', { type: 'button', onclick: () => make(1) }, 'Dựng 1 khoảng'), h('button.btn.btn-primary', { type: 'button', onclick: () => make(100) }, 'Dựng 100 khoảng'), h('button.btn.btn-ghost', { type: 'button', onclick: reset }, 'Làm lại'))),
+      h('div.btn-row', {}, h('button.btn', { type: 'button', onclick: () => make(1) }, 'Dựng 1 khoảng'), h('button.btn.btn-primary', { type: 'button', onclick: () => make(100) }, 'Dựng thêm 100 khoảng'), h('button.btn.btn-ghost', { type: 'button', onclick: reset }, 'Làm lại'))),
     h('div.work', {}, fig, board)] };
 }
 

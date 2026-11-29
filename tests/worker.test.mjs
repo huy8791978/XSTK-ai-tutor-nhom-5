@@ -405,6 +405,25 @@ test('mathNotes for a spoken formula follows the by-name rule: the whole chain, 
   assert.ok(!buildRequest('mathNotes', { kind: 'document', text: 'x' }).body.contents[0].parts[0].text.includes('GỌI TÊN'));
 });
 
+test('every generated multiple-choice set must pick the option its own solution computes', () => {
+  const text = (task, p) => buildRequest(task, p).body.contents[0].parts[0].text;
+  for (const [task, p] of [['quiz', {}], ['practice', { kind: 'mcq', topic: 'x' }], ['similar', { kind: 'mcq', question: 'x', options: ['1', '2', '3', '4'] }], ['lesson', { name: 'x', topic: 'x' }]]) {
+    assert.ok(text(task, p).includes('KHỚP với kết quả của lời giải'), task);
+  }
+  assert.ok(!text('practice', { kind: 'essay', topic: 'x' }).includes('KHỚP với kết quả của lời giải')); // essays have no options
+});
+
+test('a lesson checks its formulas against the course map', () => {
+  const s = buildRequest('lesson', { name: 'phân phối chuẩn', topic: 'x' }).body.contents[0].parts[0].text;
+  assert.ok(s.includes('Đối chiếu MỌI công thức') && s.includes('## Bài 3'));
+});
+
+test('reflect comments on the student\'s own answer to the opening question', () => {
+  const s = buildRequest('reflect', { situation: 's', question: 'q', answer: 'Em nghĩ 0,2 + 0,5 = 0,7', insight: 'i' }).body.contents[0].parts[0].text;
+  assert.ok(s.includes('Em nghĩ 0,2 + 0,5 = 0,7') && s.includes('chỉ ra CỤ THỂ'));
+  assert.throws(() => buildRequest('reflect', { question: 'q', answer: '' }));
+});
+
 test('grading says plainly when the final answer is wrong and caps the score', () => {
   const s = buildRequest('grade', { problem: 'P(tổng = 7)?', answer: 'P = 7/36' }).body.contents[0].parts[0].text;
   assert.ok(s.includes('Đáp số cuối chưa đúng') && s.includes('tối đa 6/10'));

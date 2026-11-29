@@ -126,7 +126,10 @@ export function render(root) {
           rows.push(row(t('Xấp xỉ Poisson'), h('span', {}, `λ = np = ${vn(p.n * p.p)} · ${t('sai lệch')} ${vn(Math.abs(pois - prob), 5)}`), vn(pois, 5)));
           if (mode === 'range' && p.p > 0 && p.p < 1) {
             const na = binomNormalApprox(p.n, p.p, Math.max(lo, 0), Math.min(hi, p.n));
-            rows.push(row(t('Xấp xỉ chuẩn'), h('span', {}, `${t('không hiệu chỉnh ±0,5 như slide')} · ${t('sai lệch')} ${vn(Math.abs(na - prob), 5)}`), vn(na, 5)));
+            rows.push(row(t('Xấp xỉ chuẩn'), h('span', {}, `${t('theo slide: không hiệu chỉnh ±0,5')} · ${t('sai lệch')} ${vn(Math.abs(na - prob), 5)}`), vn(na, 5)));
+            // Continuity correction P(a − 0,5 ≤ X ≤ b + 0,5): the textbook variant, usually much closer.
+            const nc = binomNormalApprox(p.n, p.p, Math.max(lo, 0) - 0.5, Math.min(hi, p.n) + 0.5);
+            rows.push(row(t('Xấp xỉ chuẩn'), h('span', {}, `${t('có hiệu chỉnh ±0,5')} · ${t('sai lệch')} ${vn(Math.abs(nc - prob), 5)}`), vn(nc, 5)));
           }
         }
         if (dist === 'hyper') {
