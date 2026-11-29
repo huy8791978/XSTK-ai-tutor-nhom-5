@@ -28,7 +28,7 @@ function paintRail(ol) {
   lastDone.set(key, done);
   if (was == null || done <= was) return;
   const k = items.findLastIndex(isDone);
-  const next = items.find((li) => !isDone(li));
+  const next = items.slice(k + 1).find((li) => !isDone(li)); // after the step just done: a skipped earlier step is not "next"
   cheer(k + 1, next?.textContent.replace(/^\d+/, '').trim());
 }
 

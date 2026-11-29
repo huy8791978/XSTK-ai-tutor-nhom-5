@@ -1,6 +1,6 @@
 // Interactive distribution tables: the Laplace function Φ(x), Student t, χ² and Fisher F, read both ways
 // (value → probability, α → upper quantile), the area drawn on the curve, and the printed table row for the chosen df.
-import { h } from '../ui.js';
+import { h, fieldError } from '../ui.js';
 import { tr as t, dec } from '../i18n.js';
 import { densityPlot } from '../viz.js';
 import { laplace, normPdf, zUpper, tUpper, chiUpper, fUpper, tCdf, chi2Cdf, fCdf, tPdf, chi2Pdf, fPdf } from '../statlib.js';
@@ -40,18 +40,19 @@ export function render(root) {
     const D = DISTS[dist];
     f1.hidden = D.dfs < 1; f2.hidden = D.dfs < 2; fx.hidden = mode !== 'p'; fa.hidden = mode !== 'q';
     const dfs = [Math.round(num(k1)), Math.round(num(k2))].slice(0, D.dfs);
-    if (dfs.some((k) => !(k >= 1 && k <= 500))) return show(t('Bậc tự do phải là số nguyên từ 1 đến 500.'));
+    if (dfs.some((k) => !(k >= 1 && k <= 500))) return show(t('Bậc tự do phải là số nguyên từ 1 đến 500.'), (el) => (el === k1 && D.dfs >= 1) || (el === k2 && D.dfs >= 2));
     const pdf = D.pdf(dfs), cdf = D.cdf(dfs), [lo, hi] = D.range(dfs);
     let x, right;
     if (mode === 'q') {
       right = num(aIn);
-      if (!(right > 0 && right < 1)) return show(t('α phải nằm trong (0; 1), ví dụ 0,05.'));
+      if (!(right > 0 && right < 1)) return show(t('α phải nằm trong (0; 1), ví dụ 0,05.'), (el) => el === aIn);
       x = D.q(right, dfs);
     } else {
       x = num(xIn);
-      if (!Number.isFinite(x)) return show(t('Hãy nhập một số, ví dụ 1,96.'));
+      if (!Number.isFinite(x)) return show(t('Hãy nhập một số, ví dụ 1,96.'), (el) => el === xIn);
       right = 1 - cdf(x);
     }
+    fieldError(root); // valid now: clear any earlier mark
     plot.replaceChildren(densityPlot({ lo, hi, curves: [{ pdf }], shade: [{ a: x, b: hi, pdf, cls: 'w' }],
       marks: [{ x, label: `x = ${vn(x)}` }], ticks: dist === 'z' ? [-3, -2, -1, 0, 1, 2, 3].map((v) => ({ x: v, label: vn(v) })) : [], label: D.name }),
     h('figcaption', {}, `${t(D.name)}: ${t('phần tô đỏ là diện tích bên phải x, bằng')} ${vn(right)}`));
@@ -68,7 +69,7 @@ export function render(root) {
         h('div.qt-row', { role: 'row' }, h('span', { role: 'rowheader' }, D.sym(dfs)), ...ALPHAS.map((a) => h('span', { role: 'cell', 'data-hl': mode === 'q' && Math.abs(a - right) < 1e-9 ? '' : null }, vn(D.q(a, dfs), 3))))),
       ...(dist === 'z' ? [h('p.muted', { style: 'margin-top:8px' }, t('Giáo trình làm tròn: z₀,₀₅ ≈ 1,65; z₀,₀₂₅ ≈ 1,96; z₀,₀₀₅ ≈ 2,58.'))] : []));
   };
-  const show = (msg) => { board.replaceChildren(h('div.error', { role: 'alert' }, msg)); plot.replaceChildren(); table.replaceChildren(); };
+  const show = (msg, bad) => { board.replaceChildren(fieldError(root, msg, bad)); plot.replaceChildren(); table.replaceChildren(); };
   [k1, k2, xIn, aIn].forEach((el) => el.addEventListener('input', paint));
   paint();
   addEventListener('langchange', paint); // the result board and captions are built with tr()

@@ -6,7 +6,7 @@ export class AIError extends Error {
 }
 
 // The Worker gives up on Gemini itself well before this; past it the spinner would only spin on.
-export const AI_TIMEOUT_MS = 150_000;
+export const AI_TIMEOUT_MS = 200_000;
 
 export async function ai(task, payload = {}) {
   await ensureConsent(); // nothing reaches Gemini before the user has agreed

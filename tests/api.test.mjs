@@ -11,7 +11,7 @@ test('ai() gives up after its deadline with a retry message', async () => {
   globalThis.fetch = (url, opts) => { signal = opts.signal; return Promise.reject(new DOMException('timed out', 'TimeoutError')); };
   await assert.rejects(ai('x'), /quá lâu/);
   assert.ok(signal instanceof AbortSignal, 'the request carries a timeout signal');
-  assert.ok(AI_TIMEOUT_MS >= 120_000 && AI_TIMEOUT_MS <= 180_000);
+  assert.ok(AI_TIMEOUT_MS >= 120_000 && AI_TIMEOUT_MS <= 240_000);
 });
 
 test('ai() still reports a lost connection as a network error', async () => {

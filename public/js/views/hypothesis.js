@@ -1,6 +1,6 @@
 // Hypothesis-test assistant: the 4 steps of the lecturer's slides (H0/H1 → miền bác bỏ W → Z_qs → kết luận),
 // computed exactly in the browser (statlib.js), with the rejection region drawn on the curve. No AI.
-import { h, rich } from '../ui.js';
+import { h, rich, fieldError } from '../ui.js';
 import { stepRail, untouched } from '../steprail.js';
 import { dataRows } from '../datarows.js';
 import { tr as t, dec } from '../i18n.js';
@@ -73,8 +73,9 @@ export function render(root) {
     let r;
     try { r = T.run(p); } catch (e) {
       steps.paint(STEPS, false);
-      return out.replaceChildren(h('div.error', { role: 'alert' }, t(e.message)));
+      return out.replaceChildren(fieldError(fields, t(e.message)));
     }
+    fieldError(fields);
     steps.paint(STEPS, true);
     const H = kind === 'var2' && r.swapped ? `H_0:\\ \\sigma_1^2=\\sigma_2^2;\\quad H_1:\\ \\sigma_{Y}^2 ${op}\\ \\sigma_{X}^2` : `H_0:\\ ${T.theta}=${T.zero};\\quad H_1:\\ ${T.theta} ${op} ${T.zero}`;
     const statName = r.dist === 't' && kind === 'mean' ? 'T' : 'Z_{qs}';

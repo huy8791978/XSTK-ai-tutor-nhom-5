@@ -1,6 +1,6 @@
 // Interval estimation (Bài 5) and the sample size needed for a precision ε, step by step as in the slides,
 // computed exactly in the browser (statlib.js). No AI.
-import { h, rich } from '../ui.js';
+import { h, rich, fieldError } from '../ui.js';
 import { tr as t, dec } from '../i18n.js';
 import { densityPlot } from '../viz.js';
 import { dataRows } from '../datarows.js';
@@ -97,6 +97,7 @@ export function render(root) {
       const [pdf, lo, hi, a, b] = kind === 'var' ? [(x) => chi2Pdf(x, r.df), 0, r.chiHi * 1.3, r.chiLo, r.chiHi]
         : r.dist === 't' ? [(x) => tPdf(x, r.df), -4.5, 4.5, -r.crit, r.crit] : [(x) => normPdf(x), -4, 4, -r.crit, r.crit];
       steps.paint(stepNames, true);
+      fieldError(root);
       out.replaceChildren(
         h('div.board', {},
           steps.row(0, row(`${t('Bước')} 1`, h('span', {}, kind === 'var' ? h('span.muted', {}, t('μ chưa biết: dùng phân phối χ² bậc n − 1.')) : h('span.muted', {}, t(r.why || 'Tỉ lệ mẫu f = k/n, n ≥ 30: dùng phân phối chuẩn.')), ' ', tex(formula)))),
@@ -107,7 +108,7 @@ export function render(root) {
           steps.row(3, h('div.row.top-tier', {}, h('b', {}, `${t('Bước')} 4`), h('span', {}, `${t('Khoảng tin cậy')} ${pct}${center != null ? ` (${kind === 'prop' ? 'f' : 'x̄'} = ${vn(center)})` : ''}`), h('em', {}, `(${vn(r.lo)}; ${vn(r.hi)})`)))),
         h('figure.viz', {}, densityPlot({ lo, hi, curves: [{ pdf }], shade: [{ a, b, pdf, cls: 'ci' }], marks: [{ x: a, label: vn(a, 3) }, { x: b, label: vn(b, 3) }], label: t('Vùng tin cậy') }),
           h('figcaption', {}, `${t('Phần tô xanh có diện tích bằng độ tin cậy')} ${pct}.`)));
-    } catch (e) { steps.paint(stepNames, false); out.replaceChildren(h('div.error', { role: 'alert' }, t(e.message))); }
+    } catch (e) { steps.paint(stepNames, false); out.replaceChildren(fieldError(root, t(e.message))); }
   }
   conf.onchange = paint;
   buildFields(); paint();

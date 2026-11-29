@@ -124,7 +124,11 @@ export function initVoiceCommands() {
   mic.addEventListener('pointerup', () => { if (one && Date.now() - downAt > 500) one.stop(); });
   mic.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startOne(); } });
   addEventListener('keydown', (e) => { if (e.altKey && !e.ctrlKey && (e.key === 'v' || e.key === 'V' || e.code === 'KeyV')) { e.preventDefault(); startOne(); } });
-  help.onclick = () => { panel.hidden = !panel.hidden; };
+  help.onclick = () => { panel.hidden = !panel.hidden; help.setAttribute('aria-expanded', String(!panel.hidden)); };
+  // The panel covers page buttons on a phone: Esc or a tap anywhere else closes it.
+  const closePanel = () => { if (!panel.hidden) { panel.hidden = true; help.setAttribute('aria-expanded', 'false'); } };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { closePanel(); help.focus(); } });
+  addEventListener('pointerdown', (e) => { if (!box.contains(e.target)) closePanel(); });
 
   // ---- Continuous listening (wake word). Paused while a feature uses the mic or the page speaks.
   let bg = null, wanted = false, restartT;

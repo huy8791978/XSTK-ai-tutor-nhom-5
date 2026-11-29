@@ -63,6 +63,20 @@ export function loading(text = 'AI đang suy nghĩ…') {
     h('span', {}, text));
 }
 
+let errSeq = 0;
+const notNumber = (el) => el.value.trim() !== '' && !Number.isFinite(Number(el.value.trim().replace(',', '.')));
+/** Error alert tied to the inputs in `scope` that caused it (aria-invalid + aria-describedby, WCAG 3.3.1);
+ *  the others are cleared. With no message, only clears. `bad` picks the culprit inputs (default: not a number). */
+export function fieldError(scope, msg, bad = notNumber) {
+  const id = `field-err-${++errSeq}`;
+  for (const el of scope.querySelectorAll('input')) {
+    const on = Boolean(msg) && bad(el);
+    if (on) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', id); }
+    else if (el.getAttribute('aria-describedby')?.startsWith('field-err-')) { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
+  }
+  return msg ? h('div.error', { role: 'alert', id }, msg) : null;
+}
+
 export function errorBox(err) {
   return h('div.error', { role: 'alert' }, err?.message || 'Đã có lỗi xảy ra. Vui lòng thử lại.');
 }
@@ -93,6 +107,8 @@ export async function run(btn, out, fn, loadingText) {
     btn.removeAttribute('aria-busy');
   }
   btn.disabled = false;
+  // Disabling the pressed button dropped keyboard focus on <body>: give it back, the answer is read via aria-live.
+  if (document.activeElement === document.body && btn.isConnected && !btn.closest('[hidden]')) btn.focus({ preventScroll: true });
 }
 
 function countdown(btn, label, secs) {

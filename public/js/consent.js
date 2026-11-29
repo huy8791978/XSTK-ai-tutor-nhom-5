@@ -26,8 +26,10 @@ function ask() {
       <p>Đừng đưa họ tên, mã số sinh viên, số điện thoại vào bài làm hay ảnh chụp.</p>
       <p><a href="chinh-sach.html" target="_blank" rel="noopener">Đọc Chính sách dữ liệu</a></p>
       <div class="btn-row"><button type="button" class="btn" data-no>Không đồng ý</button><button type="button" class="btn" data-yes>Đồng ý</button></div>`;
+    const opener = document.activeElement;
     const close = (ok) => {
       dlg.close(); dlg.remove();
+      if (opener?.isConnected) opener.focus(); // keyboard users carry on from the button that asked
       if (ok) {
         try { localStorage.setItem(KEY, JSON.stringify({ v: POLICY_VERSION, at: new Date().toISOString() })); } catch { /* private mode: asked again next visit */ }
         resolve();

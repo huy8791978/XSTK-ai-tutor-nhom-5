@@ -81,6 +81,11 @@ export function render(root) {
     // On a phone the step sits below the problem form: bring it into view when the student picks a step.
     const top = steps[cur].getBoundingClientRect().top;
     if (reveal && (top < 0 || top > innerHeight * 0.6)) steps[cur].scrollIntoView({ block: 'start' });
+    // The step button just pressed was rebuilt or hidden: keep keyboard focus at the step it opened, not on <body>.
+    const f = document.activeElement;
+    if (!f || f === document.body || !f.isConnected || steps.some((s) => s.hidden && s.contains(f))) { // also after «Tìm hiểu đề bài» folds the form away
+      const hd = steps[cur].querySelector('h2'); hd.tabIndex = -1; hd.focus({ preventScroll: true });
+    }
   }
 
   // One strategy call answers steps 1 and 2, but each step is shown (and ticked) only when the student asks for it:

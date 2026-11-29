@@ -125,8 +125,10 @@ export function render(root) {
     run(bRead, slot, async () => {
       const d = await ai('mathNotes', { kind, text: text.slice(0, MAX_TEXT) });
       const msg = h('div.msg.ai', {}, d.math ? rich(d.math) : null); // only the formula on screen; its reading is spoken
+      // Idle as soon as the answer is on screen; "reading" only while sound really plays (a voice that never starts
+      // must not leave «Gia sư đang viết/đọc…» up for good).
+      setState('idle');
       if (d.speech) stopReading = speakAll(d.speech, { onStart: () => setState('speaking'), onEnd: () => { stopReading = null; setState('idle'); } });
-      else setState('idle');
       return msg;
     }, 'Đang viết công thức…').then(() => { if (slot.querySelector('.error')) setState('idle'); });
   }
