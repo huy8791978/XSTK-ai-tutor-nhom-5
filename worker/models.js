@@ -10,6 +10,8 @@ export const modelList = (value, fallback) => String(value || fallback).split(',
 // so the answer (or a clear error) reaches the browser before its own deadline (AI_TIMEOUT_MS in public/js/api.js).
 export const CALL_TIMEOUT_MS = 150_000;
 export const TRY_UNTIL_MS = 40_000;
+// Small tasks (low thinking) should answer in seconds: a model stuck for 2 minutes is cut at 45 s and the next one tried.
+export const budgetFor = (think) => (think === 'low' ? { call: 45_000, until: 100_000 } : { call: CALL_TIMEOUT_MS, until: TRY_UNTIL_MS });
 
 export function benchFor(status) {
   if (status === 429) return 60_000; // quota is per minute (or per day: it simply gets benched again)

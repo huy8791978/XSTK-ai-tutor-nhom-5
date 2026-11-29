@@ -3,7 +3,7 @@ import { admit, settle, estimateTokens } from './limits.js';
 import { buildRequest, extractJson, wrongLanguage, LANGUAGE_RETRY, proseLeaves } from './prompts.js';
 import { validatePost, validateReport, FORUM_TOPICS, signMod, verifyMod, sameText, MOD_TTL } from './forum.js';
 import { buildTts, ttsAudio } from './tts.js';
-import { modelList, benchFor, usable, thinkingFor, AI_MODELS, TTS_MODELS, CALL_TIMEOUT_MS, TRY_UNTIL_MS } from './models.js';
+import { modelList, benchFor, usable, thinkingFor, AI_MODELS, TTS_MODELS, CALL_TIMEOUT_MS, budgetFor } from './models.js';
 import { LiveRelay, orderLive, LIVE_MODELS, LIVE_URL } from './live.js';
 
 const json = (data, status = 200, headers = {}) =>
@@ -110,18 +110,18 @@ async function inLanguage(env, ctx, task, data, lang) {
  */
 async function callModels(env, ctx, body, tokens, think) {
   let wait = Infinity, lastStatus = 0;
-  const start = Date.now();
+  const start = Date.now(), budget = budgetFor(think);
   for (const model of usable(modelList(env.GEMINI_MODELS, AI_MODELS), aiBenched, Date.now())) {
-    if (Date.now() - start > TRY_UNTIL_MS) break; // no time left for another model before the browser gives up
+    if (Date.now() - start > budget.until) break; // no time left for another model before the browser gives up
     const limiter = env.LIMITER.get(env.LIMITER.idFromName(`model:${model}`));
     const slot = await limiter.acquire('-', tokens, true);
     if (!slot.ok) { wait = Math.min(wait, slot.retryAfter); continue; } // our cap for this model: try the next one
     // The call to Google goes out from a Durable Object pinned to North America: visitors in Vietnam are often
     // served from Cloudflare's Hong Kong edge, and Gemini rejects requests from there ("User location is not supported").
     const thinking = thinkingFor(model, think);
-    let res = await gateway(env).generate(model, thinking ? { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: thinking } } : body);
+    let res = await gateway(env).generate(model, thinking ? { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: thinking } } : body, budget.call);
     // A model that rejects the thinking setting still answers, at its default speed.
-    if (res.status === 400 && thinking) res = await gateway(env).generate(model, body);
+    if (res.status === 400 && thinking) res = await gateway(env).generate(model, body, budget.call);
     const actual = res.data?.usageMetadata?.totalTokenCount;
     if (actual) ctx.waitUntil(limiter.settle(slot.t, actual));
     if (res.status >= 200 && res.status < 300) return { ok: true, data: res.data, model };
@@ -231,13 +231,13 @@ export class Limiter extends DurableObject {
   }
 
   /** Gemini call made from wherever this instance lives (the "gateway" instance is pinned to North America). */
-  async generate(model, body) {
+  async generate(model, body, timeout = CALL_TIMEOUT_MS) {
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-goog-api-key': this.env.GEMINI_API_KEY },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(CALL_TIMEOUT_MS), // a hung call becomes a network error (0): the next model is tried
+        signal: AbortSignal.timeout(timeout), // a hung call becomes a network error (0): the next model is tried
       });
       const data = await res.json().catch((e) => (e?.name === 'TimeoutError' ? null : {}));
       return data ? { status: res.status, data } : { status: 0, data: {} }; // cut mid-body: not an empty success

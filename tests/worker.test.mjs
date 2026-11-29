@@ -436,6 +436,16 @@ test('grading says plainly when the final answer is wrong and caps the score', (
   assert.ok(s.includes('KHÔNG nêu đáp số đúng')); // the student still finds the answer: the tutor does not give it away
 });
 
+test('light tasks cut a slow model early and fall back; heavy tasks get the long budget', async () => {
+  const { budgetFor } = await import('../worker/models.js');
+  const { AI_TIMEOUT_MS } = await import('../public/js/api.js');
+  const light = budgetFor('low'), heavy = budgetFor(undefined);
+  assert.ok(light.call <= 60_000 && light.until >= light.call, 'a 2-minute stall on a small task moves to the next model');
+  assert.ok(heavy.call >= 120_000, 'a whole lesson or game set has time to finish');
+  for (const b of [light, heavy]) assert.ok(b.until + b.call + 5_000 <= AI_TIMEOUT_MS);
+  for (const task of ['reflect', 'explain']) assert.equal(buildRequest(task, { answer: 'a', question: 'q', options: [] }).think, 'low', task);
+});
+
 test('the Worker gives up on Gemini before the browser gives up on the Worker', async () => {
   const { CALL_TIMEOUT_MS, TRY_UNTIL_MS } = await import('../worker/models.js');
   const { AI_TIMEOUT_MS } = await import('../public/js/api.js');
