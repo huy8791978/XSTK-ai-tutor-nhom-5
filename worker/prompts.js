@@ -332,7 +332,9 @@ export function extractJson(raw) {
   if (end > 0) attempts.push(fixed.slice(0, end + 1)); // trailing prose after the JSON
   attempts.push(closeTruncated(fixed));
   let last;
-  for (const a of attempts) { try { return JSON.parse(a); } catch (e) { last = e; } }
+  // Every task asks for one object; a model sometimes wraps it as [{...}] (seen on a whole lesson): unwrap that.
+  const one = (v) => (Array.isArray(v) && v.length === 1 && v[0] && typeof v[0] === 'object' && !Array.isArray(v[0]) ? v[0] : v);
+  for (const a of attempts) { try { return one(JSON.parse(a)); } catch (e) { last = e; } }
   // detail + text let the Worker log exactly where the reply broke.
   throw Object.assign(new Error('Phản hồi AI không đúng định dạng.'), { detail: last?.message, text: fixed });
 }

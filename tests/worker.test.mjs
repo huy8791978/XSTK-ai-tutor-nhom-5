@@ -405,6 +405,11 @@ test('mathNotes for a spoken formula follows the by-name rule: the whole chain, 
   assert.ok(!buildRequest('mathNotes', { kind: 'document', text: 'x' }).body.contents[0].parts[0].text.includes('GỌI TÊN'));
 });
 
+test('extractJson unwraps a reply the model wrapped in a one-item array', () => {
+  assert.deepEqual(extractJson('[{"name": "x", "a": 1}]'), { name: 'x', a: 1 });
+  assert.deepEqual(extractJson('[1, 2]'), [1, 2]); // a real list stays a list
+});
+
 test('every generated multiple-choice set must pick the option its own solution computes', () => {
   const text = (task, p) => buildRequest(task, p).body.contents[0].parts[0].text;
   for (const [task, p] of [['quiz', {}], ['practice', { kind: 'mcq', topic: 'x' }], ['similar', { kind: 'mcq', question: 'x', options: ['1', '2', '3', '4'] }], ['lesson', { name: 'x', topic: 'x' }]]) {
