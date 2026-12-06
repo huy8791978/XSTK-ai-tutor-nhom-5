@@ -721,18 +721,6 @@ dialog.mi-pick h2 { font: 700 26px/1.15 var(--display); margin: 0 0 6px; }
 .mi-card b { font-size: 15.5px; }
 .mi-card > span:last-child { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
 
-/* The outline that marks "this part suits you". */
-[data-mi="ngon-ngu"] :is(.definition, .reveal, .prob-text, .lesson-list .q, .field:has(textarea:not([name^="ask"]):not([name^="exp-"]))),
-[data-mi="logic"] :is(.board, .detents, .casio, .katex-display),
-[data-mi="khong-gian"] :is(figure.viz, .mm-wrap, .pane canvas, .board-canvas),
-[data-mi="van-dong"] :is(.toolbar, .board-tools, .drows, .options),
-[data-mi="tu-nhien"] :is(.qtable, .drows, .board),
-[data-mi="giao-tiep"] :is(.thread, .thread-row, .reply, .voice-stage, .compose-box, details:has(textarea[name^="ask"])),
-[data-mi="giao-tiep"][data-page="van-dap"] .field,
-[data-mi="noi-tam"] :is(.field:has(textarea[name^="exp-"]), .odo, .polya-guide),
-[data-mi="noi-tam"]:is([data-page="ho-so"], [data-page="thong-ke"], [data-page="on-tap"]) .pane .panel {
-  outline: 2px solid var(--gold); outline-offset: 5px; border-radius: var(--r);
-}
 /* What comes first. */
 [data-mi="khong-gian"] .work > :has(figure.viz, .mm-wrap, .qtable, .sim canvas) { order: -1; }
 [data-mi="khong-gian"] .stack > :is(figure.viz, :has(> figure.viz)) { order: -1; }

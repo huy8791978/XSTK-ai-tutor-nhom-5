@@ -63,7 +63,33 @@ export function paintBar() {
         h('b', {}, `${p.streak} ngày`), h('span.xpbar', { role: 'progressbar', 'aria-label': 'XP của cấp này', 'aria-valuemin': 0, 'aria-valuemax': lv.need, 'aria-valuenow': lv.into }, h('i', { style: `transform:scaleX(${lv.into / lv.need})` })), h('small', {}, `${p.xp} XP`)) : ''));
 }
 
+// Side column width: drag the handle (or ←/→ on it); remembered in this browser.
+const WKEY = 'xstk.v2.sidew';
+function sideHandle() {
+  const handle = document.querySelector('.side-handle'), stage = document.querySelector('.stage');
+  if (!handle || !stage) return;
+  const set = (px) => {
+    const w = Math.round(Math.max(280, Math.min(stage.clientWidth * 0.65, px)));
+    document.documentElement.style.setProperty('--side-w', `${w}px`);
+    try { localStorage.setItem(WKEY, String(w)); } catch { /* private mode */ }
+  };
+  const saved = Number(localStorage.getItem(WKEY));
+  if (saved) document.documentElement.style.setProperty('--side-w', `${saved}px`);
+  handle.addEventListener('pointerdown', (e) => {
+    handle.setPointerCapture(e.pointerId); handle.classList.add('dragging'); document.body.classList.add('side-resizing');
+    const move = (ev) => set(stage.getBoundingClientRect().right - ev.clientX - 10);
+    const up = () => { handle.classList.remove('dragging'); document.body.classList.remove('side-resizing'); handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); };
+    handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up);
+  });
+  handle.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    set(document.querySelector('.side').getBoundingClientRect().width + (e.key === 'ArrowLeft' ? 40 : -40));
+  });
+}
+
 export function initModebar() {
+  sideHandle();
   document.querySelector('.top')?.before(bar);
   addEventListener('michange', () => applyMode());
   addEventListener('progresschange', paintBar);

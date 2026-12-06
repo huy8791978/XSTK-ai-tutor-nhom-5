@@ -171,11 +171,11 @@
 .stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; }
 .side { display: grid; gap: 18px; min-width: 0; }
 @media (min-width: 1280px) {
-  body.has-side .stage { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
+  body.has-side .stage { grid-template-columns: minmax(0, 1fr) 20px var(--side-w, 380px); gap: 0; }
+  body.has-side .view { padding-right: 8px; }
+  body.has-side .side-handle { display: block; }
   body.has-side .side { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow: auto; scrollbar-width: thin; }
-  :root[data-mode="logic"] body.has-side .stage { grid-template-columns: minmax(0, 1.12fr) minmax(360px, .88fr); gap: 0; }
-  :root[data-mode="logic"] body.has-side .view { padding-right: 28px; }
-  :root[data-mode="logic"] body.has-side .side { border-left: 1px solid var(--rule-2); padding-left: 28px; }
+  :root[data-mode="logic"] body.has-side .stage { grid-template-columns: minmax(0, 1fr) 20px var(--side-w, 42%); }
 }
 .side .tool { padding: 18px; }
 .side .tool > h2 { font-size: 17px; }
@@ -576,3 +576,11 @@ dialog.vibe .vibe-body { max-height: 86dvh; overflow: auto; padding-bottom: 20px
 .mb-cur b { color: var(--ink); }
 .mb-cur .ic { width: 17px; height: 17px; color: var(--ultra); }
 .mb-change { min-height: 32px; padding: 4px 12px; border-radius: 999px; border: 0; background: var(--ultra-fill); color: var(--on-fill); font: 600 13px/1 var(--body); cursor: pointer; }
+
+/* Drag handle between the page and the side column (desktop): drag or arrow keys change its width. */
+.side-handle { display: none; align-self: stretch; position: sticky; top: 0; height: calc(100dvh - 32px); cursor: col-resize; touch-action: none; }
+.side-handle::before { content: ""; display: block; width: 4px; height: 56px; margin: 40vh auto 0; border-radius: 4px; background: var(--rule-2); transition: background .2s, height .2s; }
+.side-handle:hover::before, .side-handle:focus-visible::before, .side-handle.dragging::before { background: var(--ultra); height: 96px; }
+body.side-resizing { cursor: col-resize; user-select: none; }
+/* Profile: the serial sits on its own line above the board instead of over its frame. */
+.ticket-serial { position: static; display: block; text-align: right; margin-bottom: 4px; }
