@@ -2,7 +2,7 @@
 // (which distribution fits a real situation) and cards linking each idea to nature and to economic and social life.
 import { h, rich } from '../ui.js';
 import { load } from '../profile.js';
-import { award, getProgress, STAGES } from '../progress.js';
+import { award, growTree, getProgress, STAGES } from '../progress.js';
 import { tool, dragDrop, chime } from './kit.js';
 
 // ---- The tree: the same shape for the same profile, more branches and leaves with each stage (0 = a seed).
@@ -36,23 +36,21 @@ function tree(id = 'cay', compact = false) {
     const p = getProgress();
     if (p.stage !== last) { art.innerHTML = treeSVG(p.stage, load().id); if (last >= 0) art.classList.add('grew'); last = p.stage; }
     const next = STAGES[p.stage + 1];
-    read.textContent = `Cấp ${p.stage}/${STAGES.length - 1} · ${p.xp} XP${next ? ` · còn ${next - p.xp} XP để lớn thêm` : ' · cây đã trưởng thành'}`;
+    read.textContent = `Cấp ${p.stage}/${STAGES.length - 1} · ${p.tree} điểm${next ? ` · còn ${next - p.tree} điểm để lớn thêm` : ' · cây đã trưởng thành'}`;
   };
   addEventListener('progresschange', paint);
   paint();
-  return tool(id, 'Cây của bạn', compact ? '' : 'Học xong mỗi phần (một trang bài học, một bộ thẻ, một trò chơi, một bài được chấm) cây lớn thêm.', art, read, howToGrow());
+  return tool(id, 'Cây của bạn', compact ? '' : 'Cây chỉ lớn khi bạn dùng các tính năng của chế độ Thiên nhiên.', art, read, howToGrow());
 }
 
-// Every way to earn XP (js/progress.js award calls), so the student knows how to make the tree grow.
+// The only ways to grow the tree: the Thiên nhiên features (here and its pages, counted in app.js).
 export const GROW = [
-  ['Nộp một bài cho gia sư chấm, luyện tập hoặc vấn đáp', 20], ['Xong một bộ flashcard (chế độ Vận động)', 20],
-  ['Ghép cặp xong (Vận động)', 15], ['Phân loại mẫu xong', 15], ['Giải xong tình huống (Vận động)', 10],
-  ['Nghe hết podcast một bài (Âm nhạc)', 10], ['Xong một phiên Pomodoro (Nội tâm)', 10],
-  ['Mở một trang học (mỗi trang 1 lần mỗi ngày)', 5], ['Viết nhật ký học tập (Nội tâm)', 5], ['Thách đấu quiz (Xã hội), mỗi câu đúng', 4],
+  ['Phân loại mẫu xong', 15], ['Mở Thống kê mô tả (số liệu thật)', 5], ['Mở Máy tính phân phối', 5], ['Mở Phòng mô phỏng', 5],
+  ['Đọc một thẻ Kiến thức ngoài đời (bấm «Xem trong công cụ»)', 3],
 ];
 const howToGrow = () => h('details.grow-how', {}, h('summary', {}, 'Làm thế nào để cây lớn lên?'),
-  h('ul', {}, GROW.map(([t, xp]) => h('li', {}, h('span', {}, t), h('b', {}, `+${xp} XP`)))),
-  h('p.muted', {}, 'Trừ bài được chấm và Pomodoro, mỗi mục chỉ tính một lần mỗi ngày. XP dùng chung cho mọi chế độ.'));
+  h('ul', {}, GROW.map(([t, pt]) => h('li', {}, h('span', {}, t), h('b', {}, `+${pt} điểm`)))),
+  h('p.muted', {}, 'Chỉ tính khi đang ở chế độ Thiên nhiên; mỗi mục một lần mỗi ngày.'));
 
 // ---- Pattern sorting
 export const BUCKETS = ['Nhị thức', 'Poisson', 'Chuẩn'];
@@ -78,7 +76,7 @@ function sorting() {
       if (c.dataset.k !== z.dataset.i) { miss++; c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); status.textContent = 'Chưa hợp. Nghĩ xem: đếm số lần thành công, đếm biến cố hiếm, hay đo một đại lượng liên tục?'; return; }
       c.dataset.done = '1'; c.removeAttribute('tabindex'); z.querySelector('.bucket-in').append(c); left--;
       status.textContent = left ? `Đúng. Còn ${left} tình huống.` : `Phân loại xong, sai ${miss} lần.`;
-      if (!left) { award(15, 'phan-loai'); chime(); }
+      if (!left) { award(15, 'phan-loai'); growTree(15, 'phan-loai'); chime(); }
     });
     wrap.replaceChildren(h('div.buckets', {}, zones), h('div.seedcards', {}, cards), status, h('button.btn.btn-ghost', { type: 'button', onclick: build }, 'Chơi lại'));
   };
@@ -98,7 +96,7 @@ export const REAL = [
 ];
 function realWorld() {
   return tool('thuc-tien', 'Kiến thức ngoài đời', 'Mỗi ý trong môn học có mặt ở đâu trong tự nhiên và đời sống.',
-    h('div.real', {}, REAL.map(([t, where, law, r]) => h('article.real-card', {}, h('h3', {}, t), h('p', {}, where), h('p.law', {}, rich(law, 'span')), h('a', { href: `#${r}` }, 'Xem trong công cụ')))));
+    h('div.real', {}, REAL.map(([t, where, law, r]) => h('article.real-card', {}, h('h3', {}, t), h('p', {}, where), h('p.law', {}, rich(law, 'span')), h('a', { href: `#${r}`, onclick: () => growTree(3, `thuc-tien-${t}`) }, 'Xem trong công cụ')))));
 }
 
 export function home(root) { root.append(h('div.nature-top', {}, tree(), sorting()), realWorld()); }

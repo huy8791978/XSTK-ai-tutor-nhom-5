@@ -6,7 +6,7 @@ import { h, rerich, toast } from './ui.js';
 import { getMI, miOf } from './mi.js';
 import { initModebar } from './modebar.js';
 import { chooseMode } from './vibe.js';
-import { award } from './progress.js';
+import { award, growTree } from './progress.js';
 import * as cheatsheet from './views/cheatsheet.js';
 import { ai } from './api.js';
 import * as tutor from './views/tutor.js';
@@ -93,6 +93,7 @@ function go() {
   if (document.activeElement?.closest?.('.nav')) document.getElementById('main').focus({ preventScroll: true });
   scrollTo({ top: fresh ? 0 : scrollY[key] || 0 });
   if (LEARN.has(key)) award(5, key); // opening a lesson or exercise page: once per page per day
+  if (getMI() === 'tu-nhien' && ['so-lieu', 'phan-phoi', 'mo-phong'].includes(key)) growTree(5, key); // the tree grows only with Thiên nhiên features
   dispatchEvent(new CustomEvent('routechange', { detail: key }));
 }
 const LEARN = new Set(['ly-thuyet', 'dinh-li', 'ban-do', 'mo-phong', 'tom-tat', 'tu-luan', 'trac-nghiem', 'mini-game', 'kiem-dinh', 'uoc-luong', 'so-lieu', 'van-dap', 'on-tap']);

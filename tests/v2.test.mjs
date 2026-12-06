@@ -52,7 +52,7 @@ test('XP: streak counts consecutive days, the tree grows by stages', async () =>
   assert.equal(streakOf({ [d(0)]: 5, [d(1)]: 5, [d(2)]: 5, [d(4)]: 5 }, now), 3);
   assert.equal(streakOf({ [d(1)]: 5, [d(2)]: 5 }, now), 2, 'today not studied yet: the streak is kept');
   assert.equal(streakOf({ [d(2)]: 5 }, now), 0);
-  assert.equal(stageOf(0), 0); assert.equal(stageOf(19), 0); assert.equal(stageOf(20), 1); assert.equal(stageOf(1e6), STAGES.length - 1);
+  assert.equal(stageOf(0), 0); // tree points (Thiên nhiên only) assert.equal(stageOf(19), 0); assert.equal(stageOf(20), 1); assert.equal(stageOf(1e6), STAGES.length - 1);
 });
 
 test('Logic sandbox: Bernoulli, Poisson, normal, intervals and sample size give the course\'s numbers', async () => {

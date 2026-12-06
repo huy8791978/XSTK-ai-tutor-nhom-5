@@ -21,7 +21,7 @@ export const stageOf = (xp) => STAGES.filter((t) => xp >= t).length - 1;
 /** XP level bar: 200 XP per level. */
 export const levelOf = (xp) => ({ level: Math.floor(xp / 200) + 1, into: xp % 200, need: 200 });
 
-export const getProgress = () => ({ xp: state.xp, streak: streakOf(state.days), stage: stageOf(state.xp), today: state.days[dayKey()] || 0 });
+export const getProgress = () => ({ xp: state.xp, streak: streakOf(state.days), tree: state.tree || 0, stage: stageOf(state.tree || 0), today: state.days[dayKey()] || 0 });
 
 /**
  * Add XP. onceKey: award at most once per day for that key (a lesson page visited twice counts once).
@@ -40,6 +40,16 @@ export function award(xp, onceKey) {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode: this visit only */ }
   dispatchEvent(new CustomEvent('progresschange', { detail: { xp } }));
   return xp;
+}
+/** Tree points: earned only with the features of the Thiên nhiên mode (js/studio/nature.js, app.js page visits). */
+export function growTree(pts, onceKey) {
+  const today = dayKey(), k = `${today}|tree|${onceKey}`;
+  if (onceKey && state.once[k]) return 0;
+  if (onceKey) state.once[k] = 1;
+  state.tree = (state.tree || 0) + pts;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode: this visit only */ }
+  dispatchEvent(new CustomEvent('progresschange', { detail: { tree: pts } }));
+  return pts;
 }
 /** After an import from another device. */
 export function reloadProgress() { state = read() || { xp: 0, days: {}, once: {} }; dispatchEvent(new CustomEvent('progresschange', { detail: { xp: 0 } })); }
