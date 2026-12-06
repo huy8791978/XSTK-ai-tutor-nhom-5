@@ -726,3 +726,22 @@ body.side-resizing { cursor: col-resize; user-select: none; }
 .tree .stem { fill: none; stroke: #4E8A3A; stroke-linecap: round; }
 .tree .petal { fill: #F5C02A; }
 .tree .disc { fill: #6B3E1F; }
+/* Voice: who is speaking, and the pill shown on every page while in a room */
+.vr-people li { transition: color .15s; }
+.vr-people li.speaking { color: var(--ultra); font-weight: 700; }
+.vr-people li.speaking::before { box-shadow: 0 0 0 4px color-mix(in srgb, var(--live, #23A55A) 35%, transparent); }
+.vr-pill { --lvl: 0; position: fixed; z-index: 46; left: 50%; top: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 14px; border-radius: 999px; background: #1E1F22; color: #F2F3F5; border: 2px solid #23A55A; box-shadow: 0 12px 30px -14px rgba(0, 0, 0, .6); transition: border-color .15s, box-shadow .15s; }
+.vr-pill.speaking { box-shadow: 0 0 0 4px rgba(35, 165, 90, .35), 0 12px 30px -14px rgba(0, 0, 0, .6); }
+.vr-pill.muted { border-color: #DA373C; }
+.vr-pill-t { display: grid; line-height: 1.2; }
+.vr-pill-t b { font-size: 13.5px; }
+.vr-pill-t small { font-size: 12px; color: #B5BAC1; }
+.vr-pill button { min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 1px solid #4E5058; background: none; color: inherit; font: 600 13px/1 var(--body); cursor: pointer; }
+.vr-pill button[aria-pressed="true"] { background: #DA373C; border-color: #DA373C; }
+.vr-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 20px; }
+.vr-bars i { width: 4px; border-radius: 2px; background: #23A55A; height: calc(4px + var(--lvl) * 16px); transition: height .08s; }
+.vr-bars i:nth-child(2), .vr-bars i:nth-child(4) { height: calc(4px + var(--lvl) * 11px); }
+.vr-bars i:nth-child(1), .vr-bars i:nth-child(5) { height: calc(4px + var(--lvl) * 6px); }
+.vr-pill.muted .vr-bars i { background: #80848E; height: 4px; }
+@media (max-width: 860px) { .vr-pill { top: auto; bottom: calc(84px + env(safe-area-inset-bottom)); max-width: calc(100vw - 16px); } .vr-pill-t small { display: none; } }
+@media (prefers-reduced-motion: reduce) { .vr-bars i { transition: none; } }
