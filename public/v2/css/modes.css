@@ -584,3 +584,10 @@ dialog.vibe .vibe-body { max-height: 86dvh; overflow: auto; padding-bottom: 20px
 body.side-resizing { cursor: col-resize; user-select: none; }
 /* Profile: the serial sits on its own line above the board instead of over its frame. */
 .ticket-serial { position: static; display: block; text-align: right; margin-bottom: 4px; }
+/* Menu hover: a clear tint of the mode's accent on every rail (the plain wash was too faint on light rails). */
+:root[data-mode] .nav a:hover:not([aria-current="page"]) { background: color-mix(in srgb, var(--ultra) 13%, var(--rail)); color: var(--rail-ink); }
+:root[data-mode] .nav a[aria-current="page"] { background: color-mix(in srgb, var(--ultra) 20%, var(--rail)); }
+/* Âm nhạc: surfaces are see-through glass; dialogs must be solid so the page behind does not show through. */
+:root[data-mode="am-nhac"][data-theme="dark"] dialog { background: #1C1A22; }
+:root[data-mode="am-nhac"]:not([data-theme="dark"]) dialog { background: #FAF9FC; }
+:root[data-mode="am-nhac"] dialog .mi-card { background: rgba(127, 127, 140, .10); }
