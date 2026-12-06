@@ -702,37 +702,52 @@ kbd.key.val { background: var(--paper); color: var(--ink); border: 1px solid var
 .nav a[aria-current="page"] .ic { color: var(--g, var(--ultra)); }
 @media (max-width: 860px) { .nav-g { display: none; } .nav a { padding-block: 7px; } }
 
-/* Howard Gardner's multiple intelligences: a bar per intelligence that opens to its features; one open at a time
-   (details name="tri-tue"). The shared features (Chung, Hỏi, Theo dõi) stay outside as plain links. */
-.mi > summary {
-  display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: var(--r); cursor: pointer; list-style: none;
-  color: var(--ultra-ink); font-weight: 500; font-size: 15px; transition: background .25s var(--ease), color .25s var(--ease);
+/* Howard Gardner's multiple intelligences (js/mi.js). The student's choice sits on body[data-mi]: every page keeps all of
+   its content; the parts that suit the intelligence come first (CSS order inside the existing grids) and get a gold
+   outline. Only grid/flex children move, so reading order changes only within a card. */
+.mi-g { color: var(--gold); }
+.mi-band { grid-row: 3; grid-column: 1 / -1; margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); } /* own row under the lede: the header is an explicit grid */
+@media (max-width: 860px) { .top .mi-band { grid-row: 4; } }
+.top .mi-band b { color: var(--ultra); }
+.mi-change { border: 0; background: none; padding: 0 2px; font: inherit; font-weight: 600; color: var(--ultra); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 860px) { .top .mi-band, .top .mi-band b, .top .mi-change { color: rgba(255, 255, 255, .86); } }
+dialog.mi-pick { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: clamp(18px, 3vw, 28px); border: 0; border-radius: var(--r-lg); background: var(--sheet); color: var(--ink); }
+dialog.mi-pick::backdrop { background: rgba(10, 14, 40, .55); }
+dialog.mi-pick h2 { font: 700 26px/1.15 var(--display); margin: 0 0 6px; }
+.mi-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin: 16px 0; }
+.mi-card { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: start; text-align: left; padding: 14px; border: 1.5px solid var(--rule-2); border-radius: var(--r); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; transition: border-color .2s var(--ease), background .2s var(--ease); }
+.mi-card:hover, .mi-card[aria-pressed="true"] { border-color: var(--ultra); background: var(--ultra-wash); }
+.mi-card-ic { grid-row: span 2; color: var(--ultra); }
+.mi-card b { font-size: 15.5px; }
+.mi-card > span:last-child { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+
+/* The outline that marks "this part suits you". */
+[data-mi="ngon-ngu"] :is(.definition, .reveal, .prob-text, .lesson-list .q, .field:has(textarea:not([name^="ask"]):not([name^="exp-"]))),
+[data-mi="logic"] :is(.board, .detents, .casio, .katex-display),
+[data-mi="khong-gian"] :is(figure.viz, .mm-wrap, .pane canvas, .board-canvas),
+[data-mi="van-dong"] :is(.toolbar, .board-tools, .drows, .options),
+[data-mi="tu-nhien"] :is(.qtable, .drows, .board),
+[data-mi="giao-tiep"] :is(.thread, .thread-row, .reply, .voice-stage, .compose-box, details:has(textarea[name^="ask"])),
+[data-mi="giao-tiep"][data-page="van-dap"] .field,
+[data-mi="noi-tam"] :is(.field:has(textarea[name^="exp-"]), .odo, .polya-guide),
+[data-mi="noi-tam"]:is([data-page="ho-so"], [data-page="thong-ke"], [data-page="on-tap"]) .pane .panel {
+  outline: 2px solid var(--gold); outline-offset: 5px; border-radius: var(--r);
 }
-.mi > summary::-webkit-details-marker { display: none; }
-.mi > summary:hover { background: rgba(255, 255, 255, .09); }
-.mi > summary .ic { color: #C9B8FF; }
-.mi > summary .mi-caret { width: 16px; height: 16px; margin-left: auto; color: var(--ultra-dim); transition: transform .2s var(--ease); }
-.mi[open] > summary, .mi:has(a[aria-current]) > summary { color: #fff; font-weight: 600; }
-.mi[open] > summary .mi-caret { transform: rotate(180deg); }
-.mi-list { display: grid; gap: 2px; margin: 2px 0 6px 21px; padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, .16); }
-.mi-list a { padding-block: 6px; font-size: 14px; }
-@media (prefers-reduced-motion: reduce) { .mi > summary .mi-caret { transition: none; } }
-@media (max-width: 860px) {
-  .mi { flex: 0 0 68px; }
-  .mi > summary { flex-direction: column; gap: 3px; padding: 7px 0; font-size: 11px; letter-spacing: -.02em; white-space: nowrap; line-height: 1.2; text-align: center; }
-  .mi > summary .mi-caret { display: none; }
-  .mi[open] > summary { background: rgba(255, 255, 255, .12); }
-  /* The list pops up above the bottom bar: placed against the fixed .rail, so the bar's sideways scroll does not clip it. */
-  .mi[open] > .mi-list {
-    position: absolute; left: 8px; right: 8px; bottom: 100%; margin: 0 0 8px; padding: 8px; border: 0; border-radius: 12px;
-    background: var(--rail); box-shadow: 0 -10px 30px -10px rgba(var(--shade), .6);
-  }
-  .mi-list a { flex-direction: row; gap: 12px; padding: 10px 12px; font-size: 15px; text-align: left; }
-  .mi-list a .full { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-  .mi-list a .short { display: none; }
-  .nav:has(.mi[open]) { -webkit-mask-image: none; mask-image: none; } /* the edge fade would mask the open list too */
-  .rail:has(.mi[open]) { overflow: visible; z-index: 36; } /* the bar clips its own box; the list sits above it and the floating mic (35) */
-}
+/* What comes first. */
+[data-mi="khong-gian"] .work > :has(figure.viz, .mm-wrap, .qtable, .sim canvas) { order: -1; }
+[data-mi="khong-gian"] .stack > :is(figure.viz, :has(> figure.viz)) { order: -1; }
+[data-mi="khong-gian"] .viz { max-width: none; }
+[data-mi="ngon-ngu"] .stack > figure.viz { order: 1; }
+[data-mi="ngon-ngu"] .rich { font-size: 1.04em; line-height: 1.7; }
+[data-mi="logic"] .stack > .board { order: -1; }
+[data-mi="van-dong"] .stack > .toolbar { order: -1; }
+[data-mi="van-dong"] :is(.btn, .opt) { min-height: 52px; }
+[data-mi="am-nhac"] .btn-row > .btn:is(:has(use[href="#i-speaker"]), :has(use[href="#i-mic"])) { order: -1; }
+[data-mi="am-nhac"] .btn:is(:has(use[href="#i-speaker"]), :has(use[href="#i-mic"])) { border-color: var(--gold); background: var(--gold-wash); color: var(--gold-ink); min-height: 48px; }
+[data-mi="am-nhac"] .vc-mic { width: 64px; height: 64px; }
+[data-mi="tu-nhien"] .stack > :has(.drows, .qtable) { order: -1; }
+[data-mi="giao-tiep"] details:has(textarea[name^="ask"]) > summary { font-weight: 700; color: var(--ultra); }
+[data-mi="noi-tam"] .polya-guide > summary { font-weight: 700; color: var(--ultra); }
 
 /* Page header: a card in the group's colour with a small picture of what the page is about */
 .top[data-g="hoc"] { --g: var(--g-hoc); --art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'%3E%3Cg stroke='%231B2A8C' stroke-width='2' fill='none'%3E%3Cpath d='M100 40 60 16M100 40 60 64M100 40 142 18M100 40 142 62M60 16 26 8M60 16 26 26M142 18 176 8M142 62 176 72'/%3E%3C/g%3E%3Ccircle cx='100' cy='40' r='11' fill='%231B2A8C'/%3E%3Cg fill='%23AEB9F2'%3E%3Ccircle cx='60' cy='16' r='7'/%3E%3Ccircle cx='60' cy='64' r='7'/%3E%3Ccircle cx='142' cy='18' r='7'/%3E%3Ccircle cx='142' cy='62' r='7'/%3E%3C/g%3E%3Cg fill='%23F2B705'%3E%3Ccircle cx='26' cy='8' r='4'/%3E%3Ccircle cx='26' cy='26' r='4'/%3E%3Ccircle cx='176' cy='8' r='4'/%3E%3Ccircle cx='176' cy='72' r='4'/%3E%3C/g%3E%3C/svg%3E"); }

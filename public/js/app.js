@@ -2,7 +2,8 @@
 import { rosette } from './viz.js';
 import { load } from './profile.js';
 import { initI18n, tr, getLang } from './i18n.js';
-import { rerich, toast } from './ui.js';
+import { h, rerich, toast } from './ui.js';
+import { getMI, miOf, chooseMI } from './mi.js';
 import { ai } from './api.js';
 import * as tutor from './views/tutor.js';
 import { concept, theorem } from './views/lesson.js';
@@ -37,12 +38,28 @@ const navEl = document.querySelector('.nav');
 const navEnd = () => navEl?.classList.toggle('at-end', navEl.scrollLeft + navEl.clientWidth >= navEl.scrollWidth - 2);
 navEl?.addEventListener('scroll', navEnd, { passive: true });
 addEventListener('resize', navEnd);
-// Multiple-intelligence lists (details.mi). On a phone an open list floats above the bottom bar: a tap elsewhere,
-// or on one of its links (even the page already open), closes it.
-const phone = () => matchMedia('(max-width: 860px)').matches;
-const closeLists = () => navEl.querySelectorAll('.mi[open]').forEach((d) => { d.open = false; });
-addEventListener('pointerdown', (e) => { if (phone() && !e.target.closest?.('.mi')) closeLists(); });
-navEl.addEventListener('click', (e) => { if (phone() && e.target.closest('.mi-list a')) closeLists(); });
+// Multiple intelligences (mi.js): the menu keeps every feature; those that suit the student's intelligence move to a
+// first group «Hợp với bạn». Rebuilt from the menu as written whenever the choice changes.
+const navHTML = navEl.innerHTML;
+const markNav = () => navEl.querySelectorAll('[data-route]').forEach((a) => (a.dataset.route === current ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+function applyNav() {
+  const m = miOf(getMI());
+  navEl.innerHTML = navHTML;
+  if (m) {
+    navEl.prepend(h('p.nav-g.mi-g', {}, h('span', {}, 'Hợp với bạn'), ' · ', h('span', {}, m.name)),
+      ...m.routes.map((r) => navEl.querySelector(`a[data-route="${r}"]`)));
+    navEl.querySelectorAll('.nav-g').forEach((g) => { if (!g.nextElementSibling || g.nextElementSibling.matches('.nav-g')) g.remove(); }); // a group left empty
+  }
+  markNav(); navEnd();
+}
+// Under the page title: which intelligence is on and what it brought forward, with «Đổi» to pick again.
+const band = h('p.mi-band');
+function paintBand() {
+  const m = miOf(getMI());
+  band.hidden = !m;
+  if (m) band.replaceChildren(h('b', {}, 'Trí tuệ của bạn'), ': ', h('span', {}, m.name), '. ', h('span', {}, m.hint), ' ',
+    h('button.mi-change', { type: 'button', onclick: () => chooseMI(h) }, 'Đổi'));
+}
 const ORDER = Object.keys(ROUTES);
 const view = document.querySelector('[data-view]');
 const title = document.querySelector('[data-title]');
@@ -61,12 +78,7 @@ function go() {
   top.dataset.g = document.querySelector(`.nav [data-route="${key}"]`)?.dataset.g || ''; // header picture of the menu group (none on home)
   title.textContent = mod.meta.title; lede.textContent = mod.meta.lede;
   document.title = `${tr(mod.meta.title)} · AI Classroom`;
-  // A feature can sit in several intelligence lists. Phone: the list pops over the page, so shut it once a feature is
-  // picked. Computer: if no copy of the current link is in view, open the first list that holds it.
-  const cur = [...navEl.querySelectorAll('[aria-current]')], shown = (a) => !a.closest('.mi:not([open])');
-  if (phone()) closeLists();
-  else if (cur.length && !cur.some(shown)) cur[0].closest('.mi').open = true;
-  (cur.find(shown) || cur[0]?.closest('.mi'))?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  document.querySelector('.nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   navEnd();
   // Each feature keeps its own pane, hidden while you are elsewhere, so work in progress survives switching.
   // Pages showing shared or freshly computed data are rebuilt on every visit.
@@ -98,8 +110,13 @@ paintSerial();
 initI18n();
 initTheme();
 initEngage();
+document.body.dataset.mi = getMI() || '';
+lede.after(band);
+applyNav(); paintBand();
+addEventListener('michange', () => { applyNav(); paintBand(); });
 go();
 initVoiceCommands();
+if (!getMI()) chooseMI(h); // first visit: pick an intelligence («Để sau» asks again next time)
 
 // ---- EN/VI switch without reload: everything on screen stays, and is shown in the new language.
 addEventListener('langchange', () => {

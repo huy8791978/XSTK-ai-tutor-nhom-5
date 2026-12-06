@@ -30,6 +30,7 @@ const SHELL = [
   "js/mathinput.js",
   "js/mathspeech.js",
   "js/md.js",
+  "js/mi.js",
   "js/mindmap3d.js",
   "js/profile.js",
   "js/quiz.js",

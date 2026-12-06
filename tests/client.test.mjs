@@ -297,3 +297,17 @@ test('the English course map matches the Vietnamese one line for line: same stru
   });
   assert.ok(!/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(COURSE_EN), 'no Vietnamese left');
 });
+
+test('the 8 intelligences each point at real menu features and real icons', async () => {
+  const { MI, miOf } = await import('../public/js/mi.js');
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.equal(MI.length, 8);
+  assert.equal(new Set(MI.map((m) => m.id)).size, 8);
+  for (const m of MI) {
+    assert.ok(m.name && m.about && m.hint && m.routes.length, m.id);
+    assert.ok(html.includes(`<symbol id="i-${m.icon}"`), `icon ${m.icon}`);
+    for (const r of m.routes) assert.ok(html.includes(`data-route="${r}"`), `${m.id}: ${r}`);
+  }
+  assert.equal(miOf('nope'), null);
+});
