@@ -1,0 +1,93 @@
+// Bản /v2/ (Adaptive UI, public/v2/): the offline shell, module syntax, and the logic of the 8 modes.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const root = new URL('../public/v2/', import.meta.url);
+const dir = fileURLToPath(root);
+const modules = () => ['js/', 'js/views/', 'js/studio/'].flatMap((d) => readdirSync(new URL(d, root)).filter((f) => f.endsWith('.js')).map((f) => `${d}${f}`));
+
+test('v2: the offline shell lists every module and stylesheet, and only files that exist', () => {
+  const list = JSON.parse(readFileSync(new URL('sw.js', root), 'utf8').match(/const SHELL = (\[[\s\S]*?\]);/)[1]);
+  for (const f of [...modules(), 'index.html', 'css/app.css', 'css/modes.css', 'manifest.webmanifest']) assert.ok(list.includes(f), `v2 sw.js SHELL is missing ${f}`);
+  for (const f of list.filter((x) => x !== './')) assert.ok(existsSync(new URL(f, root)), `v2 SHELL lists a missing file: ${f}`);
+  assert.match(readFileSync(new URL('sw.js', root), 'utf8'), /const CACHE = 'xstk-v2'/, 'v2 keeps its own cache name');
+});
+
+test('v2: every browser module parses', () => {
+  const bad = ['sw.js', ...modules()].filter((f) => spawnSync(process.execPath, ['--check', `${dir}${f}`]).status !== 0);
+  assert.deepEqual(bad, []);
+});
+
+const { MI } = await import('../public/v2/js/mi.js');
+const html = readFileSync(new URL('index.html', root), 'utf8');
+const navRoutes = [...html.matchAll(/data-route="([a-z-]+)"/g)].map((m) => m[1]);
+
+test('v2: 8 modes, each with routes that exist in the menu and a studio module', () => {
+  assert.equal(MI.length, 8);
+  assert.equal(new Set(MI.map((m) => m.id)).size, 8);
+  for (const m of MI) {
+    for (const r of m.routes) assert.ok(navRoutes.includes(r), `${m.id}: route ${r} not in the menu`);
+    assert.ok(['light', 'dark'].includes(m.scheme));
+  }
+  assert.ok(navRoutes.includes('tom-tat'), 'the cheat-sheet page is in the menu');
+});
+
+test('v2: index.html paints the same dark modes as theme.js before first paint', async () => {
+  const { DARK_MODES } = await import('../public/v2/js/theme.js');
+  const inline = html.match(/\['logic','am-nhac','giao-tiep'\]/);
+  assert.ok(inline, 'inline script lists the dark modes');
+  assert.deepEqual(DARK_MODES, ['logic', 'am-nhac', 'giao-tiep']);
+  assert.deepEqual(MI.filter((m) => m.scheme === 'dark').map((m) => m.id), DARK_MODES);
+  for (const m of MI) assert.ok(html.includes(`'${m.id}'`), `inline script knows ${m.id}`);
+});
+
+
+test('XP: streak counts consecutive days, the tree grows by stages', async () => {
+  const { streakOf, stageOf, dayKey, STAGES } = await import('../public/v2/js/progress.js');
+  const now = new Date(2026, 11, 6, 15);
+  const d = (k) => { const x = new Date(now); x.setDate(x.getDate() - k); return dayKey(x); };
+  assert.equal(streakOf({ [d(0)]: 5, [d(1)]: 5, [d(2)]: 5, [d(4)]: 5 }, now), 3);
+  assert.equal(streakOf({ [d(1)]: 5, [d(2)]: 5 }, now), 2, 'today not studied yet: the streak is kept');
+  assert.equal(streakOf({ [d(2)]: 5 }, now), 0);
+  assert.equal(stageOf(0), 0); assert.equal(stageOf(19), 0); assert.equal(stageOf(20), 1); assert.equal(stageOf(1e6), STAGES.length - 1);
+});
+
+test('Logic sandbox: Bernoulli, Poisson, normal, intervals and sample size give the course\'s numbers', async () => {
+  const { FORMULAS, TREE } = await import('../public/v2/js/studio/logic.js');
+  const f = Object.fromEntries(FORMULAS.map((x) => [x.id, x.calc]));
+  assert.match(f.bern({ n: 10, p: 0.3, x: 3 }), /0\{,\}2668/);
+  assert.match(f.pois({ l: 2, k: 3 }), /0\{,\}1804/);
+  assert.match(f.norm({ m: 50, s: 10, a: 40, b: 65 }), /0\{,\}7745/); // Φ(1,5) + Φ(1) = 0,4332 + 0,3413
+  assert.match(f.cim({ n: 36, xbar: 12.5, s: 2.4, conf: 0.95 }), /1\{,\}96/);
+  assert.match(f.cim({ n: 16, xbar: 12.5, s: 2.4, conf: 0.95 }), /Student/);
+  assert.match(f.size({ s: 5, e: 1, conf: 0.95 }), /n=97/);
+  assert.throws(() => f.cip({ n: 20, k: 4, conf: 0.95 }), /n ≥ 30/);
+  for (const [, [, opts]] of Object.entries(TREE)) for (const [, to] of opts || []) assert.ok(TREE[to], `If→Then leads to a missing node ${to}`);
+});
+
+test('Social: polls, votes and leaderboard parse what the forum stores', async () => {
+  const { parsePoll, countVotes, parseScores, weekTitle, DUEL_Q } = await import('../public/v2/js/studio/social.js');
+  assert.deepEqual(parsePoll('A. Có\nB. Không'), [['A', 'Có'], ['B', 'Không']]);
+  assert.deepEqual(countVotes([{ body: 'Bình chọn: A' }, { body: 'Bình chọn: A' }, { body: 'Bình chọn: B' }, { body: 'hay quá' }]), { A: 2, B: 1 });
+  assert.deepEqual(parseScores([{ author: 'a', body: 'Điểm: 4/5 · 37 giây' }, { author: 'b', body: 'Điểm: 4/5 · 20 giây' }, { author: 'c', body: 'Điểm: 5/5 · 90 giây' }]).map((s) => s.who), ['c', 'b', 'a']);
+  assert.equal(weekTitle(new Date(2026, 11, 6)), '[Thách đấu] Tuần 30/11/2026'); // Sunday → the Monday before
+  assert.equal(weekTitle(new Date(2026, 11, 7)), '[Thách đấu] Tuần 07/12/2026');
+  for (const [, opts, ans] of DUEL_Q) assert.ok(ans >= 0 && ans < opts.length);
+});
+
+test('Course content: 7 lessons for the infographic and the podcast; formulas have balanced $', async () => {
+  const { lessons } = await import('../public/v2/js/studio/spatial.js');
+  const { episodes, RHYMES } = await import('../public/v2/js/studio/music.js');
+  const { CARDS, PAIRS, CASE } = await import('../public/v2/js/studio/motion.js');
+  const { ITEMS, BUCKETS, REAL } = await import('../public/v2/js/studio/nature.js');
+  const { MYTHS } = await import('../public/v2/js/studio/lingo.js');
+  const { SHEET, TIPS } = await import('../public/v2/js/views/cheatsheet.js');
+  assert.equal(lessons().length, 7); assert.equal(episodes().length, 7);
+  const texts = [...RHYMES.flat(), ...CARDS.flat(), ...PAIRS.flat(), ...SHEET.flat(), ...TIPS, ...MYTHS.flat(), ...REAL.flat(),
+    ...Object.values(CASE).flatMap(([q, o]) => [q, ...o.flatMap(([t, w]) => [t, w])])];
+  for (const t of texts) assert.equal((String(t).match(/\$/g) || []).length % 2, 0, `unbalanced $ in: ${t}`);
+  for (const [, k] of ITEMS) assert.ok(k >= 0 && k < BUCKETS.length);
+});

@@ -185,6 +185,17 @@ ${formation},
     };
   },
   // Trải nghiệm: the student's own guess at the opening question, answered before the lesson's insight is shown.
+  // Bản /v2/ (chế độ Ngôn ngữ): the student highlights a passage and asks for it as a story.
+  story: (p) => {
+    const passage = String(p.text || '').trim();
+    if (!passage) throw new Error('Hãy bôi đen một đoạn trước.');
+    return {
+      text: `Sinh viên bôi đen đoạn sau trong trang «${String(p.page || 'bài học').slice(0, 80)}» và muốn hiểu nó qua một câu chuyện:
+"""${passage.slice(0, 1500)}"""
+Giải thích đoạn đó theo lối KỂ CHUYỆN: một tình huống đời thường gần gũi với sinh viên Việt Nam (căng tin, xe buýt, thi cử, mua sắm, làm thêm…), có nhân vật, dẫn dắt từng bước tới ý chính của đoạn. Giữ đúng kiến thức và kí hiệu như giáo trình, công thức viết LaTeX trong $...$. Dài 120–220 chữ. Câu cuối bắt đầu bằng "Ý chính:" và tóm lại trong một câu.
+Trả JSON: {"answer": "<markdown, LaTeX>"}`,
+    };
+  },
   reflect: (p) => {
     if (typeof p.answer !== 'string' || !p.answer.trim()) throw new Error('Thiếu câu trả lời của sinh viên.');
     return {
@@ -262,7 +273,7 @@ LANGUAGE OVERRIDE: write every text value of the JSON in English (keep JSON keys
     fileCount: files.length,
     // Quick tasks think less so they answer sooner (similar problems of both kinds included); grading, solutions and
     // new exercise sets keep the model's default. Applied per model in callModels (each Gemini family has its own setting).
-    think: ['ocr', 'translate', 'strategy', 'similar', 'mathNotes', 'reflect', 'explain'].includes(task) ? 'low' : undefined,
+    think: ['ocr', 'translate', 'strategy', 'similar', 'mathNotes', 'reflect', 'explain', 'story'].includes(task) ? 'low' : undefined,
   };
 }
 

@@ -484,3 +484,13 @@ test('mathNotes for a spoken formula also returns the question with recognition 
 test('the same formula question gets the same written answer: mathNotes runs at temperature 0', () => {
   assert.equal(buildRequest('mathNotes', { kind: 'spoken', text: 'x' }).body.generationConfig.temperature, 0);
 });
+
+test('story (bản /v2/, chế độ Ngôn ngữ) retells a highlighted passage as a story, with quick thinking', () => {
+  const r = buildRequest('story', { text: 'Khoảng tin cậy 95% của trung bình', page: 'Học lí thuyết' });
+  const s = r.body.contents[0].parts[0].text;
+  assert.match(s, /Khoảng tin cậy 95% của trung bình/);
+  assert.match(s, /KỂ CHUYỆN/);
+  assert.match(s, /"answer"/);
+  assert.equal(r.think, 'low');
+  assert.throws(() => buildRequest('story', { text: '   ' }));
+});
