@@ -35,8 +35,7 @@ const A = {
     <p>Diễn đàn, phòng học nhóm và thách đấu: bài học không còn là việc của một người.</p>
     <div class="btn-row">${btn('#trang-chu?cong-cu=phong-hoc', 'Vào phòng học')}${btn('#dien-dan', 'Mở diễn đàn', true)}</div></div>
     <div class="dh-server" aria-hidden="true"><div class="dh-chan"><div class="on"># hỏi-đáp-chung</div><div># phòng-học</div><div># thách-đấu</div></div>
-    <div class="dh-chat"><div class="dh-slot"><p class="dh-typing t1">Bạn đang soạn tin<span>…</span></p><div class="dh-msg m1"><i></i><div><b>Bạn</b><p>Khi nào dùng Poisson thay cho nhị thức?</p></div></div></div>
-    <div class="dh-slot"><p class="dh-typing t2">Minh đang soạn tin<span>…</span></p><div class="dh-msg m2"><i class="ai"></i><div><b>Minh</b><p>Khi n lớn (n ≥ 50) và p nhỏ (p ≤ 0,1): đặt λ = np rồi dùng Poisson.</p></div></div></div></div></div>`,
+    <div class="dh-chat"><div class="dh-log"></div><p class="dh-typing"></p></div></div>`,
   'noi-tam': () => `<div class="dh-zen"><div class="dh-breath" aria-hidden="true">Hít vào, thở ra</div><h2 id="desk-h">Một việc, một lúc</h2>
     <p>Menu tạm ẩn, thông báo im lặng. Chỉ còn bạn và bài học.</p>
     <div class="btn-row">${btn('#trang-chu?cong-cu=pomodoro', 'Bắt đầu Pomodoro')}</div></div>`,
@@ -47,11 +46,36 @@ const A = {
     <div class="btn-row">${btn('#trang-chu?cong-cu=phan-loai', 'Chơi phân loại mẫu')}</div></div>`,
 };
 
+// Xã hội: a looping scene in #hỏi-đáp-chung. Messages stack from the bottom like a chat (a new one pushes the older
+// up); "… đang soạn tin" stays on one fixed line under them.
+const SCENE = [
+  { who: 'Bạn', cls: '', text: 'Khi nào dùng Poisson thay cho nhị thức?' },
+  { who: 'Minh', cls: 'ai', text: 'Khi n lớn (n ≥ 50) và p nhỏ (p ≤ 0,1): đặt λ = np rồi dùng Poisson.' },
+];
+function chatLoop(sec) {
+  const log = sec.querySelector('.dh-log'), typing = sec.querySelector('.dh-typing');
+  const msg = (m) => { const d = document.createElement('div'); d.className = 'dh-msg'; d.innerHTML = `<i class="${m.cls}"></i><div><b>${m.who}</b><p>${m.text}</p></div>`; return d; };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { log.append(...SCENE.map(msg)); return; }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  (async () => {
+    await wait(50);
+    while (sec.isConnected) {
+      log.replaceChildren(); log.classList.remove('out');
+      for (const m of SCENE) {
+        await wait(900); typing.textContent = `${m.who} đang soạn tin…`;
+        await wait(1600); typing.textContent = ''; log.append(msg(m));
+      }
+      await wait(4500); log.classList.add('out'); await wait(700);
+    }
+  })();
+}
+
 /** The hero section of a mode's home page. */
 export function heroOf(id) {
   const s = document.createElement('section');
   s.className = `desk-hero dh dh-${id}`;
   s.setAttribute('aria-labelledby', 'desk-h');
   s.innerHTML = A[id]?.() || '';
+  if (id === 'giao-tiep') chatLoop(s);
   return s;
 }

@@ -748,19 +748,12 @@ body.side-resizing { cursor: col-resize; user-select: none; }
 /* Nội tâm (Focus Mode): with the menu folded away, the page sits in the middle of the screen. */
 body.focus main > :is(.modebar, .top, .stage, .foot) { max-width: 1240px; margin-inline: auto; }
 body.focus .stage .view { max-width: none; }
-/* Xã hội hero: a short looping scene in #hỏi-đáp-chung, a question then a classmate's answer (12 s). */
-.dh-slot { display: grid; }
-.dh-slot > * { grid-area: 1 / 1; }
-.dh-typing { align-self: end; font-size: 13px; color: var(--ink-3); font-style: italic; }
-.dh-typing span { display: inline-block; animation: dh-dots 1s steps(4) infinite; overflow: hidden; width: 0; vertical-align: bottom; }
-@keyframes dh-dots { to { width: 1.2em; } }
-.dh-chat .m1 { animation: dh-m1 12s infinite; }
-.dh-chat .m2 { animation: dh-m2 12s infinite; }
-.dh-chat .t1 { animation: dh-t1 12s infinite; }
-.dh-chat .t2 { animation: dh-t2 12s infinite; }
-@keyframes dh-t1 { 0%, 6% { opacity: 0; } 8%, 17% { opacity: 1; } 19%, 100% { opacity: 0; } }
-@keyframes dh-m1 { 0%, 18% { opacity: 0; transform: translateY(8px); } 21%, 88% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; } }
-@keyframes dh-t2 { 0%, 26% { opacity: 0; } 28%, 41% { opacity: 1; } 43%, 100% { opacity: 0; } }
-@keyframes dh-m2 { 0%, 42% { opacity: 0; transform: translateY(8px); } 45%, 88% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .dh-chat :is(.m1, .m2) { animation: none; } .dh-chat .dh-typing { display: none; } }
+/* Xã hội hero: the chat scene (js/hero.js chatLoop). */
+.dh-chat { grid-template-rows: minmax(0, 1fr) 20px; align-content: stretch; height: 300px; }
+.dh-log { display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; min-height: 0; overflow: hidden; transition: opacity .6s; }
+.dh-log.out { opacity: 0; }
+.dh-log .dh-msg { animation: dh-in .35s ease-out; }
+@keyframes dh-in { from { opacity: 0; transform: translateY(10px); } }
+.dh-typing { height: 20px; margin: 0; font-size: 13px; line-height: 20px; color: var(--ink-3); font-style: italic; }
+
 .dh-chan div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
