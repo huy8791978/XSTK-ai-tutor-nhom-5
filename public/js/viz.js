@@ -146,7 +146,30 @@ export function odometer(score, max = 10, small = false) {
 /** Guilloche rosette: layered hypotrochoids, the security pattern of a lottery ticket. */
 export function rosette(canvas) {
   const ctx = canvas.getContext('2d');
-  let seed = 3, t0 = performance.now(), raf = 0;
+  let seed = 3, t0 = performance.now(), raf = 0, cache = null;
+  // Each layer is a 1 400-segment curve (≈35 ms to stroke at 2×): stroke it once into its own bitmap, then each frame
+  // only turns and stamps the 5 bitmaps (GPU-cheap). Stroking every frame on two canvases held the page near 15 fps.
+  const layers = (S, dpr) => {
+    const key = `${S}|${dpr}|${seed}`;
+    if (cache?.key === key) return cache.list;
+    const L = Math.ceil(S * 1.2), list = [];
+    for (let j = 0; j < 5; j++) {
+      const R = 1, r = (seed + j) / (7 * seed + 11 + j * 2), d = 0.55 + j * 0.07, k = S / (2.6 + j * 0.12);
+      const c = document.createElement('canvas'); c.width = c.height = Math.ceil(L * dpr);
+      const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, (L / 2) * dpr, (L / 2) * dpr);
+      g.lineWidth = 0.7; g.strokeStyle = j % 2 ? 'rgba(174,185,242,.32)' : 'rgba(242,183,5,.22)';
+      g.beginPath();
+      for (let i = 0; i <= 1400; i++) {
+        const a = (i / 1400) * Math.PI * 2 * 12;
+        const x = (R - r) * Math.cos(a) + d * Math.cos(((R - r) / r) * a), y = (R - r) * Math.sin(a) - d * Math.sin(((R - r) / r) * a);
+        i ? g.lineTo(x * k, y * k) : g.moveTo(x * k, y * k);
+      }
+      g.stroke();
+      list.push(c);
+    }
+    cache = { key, list, L };
+    return list;
+  };
   const draw = (t) => {
     const dpr = Math.min(2, devicePixelRatio || 1), w = canvas.clientWidth, hh = canvas.clientHeight;
     if (!w) return; // hidden (e.g. the home page while you are elsewhere): stop until it is shown again
@@ -154,21 +177,12 @@ export function rosette(canvas) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, hh);
     const wide = w > hh;
     // Tall rail: rosette sits low, clear of the nav; wide bottom bar: off to the right.
-    const cx = wide ? w * 0.82 : w * 0.72, cy = wide ? hh * 0.5 : hh * 0.82, S = wide ? hh * 0.9 : Math.min(w * 0.9, 220);
-    const phase = (t - t0) / 26000;
-    ctx.lineWidth = 0.7;
-    for (let j = 0; j < 5; j++) {
-      const R = 1, r = (seed + j) / (7 * seed + 11 + j * 2), d = 0.55 + j * 0.07;
-      ctx.strokeStyle = j % 2 ? 'rgba(174,185,242,.32)' : 'rgba(242,183,5,.22)';
-      ctx.beginPath();
-      for (let i = 0; i <= 1400; i++) {
-        const a = (i / 1400) * Math.PI * 2 * 12 + phase * (j % 2 ? 1 : -1);
-        const x = (R - r) * Math.cos(a) + d * Math.cos(((R - r) / r) * a), y = (R - r) * Math.sin(a) - d * Math.sin(((R - r) / r) * a);
-        const k = S / (2.6 + j * 0.12);
-        i ? ctx.lineTo(cx + x * k, cy + y * k) : ctx.moveTo(cx + x * k, cy + y * k);
-      }
-      ctx.stroke();
-    }
+    const cx = wide ? w * 0.82 : w * 0.72, cy = wide ? hh * 0.5 : hh * 0.82, S = Math.round(wide ? hh * 0.9 : Math.min(w * 0.9, 220));
+    const phase = (t - t0) / 26000, list = layers(S, dpr), L = cache.L;
+    list.forEach((c, j) => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.translate(cx, cy); ctx.rotate(phase * (j % 2 ? 1 : -1));
+      ctx.drawImage(c, -L / 2, -L / 2, L, L);
+    });
     if (!reduced() && !document.hidden) raf = requestAnimationFrame(draw);
   };
   const start = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };

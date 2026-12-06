@@ -702,6 +702,38 @@ kbd.key.val { background: var(--paper); color: var(--ink); border: 1px solid var
 .nav a[aria-current="page"] .ic { color: var(--g, var(--ultra)); }
 @media (max-width: 860px) { .nav-g { display: none; } .nav a { padding-block: 7px; } }
 
+/* Howard Gardner's multiple intelligences: a bar per intelligence that opens to its features; one open at a time
+   (details name="tri-tue"). The shared features (Chung, Hỏi, Theo dõi) stay outside as plain links. */
+.mi > summary {
+  display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: var(--r); cursor: pointer; list-style: none;
+  color: var(--ultra-ink); font-weight: 500; font-size: 15px; transition: background .25s var(--ease), color .25s var(--ease);
+}
+.mi > summary::-webkit-details-marker { display: none; }
+.mi > summary:hover { background: rgba(255, 255, 255, .09); }
+.mi > summary .ic { color: #C9B8FF; }
+.mi > summary .mi-caret { width: 16px; height: 16px; margin-left: auto; color: var(--ultra-dim); transition: transform .2s var(--ease); }
+.mi[open] > summary, .mi:has(a[aria-current]) > summary { color: #fff; font-weight: 600; }
+.mi[open] > summary .mi-caret { transform: rotate(180deg); }
+.mi-list { display: grid; gap: 2px; margin: 2px 0 6px 21px; padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, .16); }
+.mi-list a { padding-block: 6px; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .mi > summary .mi-caret { transition: none; } }
+@media (max-width: 860px) {
+  .mi { flex: 0 0 68px; }
+  .mi > summary { flex-direction: column; gap: 3px; padding: 7px 0; font-size: 11px; letter-spacing: -.02em; white-space: nowrap; line-height: 1.2; text-align: center; }
+  .mi > summary .mi-caret { display: none; }
+  .mi[open] > summary { background: rgba(255, 255, 255, .12); }
+  /* The list pops up above the bottom bar: placed against the fixed .rail, so the bar's sideways scroll does not clip it. */
+  .mi[open] > .mi-list {
+    position: absolute; left: 8px; right: 8px; bottom: 100%; margin: 0 0 8px; padding: 8px; border: 0; border-radius: 12px;
+    background: var(--rail); box-shadow: 0 -10px 30px -10px rgba(var(--shade), .6);
+  }
+  .mi-list a { flex-direction: row; gap: 12px; padding: 10px 12px; font-size: 15px; text-align: left; }
+  .mi-list a .full { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .mi-list a .short { display: none; }
+  .nav:has(.mi[open]) { -webkit-mask-image: none; mask-image: none; } /* the edge fade would mask the open list too */
+  .rail:has(.mi[open]) { overflow: visible; z-index: 36; } /* the bar clips its own box; the list sits above it and the floating mic (35) */
+}
+
 /* Page header: a card in the group's colour with a small picture of what the page is about */
 .top[data-g="hoc"] { --g: var(--g-hoc); --art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'%3E%3Cg stroke='%231B2A8C' stroke-width='2' fill='none'%3E%3Cpath d='M100 40 60 16M100 40 60 64M100 40 142 18M100 40 142 62M60 16 26 8M60 16 26 26M142 18 176 8M142 62 176 72'/%3E%3C/g%3E%3Ccircle cx='100' cy='40' r='11' fill='%231B2A8C'/%3E%3Cg fill='%23AEB9F2'%3E%3Ccircle cx='60' cy='16' r='7'/%3E%3Ccircle cx='60' cy='64' r='7'/%3E%3Ccircle cx='142' cy='18' r='7'/%3E%3Ccircle cx='142' cy='62' r='7'/%3E%3C/g%3E%3Cg fill='%23F2B705'%3E%3Ccircle cx='26' cy='8' r='4'/%3E%3Ccircle cx='26' cy='26' r='4'/%3E%3Ccircle cx='176' cy='8' r='4'/%3E%3Ccircle cx='176' cy='72' r='4'/%3E%3C/g%3E%3C/svg%3E"); }
 .top[data-g="luyen"] { --g: var(--g-luyen); --art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'%3E%3Cg fill='%231B2A8C'%3E%3Crect x='46' y='54' width='16' height='24'/%3E%3Crect x='66' y='38' width='16' height='40'/%3E%3Crect x='86' y='16' width='16' height='62'/%3E%3Crect x='106' y='24' width='16' height='54'/%3E%3Crect x='126' y='46' width='16' height='32'/%3E%3Crect x='146' y='64' width='16' height='14'/%3E%3C/g%3E%3Cpath d='M24 78C74 78 74 10 102 10S130 78 182 78' fill='none' stroke='%23D7263D' stroke-width='2.5'/%3E%3Cg fill='%23D7263D'%3E%3Ccircle cx='96' cy='4' r='3'/%3E%3Ccircle cx='110' cy='2' r='3'/%3E%3C/g%3E%3C/svg%3E"); }

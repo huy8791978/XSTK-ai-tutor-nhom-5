@@ -37,6 +37,12 @@ const navEl = document.querySelector('.nav');
 const navEnd = () => navEl?.classList.toggle('at-end', navEl.scrollLeft + navEl.clientWidth >= navEl.scrollWidth - 2);
 navEl?.addEventListener('scroll', navEnd, { passive: true });
 addEventListener('resize', navEnd);
+// Multiple-intelligence lists (details.mi). On a phone an open list floats above the bottom bar: a tap elsewhere,
+// or on one of its links (even the page already open), closes it.
+const phone = () => matchMedia('(max-width: 860px)').matches;
+const closeLists = () => navEl.querySelectorAll('.mi[open]').forEach((d) => { d.open = false; });
+addEventListener('pointerdown', (e) => { if (phone() && !e.target.closest?.('.mi')) closeLists(); });
+navEl.addEventListener('click', (e) => { if (phone() && e.target.closest('.mi-list a')) closeLists(); });
 const ORDER = Object.keys(ROUTES);
 const view = document.querySelector('[data-view]');
 const title = document.querySelector('[data-title]');
@@ -55,7 +61,12 @@ function go() {
   top.dataset.g = document.querySelector(`.nav [data-route="${key}"]`)?.dataset.g || ''; // header picture of the menu group (none on home)
   title.textContent = mod.meta.title; lede.textContent = mod.meta.lede;
   document.title = `${tr(mod.meta.title)} · AI Classroom`;
-  document.querySelector('.nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  // A feature can sit in several intelligence lists. Phone: the list pops over the page, so shut it once a feature is
+  // picked. Computer: if no copy of the current link is in view, open the first list that holds it.
+  const cur = [...navEl.querySelectorAll('[aria-current]')], shown = (a) => !a.closest('.mi:not([open])');
+  if (phone()) closeLists();
+  else if (cur.length && !cur.some(shown)) cur[0].closest('.mi').open = true;
+  (cur.find(shown) || cur[0]?.closest('.mi'))?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   navEnd();
   // Each feature keeps its own pane, hidden while you are elsewhere, so work in progress survives switching.
   // Pages showing shared or freshly computed data are rebuilt on every visit.

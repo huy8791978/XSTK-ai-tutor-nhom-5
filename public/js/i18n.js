@@ -25,7 +25,7 @@ const DICT = {
   'Trình duyệt chưa cho dùng micro.': 'The browser has not allowed the microphone.', 'Micro đang bận hoặc lỗi.': 'The microphone is busy or failed.',
   'Nghe liên tục: nói «Trợ lý ơi» rồi ra lệnh.': 'Always listening: say «Assistant», then the command.', 'Đã tắt nghe liên tục.': 'Always listen is off.',
   // ways of learning: menu groups, step medal, profile stamps
-  'Học': 'Learn', 'Luyện': 'Practice', 'Hỏi': 'Ask', 'Theo dõi': 'Track', 'Âm thanh khi xong một bước': 'Sound when a step is done',
+  'Học': 'Learn', 'Luyện': 'Practice', 'Hỏi': 'Ask', 'Theo dõi': 'Track', 'Chung': 'Core', 'Theo đa trí tuệ': 'By intelligence', 'Ngôn ngữ': 'Linguistic', 'Logic – Toán học': 'Logical–mathematical', 'Logic': 'Logic', 'Hình ảnh – Không gian': 'Visual–spatial', 'Hình ảnh': 'Visual', 'Vận động': 'Bodily', 'Âm nhạc – Nhịp điệu': 'Musical–rhythmic', 'Âm nhạc': 'Musical', 'Tự nhiên – Phân loại': 'Naturalist', 'Tự nhiên': 'Naturalist', 'Giao tiếp': 'Interpersonal', 'Nội tâm': 'Intrapersonal', 'Âm thanh khi xong một bước': 'Sound when a step is done',
   'Thành tích': 'Achievements', 'phiên đã ghi': 'sessions logged', 'ngày học liên tiếp': 'days in a row',
   'chủ đề đã thạo': 'topics mastered', 'Nhìn lại': 'Looking back',
   // consent & data policy
