@@ -31,6 +31,9 @@ export const MI = [
     routes: ['so-lieu', 'phan-phoi', 'mo-phong'], fonts: 'family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800' },
 ];
 
+/** The tools each mode adds (js/studio/*, ids of #cc-…): in the menu of that mode only, opening the tool on its home page. */
+export const TOOLS = {"khong-gian":[["infographic", "Infographic toàn môn"], ["do-thi", "Đồ thị động"]], "logic":[["sandbox", "Hộp cát công thức"], ["neu-thi", "Sơ đồ Nếu → Thì"], ["quy-trinh", "Quy trình kiểm định"], ["ma-tran", "Ma trận so sánh"]], "ngon-ngu":[["phan-bien", "Góc phản biện"], ["lich-su-ke-chuyen", "Lịch sử kể chuyện"], ["ke-chuyen", "Bôi đen để kể chuyện"]], "am-nhac":[["podcast", "Podcast từng bài"], ["van-dieu", "Vần điệu công thức"], ["am-nen", "Âm nền tập trung"]], "van-dong":[["flashcard", "Flashcard"], ["ghep-cap", "Kéo – thả ghép cặp"], ["tinh-huong", "Tình huống chọn nhánh"]], "giao-tiep":[["thach-dau", "Thách đấu quiz"], ["phong-hoc", "Phòng học voice"], ["dong-thao-luan", "Đang thảo luận"]], "noi-tam":[["pomodoro", "Pomodoro"], ["nhat-ky", "Nhật ký học tập"], ["lich-su-tu-tin", "Thang tự tin"]], "tu-nhien":[["cay", "Cây của bạn"], ["phan-loai", "Phân loại mẫu"], ["thuc-tien", "Kiến thức ngoài đời"]]};
+
 const KEY = 'xstk.mi'; // shared with the main site: the same intelligence is emphasised there
 export const miOf = (id) => MI.find((m) => m.id === id) || null;
 export const getMI = () => { try { return miOf(localStorage.getItem(KEY))?.id || null; } catch { return null; } };

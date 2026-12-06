@@ -52,7 +52,8 @@ test('XP: streak counts consecutive days, the tree grows by stages', async () =>
   assert.equal(streakOf({ [d(0)]: 5, [d(1)]: 5, [d(2)]: 5, [d(4)]: 5 }, now), 3);
   assert.equal(streakOf({ [d(1)]: 5, [d(2)]: 5 }, now), 2, 'today not studied yet: the streak is kept');
   assert.equal(streakOf({ [d(2)]: 5 }, now), 0);
-  assert.equal(stageOf(0), 0); // tree points (Thiên nhiên only) assert.equal(stageOf(19), 0); assert.equal(stageOf(20), 1); assert.equal(stageOf(1e6), STAGES.length - 1);
+  // tree points (Thiên nhiên only)
+  assert.equal(stageOf(0), 0); assert.equal(stageOf(9), 0); assert.equal(stageOf(10), 1); assert.equal(stageOf(1e6), STAGES.length - 1);
 });
 
 test('Logic sandbox: Bernoulli, Poisson, normal, intervals and sample size give the course\'s numbers', async () => {
@@ -68,10 +69,8 @@ test('Logic sandbox: Bernoulli, Poisson, normal, intervals and sample size give 
   for (const [, [, opts]] of Object.entries(TREE)) for (const [, to] of opts || []) assert.ok(TREE[to], `If→Then leads to a missing node ${to}`);
 });
 
-test('Social: polls, votes and leaderboard parse what the forum stores', async () => {
-  const { parsePoll, countVotes, parseScores, weekTitle, DUEL_Q } = await import('../public/v2/js/studio/social.js');
-  assert.deepEqual(parsePoll('A. Có\nB. Không'), [['A', 'Có'], ['B', 'Không']]);
-  assert.deepEqual(countVotes([{ body: 'Bình chọn: A' }, { body: 'Bình chọn: A' }, { body: 'Bình chọn: B' }, { body: 'hay quá' }]), { A: 2, B: 1 });
+test('Social: the leaderboard parses what the forum stores', async () => {
+  const { parseScores, weekTitle, DUEL_Q } = await import('../public/v2/js/studio/social.js');
   assert.deepEqual(parseScores([{ author: 'a', body: 'Điểm: 4/5 · 37 giây' }, { author: 'b', body: 'Điểm: 4/5 · 20 giây' }, { author: 'c', body: 'Điểm: 5/5 · 90 giây' }]).map((s) => s.who), ['c', 'b', 'a']);
   assert.equal(weekTitle(new Date(2026, 11, 6)), '[Thách đấu] Tuần 30/11/2026'); // Sunday → the Monday before
   assert.equal(weekTitle(new Date(2026, 11, 7)), '[Thách đấu] Tuần 07/12/2026');
@@ -90,4 +89,14 @@ test('Course content: 7 lessons for the infographic and the podcast; formulas ha
     ...Object.values(CASE).flatMap(([q, o]) => [q, ...o.flatMap(([t, w]) => [t, w])])];
   for (const t of texts) assert.equal((String(t).match(/\$/g) || []).length % 2, 0, `unbalanced $ in: ${t}`);
   for (const [, k] of ITEMS) assert.ok(k >= 0 && k < BUCKETS.length);
+});
+
+test('v2: each mode\'s menu tools exist in that mode\'s studio, and only there', async () => {
+  const { TOOLS } = await import('../public/v2/js/mi.js');
+  const studio = { 'khong-gian': 'spatial', logic: 'logic', 'ngon-ngu': 'lingo', 'am-nhac': 'music', 'van-dong': 'motion', 'giao-tiep': 'social', 'noi-tam': 'zen', 'tu-nhien': 'nature' };
+  assert.deepEqual(Object.keys(TOOLS).sort(), MI.map((m) => m.id).sort());
+  for (const [mode, list] of Object.entries(TOOLS)) {
+    const src = readFileSync(new URL(`js/studio/${studio[mode]}.js`, root), 'utf8') + (mode === 'giao-tiep' ? readFileSync(new URL('js/studio/voice.js', root), 'utf8') : '');
+    for (const [id] of list) assert.ok(src.includes(`'${id}'`), `${mode}: tool ${id} not in studio/${studio[mode]}.js`);
+  }
 });

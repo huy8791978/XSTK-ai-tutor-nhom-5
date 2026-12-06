@@ -1,9 +1,9 @@
 // Bảng tóm tắt 1 trang (/v2/): the key formulas of the 7 lessons (same notation as the course map and the slides),
-// quick tricks, a report skeleton for essays and group projects, and real-life cases pointing to the right tool.
+// quick tricks and real-life cases pointing to the right tool.
 // Static: nothing here calls the AI. Printable on one sheet (css/modes.css @media print).
-import { h, rich, toast } from '../ui.js';
+import { h, rich } from '../ui.js';
 
-export const meta = { title: 'Bảng tóm tắt 1 trang', lede: 'Toàn bộ công thức chính, mẹo giải nhanh, khung bài tập lớn và tình huống thực tế. In được trên một trang.' };
+export const meta = { title: 'Bảng tóm tắt 1 trang', lede: 'Toàn bộ công thức chính, mẹo giải nhanh và tình huống thực tế. In được trên một trang.' };
 
 export const SHEET = [
   ['Bài 1 · Xác suất', String.raw`- $P(A+B)=P(A)+P(B)-P(AB)$; xung khắc: $P(A+B)=P(A)+P(B)$
@@ -45,26 +45,6 @@ export const TIPS = [
   String.raw`Máy tính cầm tay, chế độ Thống kê: lấy $s$ là độ lệch chuẩn mẫu hiệu chỉnh (chia $n-1$, kí hiệu $s_x$), không lấy $\sigma_x$ (chia $n$).`,
 ];
 
-export const TEMPLATE = `# [Tên đề tài]
-## 1. Đặt vấn đề
-- Câu hỏi nghiên cứu (một câu, đo được):
-- Tổng thể là ai? Tham số cần tìm (trung bình μ, tỉ lệ p, phương sai σ²):
-## 2. Dữ liệu
-- Nguồn, cách chọn mẫu (ngẫu nhiên hay thuận tiện), cỡ mẫu n, thời gian thu thập:
-## 3. Thống kê mô tả
-- Bảng tần số, biểu đồ, x̄, s (hoặc f):
-## 4. Ước lượng khoảng
-- Độ tin cậy 1 − α = 95%, công thức dùng và lí do chọn (z hay t):
-- Khoảng tin cậy và cách hiểu:
-## 5. Kiểm định giả thiết
-- H0, H1, mức ý nghĩa α:
-- Tiêu chuẩn kiểm định, miền bác bỏ W, giá trị quan sát:
-- Kết luận bằng lời của đề tài:
-## 6. Thảo luận
-- Hạn chế (mẫu nhỏ, mẫu thuận tiện, sai số đo):
-## 7. Kết luận
-## Phụ lục: số liệu gốc, các bước tính
-`;
 
 export const CASES = [
   ['Lô hàng có đạt chuẩn phế phẩm?', 'Nhà cung cấp cam kết tỉ lệ phế phẩm không quá một mức p₀. Bạn kiểm tra ngẫu nhiên n sản phẩm và đếm số phế phẩm.', 'Kiểm định tỉ lệ, đối thiết một phía p > p₀.', 'kiem-dinh'],
@@ -73,18 +53,10 @@ export const CASES = [
 ];
 
 export function render(root) {
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(TEMPLATE); toast('Đã chép khung bài tập lớn (Markdown).'); }
-    catch { toast('Không chép được tự động. Hãy bôi đen khung bên dưới và chép.'); }
-  };
   root.append(
     h('div.btn-row.sheet-actions', {}, h('button.btn.btn-primary', { type: 'button', onclick: () => print() }, 'In bảng tóm tắt')),
     h('section.sheet', { 'aria-label': 'Công thức chính' }, SHEET.map(([t, md], i) => h('article.sheet-card', { style: `--c:var(--c${i + 1})` }, h('h2', {}, t), rich(md)))),
     h('section.panel.tips', { 'aria-labelledby': 'tips-h' }, h('h2', { id: 'tips-h' }, 'Mẹo giải nhanh'), h('ul', {}, TIPS.map((t) => h('li', {}, rich(t, 'span'))))),
-    h('section.panel.template', { id: 'mau', 'aria-labelledby': 'tpl-h' }, h('h2', { id: 'tpl-h' }, 'Khung tiểu luận, bài tập lớn'),
-      h('p', {}, 'Dùng cho báo cáo có thu thập số liệu. Điền vào từng mục; phần nào không làm thì ghi rõ lí do.'),
-      h('div.btn-row', {}, h('button.btn.btn-ghost', { type: 'button', onclick: copy }, 'Chép khung')),
-      h('pre.tpl', { tabindex: 0 }, TEMPLATE)),
     h('section.cases', { 'aria-labelledby': 'cases-h' }, h('h2', { id: 'cases-h' }, 'Tình huống thực tế'),
       h('div.case-list', {}, CASES.map(([t, s, tool, r]) => h('article.panel.case', {}, h('h3', {}, t), h('p', {}, s), h('p', {}, h('b', {}, 'Công cụ: '), tool), h('a', { href: `#${r}` }, 'Mở công cụ'))))));
 }

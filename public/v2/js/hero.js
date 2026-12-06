@@ -1,0 +1,55 @@
+// Hero of each mode's home page (bản A, chosen from docs/hero-v2/): one picture that says how this mode learns.
+// Static markup only; links lead to real pages or to the mode's tools (#trang-chu?cong-cu=…).
+import { getProgress } from './progress.js';
+
+const btn = (href, t, ghost) => `<a class="btn ${ghost ? 'btn-ghost' : 'btn-primary'}" href="${href}">${t}</a>`;
+const LESSONS = ['Xác suất và công thức tính', 'Biến ngẫu nhiên', 'Một số phân phối thông dụng', 'Mẫu ngẫu nhiên', 'Ước lượng khoảng', 'Kiểm định giả thiết', 'So sánh 2 tham số'];
+
+const A = {
+  'khong-gian': () => `<div class="dh-text"><h2 id="desk-h">Nhìn thấy xác suất trước khi tính nó</h2>
+    <p>Mỗi bài là một mảnh trên bảng vẽ. Nối chúng lại, bạn thấy cả môn học trong một khung hình.</p>
+    <div class="btn-row">${btn('#ban-do', 'Mở sơ đồ tư duy')}${btn('#trang-chu?cong-cu=infographic', 'Xem infographic', true)}</div></div>
+    <div class="dh-board" aria-hidden="true"><svg viewBox="0 0 520 320"><path d="M170 60 C260 40 260 110 300 100"/><path d="M90 110 C90 170 120 190 140 205"/><path d="M380 150 C400 210 380 225 380 220"/></svg>
+    <div class="dh-note" style="left:0;top:20px;background:#DDE4FF;--rot:-3deg">Biến cố<small>A, B, Ω, ∅</small></div>
+    <div class="dh-note" style="left:58%;top:70px;background:#FFE1D8;--rot:2deg">Biến ngẫu nhiên<small>E(X), Var(X)</small></div>
+    <div class="dh-note" style="left:12%;top:200px;background:#D2F4E7;--rot:1.5deg">Phân phối<small>B(n,p), P(λ), N(μ;σ²)</small></div>
+    <div class="dh-note" style="left:56%;top:220px;background:#F1E6FF;--rot:-2deg">Ước lượng<small>x̄ ± ε</small></div></div>`,
+  logic: () => `<div class="dh-text"><h2 id="desk-h">Mỗi kết luận đều đi qua từng bước</h2>
+    <p>Giả thiết, miền bác bỏ, tiêu chuẩn, kết luận. Bạn thấy rõ mình đang ở bước nào và vì sao.</p>
+    <div class="btn-row">${btn('#kiem-dinh', 'Giải bài kiểm định')}${btn('#trang-chu?cong-cu=sandbox', 'Mở hộp cát', true)}</div></div>
+    <div class="dh-proof" aria-label="Ví dụ các bước kiểm định"><div><b>1</b>H₀: μ = 1000 ; H₁: μ &lt; 1000</div><div><b>2</b>W = (−∞ ; −z_α) = (−∞ ; −1,65)</div><div class="on"><b>3</b>Z_qs = (980 − 1000) / (60/√36) = −2</div><div><b>4</b>Z_qs ∈ W ⇒ bác bỏ H₀</div></div>`,
+  'ngon-ngu': () => `<div class="dh-mag"><div class="dh-mast"><span>AI Classroom · Ngôn ngữ</span><span>Bài 1 · Xác suất</span></div>
+    <h2 id="desk-h">Hiểu xác suất qua từng câu chữ</h2>
+    <div class="dh-cols"><p>Xác suất là tỉ lệ dự đoán về một hiện tượng mà chưa biết trước kết quả xảy ra như thế nào. Mỗi định nghĩa ở đây được viết thành lời, kèm ví dụ và lí do, để bạn đọc chậm, gạch chân và tự diễn đạt lại.</p></div>
+    <div class="btn-row">${btn('#ly-thuyet', 'Đọc bài lí thuyết')}</div></div>`,
+  'am-nhac': () => `<div class="dh-text"><h2 id="desk-h">Nghe bài học như nghe một album</h2>
+    <p>Bảy bài, bảy track. Giọng đọc kể lại công thức thành lời, âm nền giữ bạn trong nhịp.</p>
+    <ol class="dh-tracks">${LESSONS.slice(0, 4).map((t, i) => `<li>${t}</li>`).join('')}</ol>
+    <div class="btn-row">${btn('#trang-chu?cong-cu=podcast', 'Phát podcast')}</div></div>
+    <div class="dh-cover" aria-hidden="true"><b>Phân phối thông dụng</b><svg viewBox="0 0 320 90" preserveAspectRatio="none">${Array.from({ length: 40 }, (_, i) => { const hh = 12 + Math.abs(Math.sin(i * 0.55) * 60); return `<rect x="${i * 8 + 2}" y="${(90 - hh).toFixed(1)}" width="4" height="${hh.toFixed(1)}" rx="2"/>`; }).join('')}</svg></div>`,
+  'van-dong': () => `<div class="dh-text"><span class="dh-streak">${getProgress().streak} ngày học liên tiếp</span><h2 id="desk-h">Học từng chặng, bấm là đi tiếp</h2>
+    <p>Mỗi vòng tròn là một bài. Vuốt thẻ, kéo ghép cặp, giải tình huống để giữ chuỗi ngày học.</p>
+    <div class="btn-row">${btn('#trang-chu?cong-cu=flashcard', 'Chơi flashcard')}</div></div>
+    <div class="dh-path">${LESSONS.map((t, i) => `<a class="dh-dot" href="#ly-thuyet" title="Bài ${i + 1}: ${t}" style="--x:${[18, 52, 22, 58, 26, 62, 30][i]}%;--y:${i * 46}px">${i + 1}</a>`).join('')}</div>`,
+  'giao-tiep': () => `<div class="dh-text"><h2 id="desk-h">Hỏi, đáp và học cùng cả lớp</h2>
+    <p>Diễn đàn, phòng học nhóm và thách đấu: bài học không còn là việc của một người.</p>
+    <div class="btn-row">${btn('#trang-chu?cong-cu=phong-hoc', 'Vào phòng học')}${btn('#dien-dan', 'Mở diễn đàn', true)}</div></div>
+    <div class="dh-server" aria-label="Xem trước, nội dung mẫu"><div class="dh-chan"><div># hỏi-đáp-chung</div><div class="on"># phòng-học</div><div># thách-đấu</div></div>
+    <div class="dh-chat"><small>Xem trước, nội dung mẫu</small><div class="dh-msg"><i></i><div><b>Bạn</b><p>Khi nào dùng Poisson thay cho nhị thức?</p></div></div><div class="dh-msg"><i class="ai"></i><div><b>Gia sư AI</b><p>Khi n lớn (n ≥ 50) và p nhỏ (p ≤ 0,1), đặt λ = np.</p></div></div></div></div>`,
+  'noi-tam': () => `<div class="dh-zen"><div class="dh-breath" aria-hidden="true">Hít vào, thở ra</div><h2 id="desk-h">Một việc, một lúc</h2>
+    <p>Menu tạm ẩn, thông báo im lặng. Chỉ còn bạn và bài học.</p>
+    <div class="btn-row">${btn('#trang-chu?cong-cu=pomodoro', 'Bắt đầu Pomodoro')}</div></div>`,
+  'tu-nhien': () => `<svg class="dh-hills" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 170 C200 110 380 150 560 120 S900 60 1200 110 V300 H0Z"/><path class="b" d="M0 220 C260 180 420 230 640 190 S1000 160 1200 200 V300 H0Z"/><g transform="translate(900 40)"><path class="t" d="M40 170 V70 M40 105 L10 75 M40 92 L72 62"/><circle cx="40" cy="48" r="38"/><circle cx="8" cy="68" r="22"/><circle cx="76" cy="58" r="24"/></g></svg>
+    <div class="dh-text"><h2 id="desk-h">Quy luật có ở khắp nơi quanh bạn</h2>
+    <p>Chiều cao cây lúa, số cuộc gọi tổng đài, tỉ lệ hạt nảy mầm. Học xác suất từ những gì bạn nhìn thấy, và chăm cho cây của mình lớn lên.</p>
+    <div class="btn-row">${btn('#trang-chu?cong-cu=phan-loai', 'Chơi phân loại mẫu')}</div></div>`,
+};
+
+/** The hero section of a mode's home page. */
+export function heroOf(id) {
+  const s = document.createElement('section');
+  s.className = `desk-hero dh dh-${id}`;
+  s.setAttribute('aria-labelledby', 'desk-h');
+  s.innerHTML = A[id]?.() || '';
+  return s;
+}

@@ -45,7 +45,7 @@ function readingSide(el) {
   el.append(h('section.read-side', { 'aria-label': 'Đọc' },
     h('div.read-toggle', { role: 'group', 'aria-label': 'Cách đọc' }, skimB, deepB),
     h('h2', {}, 'Mục lục'), toc, note,
-    h('p.muted', {}, 'Bôi đen một đoạn bất kì để AI kể lại thành câu chuyện.')));
+    h('p.muted', {}, 'Bôi đen một đoạn bất kì để AI kể lại thành câu chuyện.'), storyHistory(true)));
   paint();
   addEventListener('routechange', () => mo.disconnect(), { once: true });
 }
@@ -73,8 +73,10 @@ function selectionAsk() {
     box.replaceChildren(h('div.story-head', {}, h('b', {}, 'Kể chuyện'), close), h('blockquote', {}, text.length > 220 ? `${text.slice(0, 220)}…` : text), wait);
     box.hidden = false;
     try {
-      const d = await ai('story', { text, page: document.querySelector('[data-title]')?.textContent || '' });
+      const page = document.querySelector('[data-title]')?.textContent || '';
+      const d = await ai('story', { text, page });
       wait.replaceWith(rich(String(d.answer || 'AI chưa kể được. Thử bôi đen đoạn khác.')));
+      if (d.answer) saveStory({ text, page, answer: String(d.answer), at: Date.now() });
     } catch (e) { wait.replaceWith(errorBox(e)); }
   };
   btn.addEventListener('mousedown', (e) => e.preventDefault()); // keep the selection
@@ -109,8 +111,34 @@ function myths() {
     })));
 }
 
+// ---- History of «Kể chuyện giúp mình»: the last 30 stories, kept in this browser.
+const SKEY = 'xstk.v2.stories';
+const stories = () => { try { return JSON.parse(localStorage.getItem(SKEY)) || []; } catch { return []; } };
+function saveStory(s) {
+  try { localStorage.setItem(SKEY, JSON.stringify([s, ...stories()].slice(0, 30))); } catch { /* full / private mode */ }
+  dispatchEvent(new Event('storychange'));
+}
+function storyHistory(compact = false) {
+  const list = h('div.story-hist');
+  const paint = () => {
+    if (!list.isConnected && list.dataset.on) { removeEventListener('storychange', paint); return; }
+    list.dataset.on = '1';
+    const all = stories();
+    list.replaceChildren(...(all.length ? all.slice(0, compact ? 5 : 30).map((s, i) => h('details', {},
+      h('summary', {}, h('span', {}, s.text.length > 70 ? `${s.text.slice(0, 70)}…` : s.text),
+        h('small', {}, `${s.page ? `${s.page} · ` : ''}${new Date(s.at).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`)),
+      rich(s.answer),
+      compact ? '' : h('button.btn.btn-ghost', { type: 'button', onclick: () => { if (confirm('Xoá câu chuyện này khỏi lịch sử? Không khôi phục được.')) { const a = stories(); a.splice(i, 1); localStorage.setItem(SKEY, JSON.stringify(a)); paint(); } } }, 'Xoá')))
+      : [h('p.muted', {}, 'Chưa có câu chuyện nào. Bôi đen một đoạn trong bài rồi bấm «Kể chuyện giúp mình».')]));
+  };
+  addEventListener('storychange', paint);
+  paint();
+  return compact ? h('section.story-side', { 'aria-label': 'Lịch sử kể chuyện' }, h('h2', {}, 'Lịch sử kể chuyện'), list)
+    : tool('lich-su-ke-chuyen', 'Lịch sử kể chuyện', 'Những đoạn bạn đã nhờ AI kể lại, mới nhất ở trên. Chỉ lưu trên trình duyệt này.', list);
+}
+
 export function home(root) {
-  root.append(myths(), tool('ke-chuyen', 'Bôi đen để nghe kể chuyện', 'Trong mọi trang (lí thuyết, định lí, lời giải), bôi đen một đoạn khó hiểu rồi bấm "Kể chuyện giúp mình": AI kể lại bằng một tình huống đời thường.',
+  root.append(myths(), storyHistory(), tool('ke-chuyen', 'Bôi đen để nghe kể chuyện', 'Trong mọi trang (lí thuyết, định lí, lời giải), bôi đen một đoạn khó hiểu rồi bấm "Kể chuyện giúp mình": AI kể lại bằng một tình huống đời thường.',
     h('div.btn-row', {}, h('a.btn.btn-primary', { href: '#ly-thuyet' }, 'Mở một bài lí thuyết'))));
 }
 export function side(el) { readingSide(el); }

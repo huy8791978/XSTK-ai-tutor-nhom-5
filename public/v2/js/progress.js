@@ -16,7 +16,7 @@ export function streakOf(days, now = new Date()) {
 }
 
 /** Tree stages: total XP needed for each (0 = a seed). */
-export const STAGES = [0, 20, 50, 100, 170, 260, 380, 530, 720, 950];
+export const STAGES = [0, 10, 25, 45, 70, 100, 140, 190, 250, 320];
 export const stageOf = (xp) => STAGES.filter((t) => xp >= t).length - 1;
 /** XP level bar: 200 XP per level. */
 export const levelOf = (xp) => ({ level: Math.floor(xp / 200) + 1, into: xp % 200, need: 200 });

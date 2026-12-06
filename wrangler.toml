@@ -60,3 +60,12 @@ class_name = "Forum"
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Forum"]
+
+# Bản /v2/ phòng học voice: relays WebRTC signals only (worker/voice.js).
+[[durable_objects.bindings]]
+name = "VOICE"
+class_name = "VoiceHub"
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["VoiceHub"]

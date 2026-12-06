@@ -2,8 +2,8 @@
 import { rosette } from './viz.js';
 import { load } from './profile.js';
 import { initI18n, tr, getLang } from './i18n.js';
-import { h, rerich, toast } from './ui.js';
-import { getMI, miOf } from './mi.js';
+import { h, icon, rerich, toast } from './ui.js';
+import { getMI, miOf, TOOLS } from './mi.js';
 import { initModebar } from './modebar.js';
 import { chooseMode } from './vibe.js';
 import { award, growTree } from './progress.js';
@@ -52,6 +52,9 @@ function applyNav() {
     navEl.prepend(h('p.nav-g.mi-g', {}, h('span', {}, 'Hợp với bạn'), ' · ', h('span', {}, m.name)),
       ...m.routes.map((r) => navEl.querySelector(`a[data-route="${r}"]`)));
     navEl.querySelectorAll('.nav-g').forEach((g) => { if (!g.nextElementSibling || g.nextElementSibling.matches('.nav-g')) g.remove(); }); // a group left empty
+    // The mode's own tools (bản /v2/), only while that mode is on.
+    const tools = (TOOLS[m.id] || []).map(([tid, label]) => h('a', { href: `#trang-chu?cong-cu=${tid}`, 'data-tool': tid }, icon(m.icon), h('span.full', {}, label), h('span.short', { 'aria-hidden': 'true' }, label)));
+    navEl.querySelector(`a[data-route="${m.routes.at(-1)}"]`)?.after(h('p.nav-g.mi-g', {}, 'Công cụ của bạn'), ...tools);
   }
   markNav(); navEnd();
 }

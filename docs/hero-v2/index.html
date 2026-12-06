@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chọn hero cho 8 loại trí tuệ · 3 bản mẫu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=Lexend:wght@300;400;600;700&family=Nunito:wght@600;700;800;900&family=Quicksand:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Preview only (bản /v2/): 3 hero concepts × 8 intelligence modes. Tokens match public/v2/css/modes.css. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 "Be Vietnam Pro", system-ui, sans-serif; background: #ECEDF1; color: #16181F; }
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; cursor: pointer; }
+.bar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 20px; background: #16181F; color: #fff; }
+.bar b { margin-right: 10px; font-size: 15px; }
+.bar button { min-height: 38px; padding: 6px 14px; border-radius: 999px; border: 1px solid #3A3F52; background: none; color: #D5D9E6; font-size: 13.5px; font-weight: 600; }
+.bar button[aria-pressed="true"] { background: #fff; color: #16181F; border-color: #fff; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px 20px 80px; display: grid; gap: 34px; }
+.label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.label h2 { font-size: 20px; font-weight: 800; }
+.label p { color: #5E6478; font-size: 14px; }
+.frame { border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(22,24,31,.06), 0 20px 40px -24px rgba(22,24,31,.35); }
+.hero { position: relative; min-height: 440px; padding: 56px; display: grid; align-items: center; background: var(--paper); color: var(--ink); font-family: var(--body); overflow: hidden; isolation: isolate; }
+.hero .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 10px 20px; border-radius: var(--r); border: 0; background: var(--acc); color: var(--on); font-weight: 700; font-size: 15px; text-decoration: none; }
+.hero .ghost { background: none; border: 1.5px solid var(--line); color: var(--ink); }
+.hero .lede { color: var(--ink2); font-size: 17px; max-width: 52ch; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: center; }
+.stack { display: grid; gap: 18px; align-content: center; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 860px) { .hero { padding: 36px 22px; min-height: 0; } .split { grid-template-columns: 1fr; gap: 28px; } }
+
+[data-m="khong-gian"] { --paper: #F7F8FC; --sheet: #fff; --ink: #16181F; --ink2: #454A5C; --line: #D3D8E6; --acc: #3B5BFF; --on: #fff; --body: "Plus Jakarta Sans", sans-serif; --disp: "Space Grotesk", sans-serif; --r: 12px; }
+[data-m="logic"] { --paper: #0F1014; --sheet: #16171C; --ink: #E8E9ED; --ink2: #A9ADB8; --line: #30333D; --acc: #5E6AD2; --on: #fff; --body: "IBM Plex Sans", sans-serif; --disp: "IBM Plex Sans", sans-serif; --mono: "JetBrains Mono", monospace; --r: 6px; }
+[data-m="ngon-ngu"] { --paper: #FFFFFF; --sheet: #fff; --ink: #242424; --ink2: #5B5B5B; --line: #DADADA; --acc: #1A8917; --on: #fff; --body: "Literata", serif; --disp: "Newsreader", serif; --r: 4px; }
+[data-m="am-nhac"] { --paper: #121212; --sheet: rgba(255,255,255,.06); --ink: #F2F2F2; --ink2: #B9B9C4; --line: rgba(255,255,255,.18); --acc: #1ED760; --on: #08130C; --body: "Lexend", sans-serif; --disp: "Lexend", sans-serif; --r: 999px; }
+[data-m="van-dong"] { --paper: #FFFFFF; --sheet: #fff; --ink: #3C3C3C; --ink2: #6F6F6F; --line: #E5E5E5; --acc: #2A8000; --on: #fff; --body: "Nunito", sans-serif; --disp: "Nunito", sans-serif; --r: 16px; }
+[data-m="giao-tiep"] { --paper: #313338; --sheet: #2B2D31; --ink: #F2F3F5; --ink2: #B5BAC1; --line: #4E5058; --acc: #5865F2; --on: #fff; --body: "Be Vietnam Pro", sans-serif; --disp: "Be Vietnam Pro", sans-serif; --r: 8px; }
+[data-m="noi-tam"] { --paper: #F4F2F7; --sheet: #FBFAFD; --ink: #2E2A38; --ink2: #625C6E; --line: #D8D2E4; --acc: #557363; --on: #fff; --body: "Quicksand", sans-serif; --disp: "Quicksand", sans-serif; --r: 22px; }
+[data-m="tu-nhien"] { --paper: #F1F4EC; --sheet: #FBFCF8; --ink: #1F2A1F; --ink2: #56614F; --line: #C9D3BC; --acc: #2F6B3A; --on: #fff; --earth: #8A5A33; --body: "Be Vietnam Pro", sans-serif; --disp: "Bricolage Grotesque", sans-serif; --r: 14px; }
+.h1 { font: 700 clamp(36px, 4.6vw, 60px)/1.06 var(--disp); letter-spacing: -.03em; text-wrap: balance; }
+
+/* Không gian */
+.kg-a { background-image: radial-gradient(#D9DDEA 1.2px, transparent 1.2px); background-size: 22px 22px; }
+.board { position: relative; height: 320px; }
+.board svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.board svg path { fill: none; stroke: #9AA6D6; stroke-width: 2; stroke-dasharray: 5 6; }
+.note { position: absolute; width: 168px; padding: 14px 16px; border-radius: 10px; font: 700 15px/1.3 var(--disp); color: #16181F; box-shadow: 0 12px 24px -14px rgba(22,24,31,.45); }
+.note small { display: block; margin-top: 6px; font: 500 12.5px/1.35 var(--body); color: #3A3F52; }
+.kg-b .h1 { font-size: clamp(54px, 8vw, 104px); line-height: .98; }
+.spectrum { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; }
+.spectrum span { min-height: 56px; border-radius: 10px; display: grid; align-content: end; padding: 8px; color: #fff; font: 700 12px/1.2 var(--body); }
+.curve-box { padding: 22px; border-radius: 18px; background: var(--sheet); border: 1px solid var(--line); display: grid; gap: 10px; }
+.curve-box svg { width: 100%; height: auto; }
+.curve-box input { width: 100%; accent-color: var(--acc); }
+
+/* Logic */
+.proof { font: 14px/1.6 var(--mono); border: 1px solid var(--line); border-radius: 8px; background: var(--sheet); }
+.proof div { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); color: var(--ink2); }
+.proof div:last-child { border: 0; }
+.proof b { color: #7D8290; font-weight: 400; }
+.proof .on { background: #1C1E2E; color: var(--ink); outline: 1px solid var(--acc); outline-offset: -1px; }
+.lg-b { background: linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / calc(100% / 12) 100%, var(--paper); }
+.lg-b .h1 { font-size: clamp(40px, 5.6vw, 72px); max-width: 15ch; }
+.chain { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); margin-top: 10px; }
+.chain div { padding: 14px 14px 0 0; font: 13px/1.5 var(--mono); color: var(--ink2); }
+.chain b { display: block; color: var(--ink); font: 600 15px/1.3 var(--disp); margin-bottom: 4px; }
+.calc { padding: 22px; border-radius: 8px; background: var(--sheet); border: 1px solid var(--line); display: grid; gap: 14px; font-family: var(--mono); }
+.calc label { display: grid; gap: 6px; font-size: 13px; color: var(--ink2); }
+.calc input { height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line); background: #0F1014; color: var(--ink); font: 16px var(--mono); }
+.calc output { font-size: 30px; color: #9BA3F0; }
+
+/* Ngôn ngữ */
+.mast { border-bottom: 1px solid #242424; padding-bottom: 14px; display: flex; justify-content: space-between; font: 500 13px var(--body); color: var(--ink2); }
+.ng-a .h1 { font-size: clamp(42px, 5.4vw, 70px); margin: 26px 0 18px; font-weight: 600; letter-spacing: -.02em; }
+.cols { columns: 2 280px; column-gap: 40px; font-size: 17.5px; line-height: 1.75; color: #3D3D3D; }
+.cols p::first-letter { float: left; font: 600 74px/.8 var(--disp); margin: 8px 10px 0 0; color: var(--acc); }
+.ng-b blockquote { margin: 0; font: italic 500 clamp(30px, 4vw, 50px)/1.25 var(--disp); max-width: 26ch; letter-spacing: -.01em; }
+.ng-b blockquote::before { content: "“"; display: block; font-size: 1.8em; line-height: .6; color: var(--acc); }
+.ng-b cite { display: block; margin-top: 20px; font: normal 500 15px var(--body); color: var(--ink2); }
+.para { font-size: 19px; line-height: 1.8; max-width: 60ch; color: #3D3D3D; }
+.para mark { background: #CDEBC9; color: inherit; padding: 2px 0; }
+.pop { display: inline-flex; margin-left: 8px; padding: 6px 12px; border-radius: 999px; background: #242424; color: #fff; font: 600 13px var(--body); border: 0; vertical-align: middle; }
+.story { padding: 16px 18px; border-left: 2px solid var(--acc); font-size: 16px; color: #3D3D3D; max-width: 60ch; }
+
+/* Âm nhạc */
+.am::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(55% 60% at 15% 10%, rgba(123,77,196,.45), transparent 70%), radial-gradient(50% 55% at 95% 95%, rgba(214,120,62,.3), transparent 70%); }
+.cover { aspect-ratio: 1; width: min(320px, 100%); border-radius: 22px; background: linear-gradient(145deg, #4B2C86, #C0603A); position: relative; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); justify-self: end; }
+.cover svg { position: absolute; left: 0; right: 0; bottom: 24px; width: 100%; height: 90px; }
+.cover b { position: absolute; left: 22px; top: 20px; font: 700 26px/1.1 var(--disp); color: #fff; max-width: 9ch; }
+.tracks { display: grid; gap: 2px; }
+.tracks div { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 7px 10px; border-radius: 10px; color: var(--ink2); font-size: 14px; }
+.tracks .on { background: rgba(255,255,255,.08); color: #1ED760; }
+.am-b { justify-items: center; text-align: center; }
+.lyric { display: grid; gap: 10px; font: 600 clamp(28px, 3.8vw, 46px)/1.2 var(--disp); }
+.lyric span { color: rgba(242,242,242,.32); animation: sing 6s infinite; }
+.lyric span:nth-child(2) { animation-delay: 3s; }
+@keyframes sing { 0%, 45% { color: #F2F2F2; } 50%, 100% { color: rgba(242,242,242,.32); } }
+.mixer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.knob { aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); display: grid; place-content: center; gap: 6px; text-align: center; font-weight: 600; transition: background .3s, color .3s; }
+.knob[aria-pressed="true"] { background: #1ED760; color: #08130C; }
+.knob small { font-weight: 400; font-size: 12px; opacity: .8; }
+
+/* Vận động */
+.path { position: relative; height: 330px; }
+.dot { position: absolute; width: 74px; height: 70px; border-radius: 50%; display: grid; place-items: center; font: 900 20px var(--disp); color: #fff; background: #58CC02; box-shadow: 0 7px 0 #3E8E00; }
+.dot.lock { background: #E5E5E5; color: #8A8A8A; box-shadow: 0 7px 0 #CECECE; }
+.dot.now { outline: 5px solid rgba(88,204,2,.3); outline-offset: 6px; }
+.words { display: flex; flex-wrap: wrap; gap: 16px; }
+.words span { padding: 10px 24px 14px; border-radius: 18px; font: 900 clamp(38px, 6vw, 76px)/1 var(--disp); color: #fff; }
+.card3d { width: min(380px, 100%); aspect-ratio: 3/2; border-radius: 22px; border: 2px solid var(--line); border-bottom-width: 7px; display: grid; place-items: center; padding: 20px; text-align: center; font: 800 24px/1.3 var(--disp); background: #fff; color: var(--ink); transition: transform .3s cubic-bezier(.34,1.56,.64,1); justify-self: end; }
+.card3d:active { transform: scale(.97); }
+.card3d.flip { background: #EAF7DD; border-color: #2A8000; font-size: 21px; }
+.chunky { min-height: 50px; padding: 10px 22px; border-radius: 16px; border: 2px solid var(--line); border-bottom-width: 5px; background: #fff; font: 800 15px var(--disp); color: var(--ink); text-transform: uppercase; letter-spacing: .03em; }
+.chunky.go { background: #2A8000; color: #fff; border-color: #1F5E00; }
+.streak { justify-self: start; display: inline-flex; gap: 10px; align-items: center; padding: 8px 14px; border: 2px solid var(--line); border-radius: 14px; font-weight: 800; color: #E07B00; }
+
+/* Xã hội */
+.server { display: grid; grid-template-columns: 170px 1fr; border-radius: 10px; overflow: hidden; border: 1px solid #1E1F22; min-height: 300px; }
+.chan { background: #2B2D31; padding: 14px 10px; display: grid; align-content: start; gap: 2px; font-size: 14px; color: #949BA4; }
+.chan div { padding: 6px 10px; border-radius: 6px; }
+.chan .on { background: #404249; color: #fff; }
+.chat { background: #313338; padding: 16px; display: grid; align-content: end; gap: 14px; }
+.msg { display: grid; grid-template-columns: 36px 1fr; gap: 10px; font-size: 14px; }
+.msg i { width: 36px; height: 36px; border-radius: 50%; background: #5865F2; }
+.msg i.ai { background: #23A55A; }
+.msg p { color: #DBDEE1; }
+.tag { font-size: 12px; color: #949BA4; }
+.acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+.acts div { padding: 18px; border-radius: 10px; background: var(--sheet); border: 1px solid var(--line); }
+.acts b { display: block; font-size: 17px; margin-bottom: 4px; }
+.acts p { color: var(--ink2); font-size: 14px; }
+.poll { padding: 20px; border-radius: 10px; background: var(--sheet); display: grid; gap: 8px; }
+.poll button { text-align: left; min-height: 46px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: #313338; color: var(--ink); font-weight: 600; }
+.poll button[aria-pressed="true"] { border-color: #5865F2; background: rgba(88,101,242,.22); }
+
+/* Nội tâm */
+.nt-a { justify-items: center; text-align: center; }
+.breath { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #E2EAE4, #9CC3AD); display: grid; place-items: center; color: #2E2A38; font-weight: 600; animation: breathe 8s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(.82); } 50% { transform: scale(1); } }
+.page { padding: 34px 38px; border-radius: 22px; background: var(--sheet) repeating-linear-gradient(transparent 0 37px, #E6E2EE 37px 38px); box-shadow: 0 1px 2px rgba(46,42,56,.04), 0 18px 40px -26px rgba(46,42,56,.3); }
+.page p { font: 600 24px/38px var(--disp); }
+.page textarea { width: 100%; height: 114px; border: 0; background: transparent; font: 500 18px/38px var(--body); color: var(--ink); resize: none; outline: none; }
+.ring { position: relative; width: 240px; height: 240px; justify-self: end; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 8; transition: stroke-dashoffset 1s linear; }
+.ring div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring b { font: 600 46px/1 var(--disp); font-variant-numeric: tabular-nums; }
+
+/* Thiên nhiên */
+.hills { position: absolute; inset: auto 0 0 0; height: 62%; z-index: -1; width: 100%; }
+.tn-a .stack { max-width: 48%; }
+@media (max-width: 860px) { .tn-a .stack { max-width: none; } .tn-a .hills { opacity: .5; } }
+.specimens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.spec { padding: 20px; border-radius: 24px; background: var(--sheet); border: 1px solid var(--line); display: grid; gap: 8px; }
+.spec small { font: 700 12px var(--body); letter-spacing: .06em; color: var(--earth); text-transform: uppercase; }
+.spec b { font: 800 24px/1.1 var(--disp); }
+.spec p { font-size: 14px; color: var(--ink2); }
+.sortcard { padding: 24px; border-radius: 24px; background: var(--sheet); border: 1px solid var(--line); display: grid; gap: 16px; }
+.sortcard .q { font: 700 22px/1.3 var(--disp); }
+.sortcard .row button { flex: 1; min-height: 46px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; color: var(--ink); }
+.sortcard .fb { min-height: 22px; font-weight: 600; color: var(--ink2); }
+@media (max-width: 860px) { .acts, .specimens, .chain { grid-template-columns: 1fr; } .spectrum { grid-template-columns: repeat(4, 1fr); } .server { grid-template-columns: 1fr; } .chan { display: none; } .cover, .card3d, .ring { justify-self: center; } }
+@media (prefers-reduced-motion: reduce) { .breath, .lyric span { animation: none; } }
+</style>
+</head>
+<body>
+<div class="bar" role="group" aria-label="Chọn loại trí tuệ"><b>Hero · 3 bản mẫu</b></div>
+<main class="wrap" id="out"></main>
+<script>
+const M = [['khong-gian','Không gian'],['logic','Logic'],['ngon-ngu','Ngôn ngữ'],['am-nhac','Âm nhạc'],['van-dong','Vận động'],['giao-tiep','Xã hội'],['noi-tam','Nội tâm'],['tu-nhien','Thiên nhiên']];
+const V = [['A','Hình ảnh đặc trưng','Một hình chính nói lên cách học của trí tuệ này.'],['B','Chữ lớn','Tiêu đề lớn bằng font của chế độ, ít chi tiết.'],['C','Làm ngay','Hero là thao tác đầu tiên: bấm, kéo, nhập ngay trên đầu trang.']];
+const C = ['#3B5BFF','#E0522F','#0E9F6E','#B98400','#8A4FD8','#00879F','#D33A78'];
+const normal = (s) => { const pts = []; for (let i = 0; i <= 120; i++) { const x = -4 + i / 15; const y = Math.exp(-(x * x) / (2 * s * s)) / (s * Math.sqrt(2 * Math.PI)); pts.push(`${((i / 120) * 360).toFixed(1)},${(170 - y * 300).toFixed(1)}`); } return pts.join(' '); };
+
+const H = {
+  'khong-gian': [
+    () => `<div class="hero kg-a"><div class="split"><div class="stack">
+      <h1 class="h1">Nhìn thấy xác suất trước khi tính nó</h1>
+      <p class="lede">Mỗi bài là một mảnh trên bảng vẽ. Nối chúng lại, bạn thấy cả môn học trong một khung hình.</p>
+      <div class="row"><a class="btn" href="#">Mở sơ đồ tư duy</a><a class="btn ghost" href="#">Xem infographic</a></div></div>
+      <div class="board"><svg viewBox="0 0 520 320" aria-hidden="true"><path d="M170 60 C260 40 260 110 300 100"/><path d="M90 110 C90 170 120 190 140 205"/><path d="M380 150 C400 210 380 225 380 220"/></svg>
+      <div class="note" style="left:0;top:20px;background:#DDE4FF;transform:rotate(-3deg)">Biến cố<small>A, B, Ω, ∅</small></div>
+      <div class="note" style="left:300px;top:70px;background:#FFE1D8;transform:rotate(2deg)">Biến ngẫu nhiên<small>E(X), Var(X)</small></div>
+      <div class="note" style="left:60px;top:200px;background:#D2F4E7;transform:rotate(1.5deg)">Phân phối<small>B(n,p), P(λ), N(μ;σ²)</small></div>
+      <div class="note" style="left:290px;top:220px;background:#F1E6FF;transform:rotate(-2deg)">Ước lượng<small>x̄ ± ε</small></div></div></div></div>`,
+    () => `<div class="hero kg-b"><div class="stack">
+      <h1 class="h1">Vẽ ra<br>để hiểu.</h1>
+      <p class="lede">Bảy bài, bảy màu. Mỗi khái niệm có một chỗ trên bản đồ, một hình để nhớ.</p>
+      <div class="spectrum">${['Xác suất','Biến ngẫu nhiên','Phân phối','Mẫu','Ước lượng','Kiểm định','So sánh'].map((t,i)=>`<span style="background:${C[i]}">${i+1}. ${t}</span>`).join('')}</div></div></div>`,
+    () => `<div class="hero"><div class="split"><div class="stack">
+      <h1 class="h1">Kéo σ, đường cong đổi theo tay bạn</h1>
+      <p class="lede">σ nhỏ: số liệu dồn quanh trung bình. σ lớn: chuông dẹt và rộng ra. Thử trước, đọc định nghĩa sau.</p>
+      <div class="row"><a class="btn" href="#">Vào phòng mô phỏng</a></div></div>
+      <div class="curve-box"><svg viewBox="0 0 360 180" aria-label="Đường cong chuẩn N(0; σ²)"><line x1="0" y1="170" x2="360" y2="170" stroke="#D3D8E6"/><polyline id="kgc" fill="none" stroke="#3B5BFF" stroke-width="3" points="${normal(1)}"/></svg>
+      <label>σ = <b id="kgs">1</b><input type="range" min="0.5" max="2" step="0.1" value="1" aria-label="Độ lệch chuẩn σ" oninput="kg(this.value)"></label></div></div></div>`,
+  ],
+  logic: [
+    () => `<div class="hero"><div class="split"><div class="stack">
+      <h1 class="h1">Mỗi kết luận đều đi qua từng bước</h1>
+      <p class="lede">Giả thiết, miền bác bỏ, tiêu chuẩn, kết luận. Bạn thấy rõ mình đang ở bước nào và vì sao.</p>
+      <div class="row"><a class="btn" href="#">Giải bài kiểm định</a><a class="btn ghost" href="#">Mở hộp cát</a></div></div>
+      <div class="proof"><div><b>1</b>H₀: μ = 1000 ; H₁: μ &lt; 1000</div><div><b>2</b>W = (−∞ ; −z_α) = (−∞ ; −1,65)</div><div class="on"><b>3</b>Z_qs = (980 − 1000) / (60/√36) = −2</div><div><b>4</b>Z_qs ∈ W ⇒ bác bỏ H₀</div></div></div></div>`,
+    () => `<div class="hero lg-b"><div class="stack">
+      <h1 class="h1">Lập luận trước. Con số theo sau.</h1>
+      <div class="chain"><div><b>Giả thiết</b>H₀ , H₁</div><div><b>Miền bác bỏ</b>W theo α</div><div><b>Tiêu chuẩn</b>Z_qs từ mẫu</div><div><b>Kết luận</b>Z_qs ∈ W ?</div></div></div></div>`,
+    () => `<div class="hero"><div class="split"><div class="stack">
+      <h1 class="h1">Nhập số. Kiểm chứng ngay.</h1>
+      <p class="lede">Hộp cát tính đúng theo công thức của giáo trình, để bạn đối chiếu bài tự làm.</p></div>
+      <div class="calc"><div>P(X = k) = e^(−λ) · λ^k / k!</div><div class="row" style="gap:12px"><label style="flex:1">λ<input id="lgl" value="2" inputmode="decimal" oninput="lg()"></label><label style="flex:1">k<input id="lgk" value="3" inputmode="numeric" oninput="lg()"></label></div><output id="lgo">0,1804</output></div></div></div>`,
+  ],
+  'ngon-ngu': [
+    () => `<div class="hero ng-a"><div>
+      <div class="mast"><span>AI Classroom · Ngôn ngữ</span><span>Bài 1 · Xác suất</span></div>
+      <h1 class="h1">Hiểu xác suất qua từng câu chữ</h1>
+      <div class="cols"><p>Xác suất là tỉ lệ dự đoán về một hiện tượng mà chưa biết trước kết quả xảy ra như thế nào. Mỗi định nghĩa ở đây được viết thành lời, kèm ví dụ và lí do, để bạn đọc chậm, gạch chân và tự diễn đạt lại.</p></div></div></div>`,
+    () => `<div class="hero ng-b"><div><blockquote>Xác suất là tỉ lệ dự đoán về một hiện tượng mà chưa biết trước kết quả.</blockquote><cite>Giáo trình Xác suất Thống kê, Bài 1</cite>
+      <div class="row" style="margin-top:28px"><a class="btn" href="#">Đọc bài lí thuyết</a></div></div></div>`,
+    () => `<div class="hero"><div class="stack">
+      <h1 class="h1" style="font-weight:600">Bôi đen đoạn khó, nghe kể lại thành chuyện</h1>
+      <p class="para">Khoảng tin cậy 95% <mark>không có nghĩa μ nằm trong khoảng với xác suất 95%</mark><button class="pop" onclick="document.getElementById('ngs').hidden=false">Kể chuyện giúp mình</button></p>
+      <p class="story" id="ngs" hidden>Ví dụ: Lan bắn 100 mũi tên, mỗi mũi để lại một vòng tròn quanh chỗ cắm. Khoảng 95 vòng có chứa hồng tâm. Vòng của lần bắn hôm nay thì hoặc chứa, hoặc không: 95% nói về cách bắn, không nói về một vòng. <b>Ý chính:</b> 95% là độ tin cậy của phương pháp.</p></div></div>`,
+  ],
+  'am-nhac': [
+    () => `<div class="hero am"><div class="split"><div class="stack">
+      <h1 class="h1">Nghe bài học như nghe một album</h1>
+      <p class="lede">Bảy bài, bảy track. Giọng đọc kể lại công thức thành lời, âm nền giữ bạn trong nhịp.</p>
+      <div class="tracks">${['Xác suất và công thức tính','Biến ngẫu nhiên','Một số phân phối thông dụng','Mẫu ngẫu nhiên'].map((t,i)=>`<div class="${i===2?'on':''}"><span>${i+1}</span>${t}</div>`).join('')}</div>
+      <div class="row"><a class="btn" href="#">▶ Phát podcast</a></div></div>
+      <div class="cover"><b>Phân phối thông dụng</b><svg viewBox="0 0 320 90" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:40},(_,i)=>{const h=12+Math.abs(Math.sin(i*.55)*60);return `<rect x="${i*8+2}" y="${(90-h).toFixed(1)}" width="4" height="${h.toFixed(1)}" rx="2" fill="rgba(255,255,255,.75)"/>`}).join('')}</svg></div></div></div>`,
+    () => `<div class="hero am am-b"><div class="stack" style="justify-items:center">
+      <div class="lyric"><span>Nhị thức kì vọng n p,</span><span>Phương sai thêm q, nhớ ghi n p q.</span></div>
+      <p class="lede" style="text-align:center">Công thức thành câu vần, đọc theo nhịp là nhớ.</p>
+      <div class="row"><a class="btn" href="#">Nghe vần điệu</a></div></div></div>`,
+    () => `<div class="hero am"><div class="split"><div class="stack">
+      <h1 class="h1">Chọn nhịp cho buổi học</h1>
+      <p class="lede">Âm nền tạo ngay trong trình duyệt. Bật một hoặc trộn cả ba.</p></div>
+      <div class="mixer">${[['Mưa','tiếng mưa đều'],['Lo-fi','72 nhịp/phút'],['Binaural','10 Hz, cần tai nghe']].map(([t,s])=>`<button class="knob" aria-pressed="false" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true')">${t}<small>${s}</small></button>`).join('')}</div></div></div>`,
+  ],
+  'van-dong': [
+    () => `<div class="hero"><div class="split"><div class="stack">
+      <span class="streak">Chuỗi ngày học</span>
+      <h1 class="h1" style="font-weight:900">Học từng chặng, bấm là đi tiếp</h1>
+      <p class="lede">Mỗi vòng tròn là một bài. Xong một bài, chặng sau mở ra.</p>
+      <div class="row"><button class="chunky go">Bắt đầu chặng 3</button></div></div>
+      <div class="path" aria-hidden="true">${[[40,10,'1'],[150,70,'2'],[60,150,'3','now'],[170,220,'4','lock'],[80,280,'5','lock']].map(([x,y,t,c])=>`<div class="dot ${c||''}" style="left:${x+80}px;top:${y}px">${t}</div>`).join('')}</div></div></div>`,
+    () => `<div class="hero"><div class="stack">
+      <div class="words"><span style="background:#46A302;box-shadow:0 7px 0 #2F7300">Vuốt.</span><span style="background:#1287BD;box-shadow:0 7px 0 #0B5F87">Kéo.</span><span style="background:#D86E00;box-shadow:0 7px 0 #9E5000">Bấm.</span><span style="background:#9A4FD1;box-shadow:0 7px 0 #6F3399">Nhớ.</span></div>
+      <p class="lede" style="margin-top:12px">Flashcard, ghép cặp, tình huống chọn nhánh. Mỗi lần làm đúng, thanh XP đầy thêm.</p>
+      <div class="row"><button class="chunky go">Chơi ngay</button></div></div></div>`,
+    () => `<div class="hero"><div class="split"><div class="stack">
+      <h1 class="h1" style="font-weight:900">Lật thẻ đầu tiên</h1>
+      <p class="lede">Bấm thẻ để xem đáp án. Nhớ rồi thì vuốt phải, chưa nhớ vuốt trái.</p>
+      <div class="row"><button class="chunky">Ôn lại</button><button class="chunky go">Đã nhớ</button></div></div>
+      <button class="card3d" onclick="this.classList.toggle('flip');this.textContent=this.classList.contains('flip')?'E(X) = np, Var(X) = npq':'Kì vọng, phương sai của B(n, p)'">Kì vọng, phương sai của B(n, p)</button></div></div>`,
+  ],
+  'giao-tiep': [
+    () => `<div class="hero"><div class="split"><div class="stack">
+      <h1 class="h1">Hỏi, đáp và học cùng cả lớp</h1>
+      <p class="lede">Diễn đàn, phòng học nhóm, thăm dò và thách đấu: bài học không còn là việc của một người.</p>
+      <div class="row"><a class="btn" href="#">Vào phòng học</a><a class="btn ghost" href="#">Mở diễn đàn</a></div></div>
+      <div class="server"><div class="chan"><div># hỏi-đáp-chung</div><div class="on"># phòng-học</div><div># thăm-dò</div><div># thách-đấu</div></div>
+      <div class="chat"><span class="tag">Xem trước, nội dung mẫu</span><div class="msg"><i></i><div><b>Bạn</b><p>Khi nào dùng Poisson thay cho nhị thức?</p></div></div><div class="msg"><i class="ai"></i><div><b>Gia sư AI</b><p>Khi n lớn (n ≥ 50) và p nhỏ (p ≤ 0,1), đặt λ = np.</p></div></div></div></div></div></div>`,
+    () => `<div class="hero"><div class="stack">
+      <h1 class="h1">Học cùng nhau thì nhớ lâu hơn</h1>
+      <div class="acts"><div><b>Phòng học nhóm</b><p>Mở một phòng, bạn cùng lớp vào hỏi nhau.</p></div><div><b>Thăm dò nhanh</b><p>Cả lớp bầu xem bài nào khó nhất.</p></div><div><b>Thách đấu</b><p>5 câu tính giờ, bảng xếp hạng tuần.</p></div></div></div></div>`,
+    () => `<div class="hero"><div class="split"><div class="stack">
+      <h1 class="h1">Bạn thấy bài nào khó nhất?</h1>
+      <p class="lede">Bầu một phiếu, rồi xem cả lớp nghĩ gì trên diễn đàn.</p></div>
+      <div class="poll">${['Bài 3 · Phân phối','Bài 5 · Ước lượng','Bài 6 · Kiểm định'].map(t=>`<button aria-pressed="false" onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===this)))">${t}</button>`).join('')}</div></div></div>`,
+  ],
+  'noi-tam': [
+    () => `<div class="hero nt-a"><div class="stack" style="justify-items:center">
+      <div class="breath">Hít vào, thở ra</div>
+      <h1 class="h1" style="font-size:clamp(30px,3.6vw,44px);font-weight:600">Một việc, một lúc</h1>
+      <p class="lede" style="text-align:center">Menu tạm ẩn, thông báo im lặng. Chỉ còn bạn và bài học.</p></div></div>`,
+    () => `<div class="hero"><div class="split"><div class="stack">
+      <h1 class="h1" style="font-weight:600">Viết ra để thấy mình đã hiểu đến đâu</h1>
+      <p class="lede">Nhật ký học tập chỉ lưu trên máy bạn. Ghi lỗi sai, điều rút ra, câu muốn hỏi thầy cô.</p></div>
+      <div class="page"><p>Hôm nay mình hiểu ra điều gì?</p><textarea aria-label="Nhật ký" placeholder="Viết vài dòng…"></textarea></div></div></div>`,
+    () => `<div class="hero"><div class="split"><div class="stack">
+      <h1 class="h1" style="font-weight:600">25 phút cho riêng bạn</h1>
+      <p class="lede">Một phiên Pomodoro: tập trung 25 phút, nghỉ 5 phút. Hết giờ có tiếng chuông nhẹ.</p>
+      <div class="row"><button class="btn" onclick="nt(this)">Bắt đầu</button></div></div>
+      <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" stroke="#E6E2EE"/><circle id="ntc" cx="60" cy="60" r="52" stroke="#557363" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div><b id="ntt">25:00</b><span style="color:#625C6E">Tập trung</span></div></div></div></div>`,
+  ],
+  'tu-nhien': [
+    () => `<div class="hero tn-a"><svg class="hills" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 170 C200 110 380 150 560 120 S900 60 1200 110 V300 H0Z" fill="#DDE8D2"/><path d="M0 220 C260 180 420 230 640 190 S1000 160 1200 200 V300 H0Z" fill="#BFD4AE"/><g transform="translate(900 40)"><path d="M40 170 V70" stroke="#8A5A33" stroke-width="8" stroke-linecap="round"/><path d="M40 105 L10 75 M40 92 L72 62" stroke="#8A5A33" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="48" r="38" fill="#6F9F4F"/><circle cx="8" cy="68" r="22" fill="#8BBE5A"/><circle cx="76" cy="58" r="24" fill="#7DAF55"/></g></svg>
+      <div class="stack"><h1 class="h1">Quy luật có ở khắp nơi quanh bạn</h1>
+      <p class="lede">Chiều cao cây lúa, số cuộc gọi tổng đài, tỉ lệ hạt nảy mầm. Học xác suất từ những gì bạn nhìn thấy, và chăm cho cây của mình lớn lên.</p>
+      <div class="row"><a class="btn" href="#">Chơi phân loại mẫu</a></div></div></div>`,
+    () => `<div class="hero"><div class="stack">
+      <h1 class="h1">Mỗi hiện tượng một quy luật</h1>
+      <div class="specimens"><div class="spec"><small>Đếm lần thành công</small><b>Nhị thức</b><p>Số hạt nảy mầm trong 50 hạt giống.</p></div><div class="spec"><small>Đếm biến cố hiếm</small><b>Poisson</b><p>Số cuộc gọi đến tổng đài trong 1 phút.</p></div><div class="spec"><small>Đo đại lượng liên tục</small><b>Chuẩn</b><p>Chiều cao của sinh viên trong một trường.</p></div></div></div></div>`,
+    () => `<div class="hero"><div class="split"><div class="stack">
+      <h1 class="h1">Tình huống này thuộc phân phối nào?</h1>
+      <p class="lede">Chọn đúng để cây của bạn lớn thêm.</p></div>
+      <div class="sortcard"><p class="q">Số xe đến trạm thu phí trong 5 phút</p><div class="row">${['Nhị thức','Poisson','Chuẩn'].map(t=>`<button onclick="tn('${t}')">${t}</button>`).join('')}</div><p class="fb" id="tnf" aria-live="polite"></p></div></div></div>`,
+  ],
+};
+
+function kg(v) { document.getElementById('kgs').textContent = String(v).replace('.', ','); document.getElementById('kgc').setAttribute('points', normal(+v)); }
+function lg() {
+  const l = Number(document.getElementById('lgl').value.replace(',', '.')), k = Number(document.getElementById('lgk').value);
+  const o = document.getElementById('lgo');
+  if (!(l > 0) || !Number.isInteger(k) || k < 0) { o.textContent = 'Nhập λ > 0, k nguyên ≥ 0'; return; }
+  let f = 1; for (let i = 2; i <= k; i++) f *= i;
+  o.textContent = String(+(Math.exp(-l) * l ** k / f).toFixed(4)).replace('.', ',');
+}
+function tn(t) { document.getElementById('tnf').textContent = t === 'Poisson' ? 'Đúng: đếm số lần xảy ra trong một khoảng thời gian, mức trung bình ổn định.' : 'Chưa đúng. Đây là đếm số lần xảy ra trong một khoảng thời gian.'; }
+let ntTimer = 0;
+function nt(btn) {
+  if (ntTimer) { clearInterval(ntTimer); ntTimer = 0; btn.textContent = 'Tiếp tục'; return; }
+  btn.textContent = 'Tạm dừng';
+  ntTimer = setInterval(() => {
+    const t = document.getElementById('ntt'), [m, s] = t.textContent.split(':').map(Number), left = m * 60 + s - 1;
+    if (left < 0) { clearInterval(ntTimer); ntTimer = 0; return; }
+    t.textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+    document.getElementById('ntc').style.strokeDashoffset = String(326.7 * (1 - left / 1500));
+  }, 1000);
+}
+
+const bar = document.querySelector('.bar'), out = document.getElementById('out');
+let cur = M.some(([id]) => id === location.hash.slice(1)) ? location.hash.slice(1) : 'khong-gian';
+function show() {
+  clearInterval(ntTimer); ntTimer = 0;
+  bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === cur)));
+  out.innerHTML = V.map(([k, t, d], i) => `<section><div class="label"><h2>Bản ${k} · ${t}</h2><p>${d}</p></div><div class="frame" data-m="${cur}">${H[cur][i]()}</div></section>`).join('');
+}
+M.forEach(([id, t]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.m = id; b.onclick = () => { cur = id; history.replaceState(null, '', `#${id}`); show(); }; bar.append(b); });
+show();
+</script>
+</body>
+</html>

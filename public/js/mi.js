@@ -30,7 +30,7 @@ export function chooseMI(h, canCancel = false) {
   return new Promise((resolve) => {
     const cur = getMI(), opener = document.activeElement;
     const dlg = h('dialog.mi-pick', { 'aria-labelledby': 'mi-pick-h' });
-    const done = (id) => { dlg.close(); dlg.remove(); if (opener?.isConnected) opener.focus(); if (id) setMI(id); resolve(id); };
+    const done = (id) => { dlg.close(); dlg.remove(); if (opener?.isConnected) opener.focus(); if (id) { setMI(id); location.hash = 'trang-chu'; } resolve(id); };
     const cards = MI.map((m) => h('button.mi-card', { type: 'button', 'aria-pressed': String(m.id === cur), onclick: () => done(m.id) },
       h('span.mi-card-ic', { 'aria-hidden': 'true', html: `<svg class="ic"><use href="#i-${m.icon}"/></svg>` }), h('b', {}, m.name), h('span', {}, m.about)));
     dlg.append(

@@ -595,3 +595,138 @@ body.side-resizing { cursor: col-resize; user-select: none; }
 .grow-how ul { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
 .grow-how li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
 .grow-how b { white-space: nowrap; color: var(--ultra); font-variant-numeric: tabular-nums; }
+
+/* Mode home (desk), kept light: hero, three picks, one tool at a time. */
+.desk-hero { gap: 12px; margin-bottom: 26px; }
+.desk-hero p { font-size: 17px; color: var(--ink-2); max-width: 52ch; }
+.desk-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 34px; }
+.pick { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 14px 18px; border-radius: var(--r-lg); border: 1px solid var(--rule-2); background: var(--sheet); color: var(--ink); text-decoration: none; font-weight: 600; transition: border-color .2s, transform .2s var(--ease); }
+.pick:hover { border-color: var(--ultra); transform: translateY(-2px); }
+.pick .ic { color: var(--ultra); width: 22px; height: 22px; }
+.desk-tools { display: grid; gap: 14px; }
+.desk-tools > h2 { font: 700 21px/1.2 var(--display); }
+.desk-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.desk-tab { min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--ink-2); font: 600 14px/1.2 var(--body); cursor: pointer; }
+.desk-tab[aria-selected="true"] { background: var(--ultra-fill); color: var(--on-fill); border-color: transparent; }
+.desk-stage > .tool > h2 { display: none; }
+@media (max-width: 760px) { .desk-picks { grid-template-columns: 1fr; } }
+
+/* Ngôn ngữ: easier reading. Sans for the interface (menu, buttons, labels), Literata only for what is read at length,
+   at 19px with 1.8 line height, a 66-character measure and room between paragraphs. */
+:root[data-mode="ngon-ngu"] { --body: "Be Vietnam Pro", system-ui, sans-serif; --read: "Literata", Georgia, serif; }
+:root[data-mode="ngon-ngu"] :is(.view .rich, .lede, .desk-hero p, .myth, .story-box .rich, .story-hist .rich, .para) { font-family: var(--read); }
+:root[data-mode="ngon-ngu"] .view .rich { font-size: 19px; line-height: 1.8; color: #2A2A2A; font-optical-sizing: auto; text-wrap: pretty; hyphens: manual; }
+:root[data-mode="ngon-ngu"][data-theme="dark"] .view .rich { color: #DEDEDE; }
+:root[data-mode="ngon-ngu"] .view .rich :is(p, li) { max-width: 66ch; }
+:root[data-mode="ngon-ngu"] .view .rich p { margin: 0 0 .9em; }
+:root[data-mode="ngon-ngu"] .view .rich li + li { margin-top: .35em; }
+:root[data-mode="ngon-ngu"] .view .rich :is(h2, h3, h4) { margin: 1.6em 0 .5em; line-height: 1.25; }
+:root[data-mode="ngon-ngu"] .view .rich .katex { font-size: 1.04em; }
+:root[data-mode="ngon-ngu"] .lede { font-size: 17px; line-height: 1.7; }
+:root[data-mode="ngon-ngu"] .myth { font-size: 16.5px; line-height: 1.65; }
+:root[data-mode="ngon-ngu"] .myth-claim { font-size: 19px; line-height: 1.35; }
+:root[data-mode="ngon-ngu"] .story-box .rich { font-size: 17px; line-height: 1.75; }
+.story-side { display: grid; gap: 8px; }
+.story-side h2 { font: 600 15px/1.2 var(--display); color: var(--ink-3); }
+.story-hist { display: grid; gap: 8px; }
+.story-hist details { border: 1px solid var(--rule); border-radius: var(--r); padding: 10px 12px; background: var(--sheet); }
+.story-hist summary { cursor: pointer; display: grid; gap: 2px; font-weight: 600; font-size: 14.5px; list-style: none; }
+.story-hist summary::-webkit-details-marker { display: none; }
+.story-hist summary small { font-weight: 400; color: var(--ink-3); font-size: 12.5px; }
+.story-hist .rich { margin-top: 8px; font-size: 16px; line-height: 1.75; }
+.story-hist .btn { margin-top: 8px; min-height: 36px; padding: 4px 12px; }
+/* Podcast list: every episode card the same width and height (equal rows, titles up to 2 lines). */
+.ep-list { grid-auto-rows: 1fr; }
+.ep-list li { display: grid; }
+.ep { height: 100%; min-height: 84px; grid-template-rows: auto auto; align-content: center; }
+.ep > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---------- Mode home hero (bản A) ---------- */
+.dh { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 44px; align-items: center; max-width: none; min-height: 380px; padding: 44px; margin-bottom: 26px; border-radius: var(--r-lg); border: 1px solid var(--rule); background: var(--sheet); }
+.dh-text { display: grid; gap: 16px; align-content: center; }
+.dh h2 { font: 700 clamp(32px, 4vw, 54px)/1.06 var(--display); letter-spacing: -.03em; text-wrap: balance; }
+.dh p { font-size: 17px; color: var(--ink-2); max-width: 52ch; }
+@media (max-width: 960px) { .dh { grid-template-columns: 1fr; padding: 28px 22px; gap: 26px; min-height: 0; } }
+/* Không gian: notes on a dotted board */
+.dh-khong-gian { background: radial-gradient(var(--dot) 1.2px, transparent 1.2px) 0 0 / 22px 22px, var(--sheet); }
+.dh-board { position: relative; height: 320px; }
+.dh-board svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dh-board path { fill: none; stroke: #9AA6D6; stroke-width: 2; stroke-dasharray: 5 6; }
+.dh-note { position: absolute; width: 170px; padding: 14px 16px; border-radius: 10px; font: 700 15px/1.3 var(--display); color: #16181F; transform: rotate(var(--rot)); box-shadow: 0 12px 24px -14px rgba(22, 24, 31, .45); }
+.dh-note small { display: block; margin-top: 6px; font: 500 12.5px/1.35 var(--body); color: #3A3F52; }
+/* Logic: the steps of a test */
+.dh-proof { font: 14px/1.6 var(--mono); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); }
+.dh-proof div { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--rule); color: var(--ink-2); }
+.dh-proof div:last-child { border: 0; }
+.dh-proof b { color: var(--ink-3); font-weight: 400; }
+.dh-proof .on { background: var(--ultra-wash); color: var(--ink); outline: 1px solid var(--ultra); outline-offset: -1px; }
+/* Ngôn ngữ: magazine opening */
+.dh-ngon-ngu { grid-template-columns: 1fr; }
+.dh-mag { display: grid; gap: 18px; }
+.dh-mast { display: flex; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--ink); font: 500 13px var(--body); color: var(--ink-3); }
+.dh-ngon-ngu h2 { font-weight: 600; letter-spacing: -.02em; font-size: clamp(38px, 5vw, 66px); }
+.dh-cols { columns: 2 280px; column-gap: 40px; font: 17.5px/1.75 var(--read, var(--body)); color: var(--ink-2); }
+.dh-cols p { max-width: none; font: inherit; }
+.dh-cols p::first-letter { float: left; font: 600 74px/.8 var(--display); margin: 8px 10px 0 0; color: var(--ultra); }
+/* Âm nhạc: album */
+.dh-am-nhac::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(55% 60% at 15% 10%, var(--blob-a), transparent 70%), radial-gradient(50% 55% at 95% 95%, var(--blob-b), transparent 70%); }
+.dh-tracks { margin: 0; padding-left: 26px; display: grid; gap: 4px; color: var(--ink-2); font-size: 14.5px; }
+.dh-tracks li:nth-child(3) { color: var(--ultra); font-weight: 600; }
+.dh-cover { position: relative; overflow: hidden; justify-self: end; width: min(320px, 100%); aspect-ratio: 1; border-radius: 22px; background: linear-gradient(145deg, #4B2C86, #C0603A); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .8); }
+.dh-cover b { position: absolute; left: 22px; top: 20px; max-width: 9ch; font: 700 26px/1.1 var(--display); color: #fff; }
+.dh-cover svg { position: absolute; left: 0; right: 0; bottom: 24px; width: 100%; height: 90px; fill: rgba(255, 255, 255, .75); }
+/* Vận động: path of lessons */
+.dh-streak { justify-self: start; padding: 6px 14px; border: 2px solid var(--rule-2); border-radius: 14px; font-weight: 800; color: #B85F00; }
+.dh-path { position: relative; height: 330px; }
+.dh-dot { position: absolute; left: var(--x); top: var(--y); width: 60px; height: 56px; border-radius: 50%; display: grid; place-items: center; font: 900 19px var(--display); color: #fff; text-decoration: none; background: #46A302; box-shadow: 0 6px 0 #2F7300; transition: transform .2s var(--ease); }
+.dh-dot:hover { transform: translateY(-3px); }
+.dh-dot:active { transform: translateY(4px); box-shadow: none; }
+/* Xã hội: a channel preview */
+.dh-server { display: grid; grid-template-columns: 160px 1fr; min-height: 280px; border-radius: 10px; overflow: hidden; border: 1px solid var(--rule-2); }
+.dh-chan { display: grid; align-content: start; gap: 2px; padding: 14px 10px; background: var(--rail); color: var(--rail-dim); font-size: 14px; }
+.dh-chan div { padding: 6px 10px; border-radius: 6px; }
+.dh-chan .on { background: var(--rail-cur); color: var(--rail-cur-ink); }
+.dh-chat { display: grid; align-content: end; gap: 14px; padding: 16px; background: var(--paper); }
+.dh-chat small { color: var(--ink-3); }
+.dh-msg { display: grid; grid-template-columns: 36px 1fr; gap: 10px; font-size: 14px; }
+.dh-msg i { width: 36px; height: 36px; border-radius: 50%; background: #5865F2; }
+.dh-msg i.ai { background: #23A55A; }
+.dh-msg p { font-size: 14px; color: var(--ink-2); }
+/* Nội tâm: breathing */
+.dh-noi-tam { grid-template-columns: 1fr; text-align: center; }
+.dh-zen { display: grid; gap: 16px; justify-items: center; }
+.dh-zen p { text-align: center; }
+.dh-breath { width: 200px; height: 200px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #E2EAE4, #9CC3AD); color: #2E2A38; font-weight: 600; animation: breathe 8s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(.82); } 50% { transform: scale(1); } }
+.dh-noi-tam h2 { font-weight: 600; font-size: clamp(30px, 3.6vw, 44px); }
+/* Thiên nhiên: hills and a tree */
+.dh-tu-nhien { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); min-height: 400px; }
+.dh-hills { position: absolute; inset: auto 0 0 0; width: 100%; height: 62%; z-index: -1; }
+.dh-hills path { fill: color-mix(in srgb, var(--ultra-fill) 16%, var(--sheet)); }
+.dh-hills path.b { fill: color-mix(in srgb, var(--ultra-fill) 30%, var(--sheet)); }
+.dh-hills path.t { fill: none; stroke: var(--earth); stroke-width: 7; stroke-linecap: round; }
+.dh-hills circle { fill: color-mix(in srgb, var(--ultra-fill) 75%, var(--gold)); }
+@media (max-width: 960px) { .dh-hills { opacity: .45; } .dh-server { grid-template-columns: 1fr; } .dh-chan { display: none; } .dh-cover { justify-self: center; } }
+@media (prefers-reduced-motion: reduce) { .dh-breath { animation: none; } }
+/* Phòng học voice */
+.vr-list { display: grid; gap: 6px; }
+.vr-room { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: var(--r); background: var(--paper); border: 1px solid var(--rule); }
+.vr-room > div { display: grid; }
+.vr-room small { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.vr-room.on { border-color: var(--ultra); background: var(--ultra-wash); }
+.vr-room .btn { min-height: 40px; padding: 6px 14px; }
+.vr-here { font-weight: 600; color: var(--ultra); font-size: 14px; }
+.vr-live:empty { display: none; }
+.vr-live { display: grid; gap: 10px; padding: 14px; border-radius: var(--r-lg); border: 1px solid var(--ultra); }
+.vr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.vr-bar b { margin-right: auto; }
+.vr-bar .btn[aria-pressed="true"] { background: #DA373C; border-color: #DA373C; color: #fff; }
+.vr-people { list-style: none; padding: 0; display: grid; gap: 4px; font-size: 14.5px; }
+.vr-people li::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--live, #23A55A); }
+.tree-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.tree-kinds .btn { min-height: 38px; padding: 4px 12px; font-size: 14px; }
+.tree-kinds .btn[aria-pressed="true"] { border-color: var(--ultra); color: var(--ultra); background: var(--ultra-wash); }
+.tree .blossom { fill: #F4A7C0; opacity: .95; }
+.tree .stem { fill: none; stroke: #4E8A3A; stroke-linecap: round; }
+.tree .petal { fill: #F5C02A; }
+.tree .disc { fill: #6B3E1F; }

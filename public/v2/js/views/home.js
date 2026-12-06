@@ -6,6 +6,7 @@ import { rosette } from '../viz.js';
 import { tr } from '../i18n.js';
 import { miOf, getMI } from '../mi.js';
 import { studioOf } from '../modebar.js';
+import { heroOf } from '../hero.js';
 
 export const meta = { title: 'Trang chủ', lede: '' };
 
@@ -23,7 +24,7 @@ function headline() {
 /** A step number as a 0…n digit column that rolls to n. */
 const roll = (n, i) => h('b', { 'aria-hidden': 'true' }, h('span.roll', { style: `--n:${n};--i:${i}` }, ...Array.from({ length: n + 1 }, (_, k) => h('span', {}, String(k)))));
 
-// /v2/: with a mode on, the home page is that mode's desk: the mode's tools and every feature.
+// /v2/: with a mode on, the home page is that mode's desk (see desk below).
 // Without a mode (Gốc) it is the original ticket hero below.
 let homeRoot = null;
 export function render(root) {
@@ -37,33 +38,45 @@ export function render(root) {
 function draw(root) { const id = getMI(); if (id) desk(root, id); else classic(root); }
 
 /** #trang-chu?cong-cu=flashcard → scroll to that tool. */
+// The desk is kept short: who you are, three features that suit you, and one tool at a time (tabs), so the page
+// never shows every panel at once. Every other feature stays in the menu.
+let showTool = null;
 function jump() {
   const t = new URLSearchParams(location.hash.split('?')[1] || '').get('cong-cu');
-  const el = t && document.getElementById(`cc-${t}`);
-  if (el) requestAnimationFrame(() => { el.scrollIntoView({ block: 'start' }); el.querySelector('button, a, input, select, textarea, [tabindex]')?.focus({ preventScroll: true }); });
+  if (t && showTool?.(t)) requestAnimationFrame(() => document.querySelector('.desk-tools')?.scrollIntoView({ block: 'start' }));
 }
 
-
-/** Every feature of the site, from the menu; the mode's own ones first. */
-function allFeatures(m) {
-  const links = [...document.querySelectorAll('.nav a[data-route]')].filter((a, i, all) => all.findIndex((b) => b.dataset.route === a.dataset.route) === i);
-  return h('section.all-feat', { 'aria-labelledby': 'feat-h' }, h('h2', { id: 'feat-h' }, 'Mọi tính năng'),
-    h('ul', {}, links.map((a) => h(`li${m.routes.includes(a.dataset.route) ? '.mine' : ''}`, {},
-      h('a', { href: `#${a.dataset.route}` }, a.querySelector('svg')?.cloneNode(true) || '', h('span', {}, a.querySelector('.full')?.textContent || a.textContent.trim()))))));
-}
+const labelOf = (route) => document.querySelector(`.nav a[data-route="${route}"] .full`)?.textContent || route;
+const iconOf = (route) => document.querySelector(`.nav a[data-route="${route}"] svg`)?.cloneNode(true) || '';
 
 async function desk(root, id) {
   const m = miOf(id);
-  const tools = h('div.studio', { 'data-studio': id });
+  const tabs = h('div.desk-tabs', { role: 'tablist', 'aria-label': 'Công cụ của bạn' });
+  const stage = h('div.desk-stage');
   root.append(
-    h('section.desk-hero', { 'aria-labelledby': 'desk-h' },
-      h('h2', { id: 'desk-h' }, m.name),
-      h('p.desk-vibe', {}, m.vibe),
-      h('p', {}, `${m.about} ${m.hint}`)),
-    tools, allFeatures(m));
+    heroOf(id),
+    h('section.desk-picks', { 'aria-label': 'Hợp với bạn' },
+      m.routes.slice(0, 3).map((r) => h('a.pick', { href: `#${r}` }, iconOf(r), h('span', {}, labelOf(r))))),
+    h('section.desk-tools', { 'aria-labelledby': 'tools-h' }, h('h2', { id: 'tools-h' }, 'Công cụ của bạn'), tabs, stage));
   const mod = await studioOf(id);
-  if (getMI() !== id || !tools.isConnected) return;
-  mod?.home(tools);
+  if (getMI() !== id || !stage.isConnected) return;
+  const tmp = h('div');
+  mod?.home(tmp);
+  const tools = [...tmp.querySelectorAll('.tool')];
+  const btns = tools.map((t) => h('button.desk-tab', { type: 'button', role: 'tab', 'aria-selected': 'false', 'aria-controls': t.id, onclick: () => pick(t) }, t.querySelector('h2')?.textContent || ''));
+  const pick = (t) => {
+    tools.forEach((x, i) => { const on = x === t; btns[i].setAttribute('aria-selected', String(on)); btns[i].tabIndex = on ? 0 : -1; x.hidden = !on; });
+  };
+  tabs.append(...btns);
+  stage.append(...tools.map((t) => { t.setAttribute('role', 'tabpanel'); return t; }));
+  tabs.addEventListener('keydown', (e) => {
+    const i = btns.indexOf(document.activeElement);
+    if (i < 0 || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const n = btns[(i + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length];
+    n.focus(); n.click();
+  });
+  pick(tools[0]);
+  showTool = (key) => { const t = tools.find((x) => x.id === `cc-${key}`); if (t) pick(t); return Boolean(t); };
   jump();
 }
 

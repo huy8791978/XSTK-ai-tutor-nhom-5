@@ -1,13 +1,14 @@
-// Chế độ Tương tác xã hội: a live feed of the forum next to every page, study rooms, quick polls and a weekly quiz
+// Chế độ Tương tác xã hội: a live feed of the forum next to every page, voice study rooms (studio/voice.js) and a weekly quiz
 // challenge with a leaderboard. All of it is built on the site's forum (shared with the main site), so the people,
 // votes and scores are real; nothing is posted without the student pressing a button.
 import { h, rich, run, toast } from '../ui.js';
 import { api, keep } from '../views/forum.js';
 import { award } from '../progress.js';
 import { tool, field, fill } from './kit.js';
+import { voiceRooms } from './voice.js';
 
 const TOPIC = 'Hỏi đáp chung';
-const ROOM = '[Phòng học]', POLL = '[Bình chọn]', DUEL = '[Thách đấu]';
+const DUEL = '[Thách đấu]';
 const NAME_KEY = 'xstk.forum.name';
 const myName = () => { try { return JSON.parse(localStorage.getItem(NAME_KEY)) || ''; } catch { return ''; } };
 const saveName = (n) => { try { localStorage.setItem(NAME_KEY, JSON.stringify(n.trim())); } catch { /* private mode */ } };
@@ -33,70 +34,6 @@ function feed(id = 'dong-thao-luan') {
   load(); timer = setInterval(load, 30000);
   return tool(id, 'Đang thảo luận', '', h('p.live', {}, h('span.live-dot', { 'aria-hidden': 'true' }), 'Trực tiếp từ diễn đàn ', stamp), list,
     h('a.btn.btn-ghost', { href: '#dien-dan' }, 'Mở diễn đàn'));
-}
-
-// ---- Study rooms: a forum thread titled «[Phòng học] …»; members reply to check in and ask each other.
-function rooms() {
-  const listBox = h('div'), msg = h('div');
-  const nm = field('Tên phòng', { inputmode: 'text', maxlength: 100, placeholder: 'Ví dụ: Ôn Bài 5 tối thứ Năm' }), who = nameField();
-  const b = h('button.btn.btn-primary', { type: 'button' }, 'Mở phòng');
-  const load = () => fill(listBox, async () => {
-    const r = (await threads()).filter((t) => t.title.startsWith(ROOM)).slice(0, 6);
-    return r.length ? h('ul.rooms', {}, r.map((t) => h('li', {}, h('a', { href: `#dien-dan?id=${t.id}` }, t.title.slice(ROOM.length).trim()), h('small', {}, `${t.replies} lượt vào · ${hhmm(t.last)}`)))) : h('p.muted', {}, 'Chưa có phòng nào. Mở phòng đầu tiên.');
-  }, 'Đang tải phòng…');
-  b.onclick = () => run(b, msg, async () => {
-    const name = nm.input.value.trim();
-    if (name.length < 3) throw new Error('Đặt tên phòng ít nhất 3 kí tự.');
-    saveName(who.input.value);
-    const r = await api('', { title: `${ROOM} ${name}`, topic: TOPIC, author: who.input.value, body: `Phòng học nhóm: ${name}.\nVào phòng thì trả lời một dòng (đang học phần nào), rồi hỏi đáp nhau ngay trong chủ đề này.` });
-    keep('thread', r.id, r.token);
-    location.hash = `dien-dan?id=${r.id}`;
-    return [];
-  }, 'Đang mở phòng…');
-  load();
-  return tool('phong-hoc', 'Phòng học nhóm', 'Học cùng nhau: mỗi phòng là một chủ đề trên diễn đàn, ai cũng vào được.', listBox,
-    h('details.new-room', {}, h('summary', {}, 'Mở phòng mới'), h('div.stack', {}, nm.el, who.el, h('div.btn-row', {}, b), msg)));
-}
-
-// ---- Quick polls: «[Bình chọn] question», options "A. …" in the body, votes are replies "Bình chọn: A".
-export const parsePoll = (body) => [...String(body).matchAll(/^([A-D])\. (.+)$/gm)].map((m) => [m[1], m[2]]);
-export const countVotes = (replies) => replies.reduce((c, r) => { const m = String(r.body).match(/^Bình chọn: ([A-D])\b/); if (m) c[m[1]] = (c[m[1]] || 0) + 1; return c; }, {});
-const VOTED = 'xstk.v2.voted';
-const voted = () => { try { return JSON.parse(localStorage.getItem(VOTED)) || {}; } catch { return {}; } };
-function polls() {
-  const box = h('div', { 'aria-live': 'polite' }), msg = h('div');
-  const show = () => fill(box, async () => {
-    const p = (await threads()).find((t) => t.title.startsWith(POLL));
-    if (!p) return h('p.muted', {}, 'Chưa có cuộc thăm dò nào.');
-    const { thread: t, replies } = await api(`/${p.id}`);
-    const opts = parsePoll(t.body), votes = countVotes(replies), total = Object.values(votes).reduce((a, b) => a + b, 0);
-    const mine = voted()[t.id];
-    return h('div.poll', {}, h('h3', {}, t.title.slice(POLL.length).trim()),
-      h('ul.poll-opts', {}, opts.map(([k, text]) => {
-        const n = votes[k] || 0, pct = total ? Math.round((n / total) * 100) : 0;
-        return h('li', {}, h('button.poll-opt', { type: 'button', disabled: Boolean(mine), 'aria-pressed': String(mine === k), style: `--pct:${pct}%`, onclick: async (e) => {
-          e.currentTarget.disabled = true;
-          try { const r = await api(`/${t.id}/reply`, { body: `Bình chọn: ${k}`, author: myName() }); keep('reply', r.id, r.token); localStorage.setItem(VOTED, JSON.stringify({ ...voted(), [t.id]: k })); show(); }
-          catch (err) { toast(err.message); e.currentTarget.disabled = false; }
-        } }, h('span', {}, `${k}. ${text}`), h('b', {}, `${pct}%`)));
-      })),
-      h('p.muted', {}, `${total} phiếu${mine ? ` · bạn chọn ${mine}` : ''}. `, h('a', { href: `#dien-dan?id=${t.id}` }, 'Xem thảo luận')));
-  }, 'Đang tải thăm dò…');
-  const q = field('Câu hỏi', { inputmode: 'text', maxlength: 140 });
-  const opts = ['A', 'B', 'C', 'D'].map((k) => field(`Phương án ${k}${k > 'B' ? ' (không bắt buộc)' : ''}`, { inputmode: 'text', maxlength: 80 }));
-  const b = h('button.btn.btn-primary', { type: 'button' }, 'Đăng thăm dò');
-  b.onclick = () => run(b, msg, async () => {
-    const filled = opts.map((o, i) => ['ABCD'[i], o.input.value.trim()]).filter(([, t]) => t);
-    if (q.input.value.trim().length < 4) throw new Error('Câu hỏi cần ít nhất 4 kí tự.');
-    if (filled.length < 2) throw new Error('Cần ít nhất 2 phương án.');
-    const r = await api('', { title: `${POLL} ${q.input.value.trim()}`, topic: TOPIC, author: myName(), body: filled.map(([k, t], i) => `${'ABCD'[i]}. ${t}`).join('\n') });
-    keep('thread', r.id, r.token);
-    show();
-    return h('p', {}, 'Đã đăng.');
-  }, 'Đang đăng…');
-  show();
-  return tool('tham-do', 'Thăm dò nhanh', 'Cuộc thăm dò mới nhất của cả lớp. Mỗi trình duyệt bầu một lần.', box,
-    h('details', {}, h('summary', {}, 'Tạo thăm dò'), h('div.stack', {}, q.el, ...opts.map((o) => o.el), h('div.btn-row', {}, b), msg)));
 }
 
 // ---- Weekly quiz challenge: 5 questions, timed; the score can be posted to this week's thread.
@@ -155,5 +92,5 @@ function duel() {
   return tool('thach-dau', 'Thách đấu quiz', '5 câu, tính giờ. Đăng điểm để lên bảng xếp hạng của tuần (không bắt buộc).', stage, h('h3', {}, 'Bảng xếp hạng tuần này'), board);
 }
 
-export function home(root) { root.append(h('div.social-grid', {}, h('div.stack', {}, duel(), polls(), rooms()), feed())); }
+export function home(root) { root.append(h('div.social-grid', {}, h('div.stack', {}, voiceRooms(), duel()), feed())); }
 export function side(el) { el.append(feed('dong-thao-luan-side')); }

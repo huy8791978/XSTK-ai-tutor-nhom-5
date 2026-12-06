@@ -5,6 +5,7 @@ import { validatePost, validateReport, FORUM_TOPICS, signMod, verifyMod, sameTex
 import { buildTts, ttsAudio } from './tts.js';
 import { modelList, benchFor, usable, thinkingFor, AI_MODELS, TTS_MODELS, CALL_TIMEOUT_MS, budgetFor } from './models.js';
 import { LiveRelay, orderLive, LIVE_MODELS, LIVE_URL } from './live.js';
+export { VoiceHub } from './voice.js';
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
@@ -18,6 +19,8 @@ export default {
     const origin = request.headers.get('origin');
     if (origin && new URL(origin).host !== url.host) return json({ error: 'Nguồn không hợp lệ.' }, 403);
     if (url.pathname.startsWith('/api/forum')) return forum(request, env, url);
+    // Bản /v2/ voice rooms: signaling only (worker/voice.js); the audio itself goes browser to browser.
+    if (url.pathname === '/api/voice' || url.pathname === '/api/voice/rooms') return env.VOICE.get(env.VOICE.idFromName('global')).fetch(request);
     if (url.pathname === '/api/tts' && request.method === 'POST') return tts(request, env);
     // Real-time voice: the WebSocket is handled by the gateway instance (North America), like every Gemini call.
     if (url.pathname === '/api/live') {

@@ -7,7 +7,7 @@ import { MI, setMI, getMI } from './mi.js';
 export function chooseMode(canCancel = false) {
   const dlg = h('dialog.mi-pick', { 'aria-labelledby': 'pick-h' });
   const close = () => { dlg.close(); dlg.remove(); };
-  const pick = (id) => { close(); setMI(id); };
+  const pick = (id) => { close(); setMI(id); location.hash = 'trang-chu'; }; // after choosing: the home page of the new mode
   dlg.append(
     h('h2', { id: 'pick-h' }, 'Bạn học tốt nhất theo cách nào?'),
     h('p.muted', {}, 'Theo thuyết đa trí tuệ của Howard Gardner. Chọn một loại: giao diện và bộ công cụ sẽ đổi theo bạn. Đổi lại được bằng nút Đổi ở đầu trang.'),
