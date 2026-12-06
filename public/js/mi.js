@@ -25,8 +25,8 @@ export function setMI(id) {
   dispatchEvent(new CustomEvent('michange', { detail: id }));
 }
 
-/** The chooser: 8 cards, one is picked. Resolves with the id, or null for «Để sau» / Esc (asked again next visit). */
-export function chooseMI(h) {
+/** The chooser: 8 cards, one is picked. First visit (canCancel false): a pick is required. From «Đổi»: «Huỷ» / Esc keep the old one. */
+export function chooseMI(h, canCancel = false) {
   return new Promise((resolve) => {
     const cur = getMI(), opener = document.activeElement;
     const dlg = h('dialog.mi-pick', { 'aria-labelledby': 'mi-pick-h' });
@@ -37,8 +37,8 @@ export function chooseMI(h) {
       h('h2', { id: 'mi-pick-h' }, 'Bạn học tốt nhất theo cách nào?'),
       h('p.muted', {}, 'Theo thuyết đa trí tuệ của Howard Gardner, mỗi người có thế mạnh riêng. Chọn một loại: trang vẫn giữ đủ mọi tính năng và nội dung, chỉ đưa lên trước những phần hợp với bạn. Đổi lại bất cứ lúc nào bằng nút Đổi ở đầu mỗi trang.'),
       h('div.mi-cards', {}, cards),
-      h('div.btn-row', {}, h('button.btn.btn-ghost', { type: 'button', onclick: () => done(null) }, 'Để sau')));
-    dlg.addEventListener('cancel', (e) => { e.preventDefault(); done(null); });
+      canCancel ? h('div.btn-row', {}, h('button.btn.btn-ghost', { type: 'button', onclick: () => done(null) }, 'Huỷ')) : '');
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); if (canCancel) done(null); });
     document.body.append(dlg);
     dlg.showModal();
   });

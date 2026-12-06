@@ -58,7 +58,7 @@ function paintBand() {
   const m = miOf(getMI());
   band.hidden = !m;
   if (m) band.replaceChildren(h('b', {}, 'Trí tuệ của bạn'), ': ', h('span', {}, m.name), '. ', h('span', {}, m.hint), ' ',
-    h('button.mi-change', { type: 'button', onclick: () => chooseMI(h) }, 'Đổi'));
+    h('button.mi-change', { type: 'button', onclick: () => chooseMI(h, true) }, 'Đổi'));
 }
 const ORDER = Object.keys(ROUTES);
 const view = document.querySelector('[data-view]');
@@ -116,7 +116,7 @@ applyNav(); paintBand();
 addEventListener('michange', () => { applyNav(); paintBand(); });
 go();
 initVoiceCommands();
-if (!getMI()) chooseMI(h); // first visit: pick an intelligence («Để sau» asks again next time)
+if (!getMI()) chooseMI(h); // first visit: pick an intelligence (a pick is required)
 
 // ---- EN/VI switch without reload: everything on screen stays, and is shown in the new language.
 addEventListener('langchange', () => {
