@@ -745,3 +745,6 @@ body.side-resizing { cursor: col-resize; user-select: none; }
 .vr-pill.muted .vr-bars i { background: #80848E; height: 4px; }
 @media (max-width: 860px) { .vr-pill { top: auto; bottom: calc(84px + env(safe-area-inset-bottom)); max-width: calc(100vw - 16px); } .vr-pill-t small { display: none; } }
 @media (prefers-reduced-motion: reduce) { .vr-bars i { transition: none; } }
+/* Nội tâm (Focus Mode): with the menu folded away, the page sits in the middle of the screen. */
+body.focus main > :is(.modebar, .top, .stage, .foot) { max-width: 1240px; margin-inline: auto; }
+body.focus .stage .view { max-width: none; }
