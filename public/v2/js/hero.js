@@ -39,7 +39,8 @@ const A = {
   'noi-tam': () => `<div class="dh-zen"><div class="dh-breath" aria-hidden="true">Hít vào, thở ra</div><h2 id="desk-h">Một việc, một lúc</h2>
     <p>Menu tạm ẩn, thông báo im lặng. Chỉ còn bạn và bài học.</p>
     <div class="btn-row">${btn('#trang-chu?cong-cu=pomodoro', 'Bắt đầu Pomodoro')}</div></div>`,
-  'tu-nhien': () => `<svg class="dh-hills" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 170 C200 110 380 150 560 120 S900 60 1200 110 V300 H0Z"/><path class="b" d="M0 220 C260 180 420 230 640 190 S1000 160 1200 200 V300 H0Z"/><g transform="translate(900 40)"><path class="t" d="M40 170 V70 M40 105 L10 75 M40 92 L72 62"/><circle cx="40" cy="48" r="38"/><circle cx="8" cy="68" r="22"/><circle cx="76" cy="58" r="24"/></g></svg>
+  'tu-nhien': () => `<svg class="dh-hills" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 170 C200 110 380 150 560 120 S900 60 1200 110 V300 H0Z"/><path class="b" d="M0 220 C260 180 420 230 640 190 S1000 160 1200 200 V300 H0Z"/></svg>
+    <svg class="dh-tree" viewBox="-20 0 140 180" aria-hidden="true"><path class="t" d="M40 170 V70 M40 105 L10 75 M40 92 L72 62"/><circle cx="40" cy="48" r="38"/><circle cx="8" cy="68" r="22"/><circle cx="76" cy="58" r="24"/></svg>
     <div class="dh-text"><h2 id="desk-h">Quy luật có ở khắp nơi quanh bạn</h2>
     <p>Chiều cao cây lúa, số cuộc gọi tổng đài, tỉ lệ hạt nảy mầm. Học xác suất từ những gì bạn nhìn thấy, và chăm cho cây của mình lớn lên.</p>
     <div class="btn-row">${btn('#trang-chu?cong-cu=phan-loai', 'Chơi phân loại mẫu')}</div></div>`,

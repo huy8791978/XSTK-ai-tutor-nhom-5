@@ -38,7 +38,7 @@ export function render(root) {
 function draw(root) { const id = getMI(); if (id) desk(root, id); else classic(root); }
 
 /** #trang-chu?cong-cu=flashcard → scroll to that tool. */
-// The desk is kept short: who you are, three features that suit you, and one tool at a time (tabs), so the page
+// The desk is kept short: who you are, three features that suit you, and one tool at a time (picked in the menu), so the page
 // never shows every panel at once. Every other feature stays in the menu.
 let showTool = null;
 function jump() {
@@ -51,30 +51,19 @@ const iconOf = (route) => document.querySelector(`.nav a[data-route="${route}"] 
 
 async function desk(root, id) {
   const m = miOf(id);
-  const tabs = h('div.desk-tabs', { role: 'tablist', 'aria-label': 'Công cụ của bạn' });
   const stage = h('div.desk-stage');
   root.append(
     heroOf(id),
     h('section.desk-picks', { 'aria-label': 'Hợp với bạn' },
       m.routes.slice(0, 3).map((r) => h('a.pick', { href: `#${r}` }, iconOf(r), h('span', {}, labelOf(r))))),
-    h('section.desk-tools', { 'aria-labelledby': 'tools-h' }, h('h2', { id: 'tools-h' }, 'Công cụ của bạn'), tabs, stage));
+    h('section.desk-tools', { 'aria-label': 'Công cụ của bạn' }, stage)); // tools are switched from the menu («Công cụ của bạn»)
   const mod = await studioOf(id);
   if (getMI() !== id || !stage.isConnected) return;
   const tmp = h('div');
   mod?.home(tmp);
   const tools = [...tmp.querySelectorAll('.tool')];
-  const btns = tools.map((t) => h('button.desk-tab', { type: 'button', role: 'tab', 'aria-selected': 'false', 'aria-controls': t.id, onclick: () => pick(t) }, t.querySelector('h2')?.textContent || ''));
-  const pick = (t) => {
-    tools.forEach((x, i) => { const on = x === t; btns[i].setAttribute('aria-selected', String(on)); btns[i].tabIndex = on ? 0 : -1; x.hidden = !on; });
-  };
-  tabs.append(...btns);
-  stage.append(...tools.map((t) => { t.setAttribute('role', 'tabpanel'); return t; }));
-  tabs.addEventListener('keydown', (e) => {
-    const i = btns.indexOf(document.activeElement);
-    if (i < 0 || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-    const n = btns[(i + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length];
-    n.focus(); n.click();
-  });
+  const pick = (t) => tools.forEach((x) => { x.hidden = x !== t; });
+  stage.append(...tools);
   pick(tools[0]);
   showTool = (key) => { const t = tools.find((x) => x.id === `cc-${key}`); if (t) pick(t); return Boolean(t); };
   jump();
