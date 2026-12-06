@@ -757,3 +757,31 @@ body.focus .stage .view { max-width: none; }
 .dh-typing { height: 20px; margin: 0; font-size: 13px; line-height: 20px; color: var(--ink-3); font-style: italic; }
 
 .dh-chan div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Looping hero scenes (js/hero.js PLAY); only while .playing, so reduced motion keeps the static picture. */
+.playing .dh-note { opacity: 0; transform: rotate(var(--rot)) translateY(-10px) scale(.96); transition: opacity .4s, transform .5s var(--ease); }
+.playing .dh-board.n1 .dh-note:nth-of-type(1), .playing .dh-board.n2 .dh-note:nth-of-type(2), .playing .dh-board.n3 .dh-note:nth-of-type(3), .playing .dh-board.n4 .dh-note:nth-of-type(4) { opacity: 1; transform: rotate(var(--rot)); }
+.playing .dh-board path { stroke-dasharray: 260; stroke-dashoffset: 260; transition: stroke-dashoffset 1.1s ease; }
+.playing .dh-board.on path { stroke-dashoffset: 0; }
+.playing .dh-proof > div { transition: background .3s, color .3s; }
+.playing .dh-proof > div.on { background: var(--ultra-wash); color: var(--ink); outline: 1px solid var(--ultra); outline-offset: -1px; }
+.playing .dh-proof > div:not(.on) { background: none; outline: 0; }
+.playing .dh-proof > div.done b::after { content: " ✓"; color: var(--ultra); }
+.dh-hl { background: linear-gradient(transparent 55%, color-mix(in srgb, var(--ultra) 30%, transparent) 55%) no-repeat 0 0 / 100% 100%; color: inherit; }
+.playing .dh-hl { background-size: 0 100%; transition: background-size 1.1s ease; }
+.playing .dh-cols.hl .dh-hl { background-size: 100% 100%; }
+.dh-ask { display: none; }
+.playing .dh-ask { display: inline-block; margin-left: 8px; padding: 3px 10px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 600 12.5px/1.4 var(--body); vertical-align: middle; opacity: 0; transform: translateY(4px); transition: opacity .3s, transform .3s; }
+.playing .dh-cols.ask .dh-ask { opacity: 1; transform: none; }
+.playing .dh-tracks li:nth-child(3) { color: var(--ink-2); font-weight: 400; }
+.playing .dh-tracks li { transition: color .3s; }
+.playing .dh-tracks li.on { color: var(--ultra); font-weight: 600; }
+.playing .dh-cover rect { transform-box: fill-box; transform-origin: bottom; animation: dh-eq 1.2s ease-in-out infinite alternate; }
+.playing .dh-cover rect:nth-child(3n) { animation-delay: -.4s; } .playing .dh-cover rect:nth-child(3n+1) { animation-delay: -.8s; }
+@keyframes dh-eq { from { transform: scaleY(.35); } }
+.playing .dh-dot { background: #E5E5E5; color: #8A8A8A; box-shadow: 0 6px 0 #CECECE; transition: background .3s, box-shadow .3s; }
+.playing .dh-dot.done { background: #46A302; color: #fff; box-shadow: 0 6px 0 #2F7300; }
+.playing .dh-dot.now { background: #FFC800; color: #3C3C3C; box-shadow: 0 6px 0 #C99E00; outline: 5px solid rgba(255, 200, 0, .3); outline-offset: 5px; }
+.playing .dh-tree { transform-origin: 50% 100%; transition: transform 1.1s var(--ease); }
+.playing .dh-tree[data-g="1"] { transform: scale(.55); }
+.playing .dh-tree[data-g="2"] { transform: scale(.8); }
+.playing .dh-tree[data-g="3"] { transform: scale(1); }

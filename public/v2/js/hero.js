@@ -20,7 +20,7 @@ const A = {
     <div class="dh-proof" aria-label="Ví dụ các bước kiểm định"><div><b>1</b>H₀: μ = 1000 ; H₁: μ &lt; 1000</div><div><b>2</b>W = (−∞ ; −z_α) = (−∞ ; −1,65)</div><div class="on"><b>3</b>Z_qs = (980 − 1000) / (60/√36) = −2</div><div><b>4</b>Z_qs ∈ W ⇒ bác bỏ H₀</div></div>`,
   'ngon-ngu': () => `<div class="dh-mag"><div class="dh-mast"><span>AI Classroom · Ngôn ngữ</span><span>Bài 1 · Xác suất</span></div>
     <h2 id="desk-h">Hiểu xác suất qua từng câu chữ</h2>
-    <div class="dh-cols"><p>Xác suất là tỉ lệ dự đoán về một hiện tượng mà chưa biết trước kết quả xảy ra như thế nào. Mỗi định nghĩa ở đây được viết thành lời, kèm ví dụ và lí do, để bạn đọc chậm, gạch chân và tự diễn đạt lại.</p></div>
+    <div class="dh-cols"><p>Xác suất là tỉ lệ dự đoán về một hiện tượng mà <mark class="dh-hl">chưa biết trước kết quả xảy ra như thế nào</mark>.<span class="dh-ask" aria-hidden="true">Kể chuyện giúp mình</span> Mỗi định nghĩa ở đây được viết thành lời, kèm ví dụ và lí do, để bạn đọc chậm, gạch chân và tự diễn đạt lại.</p></div>
     <div class="btn-row">${btn('#ly-thuyet', 'Đọc bài lí thuyết')}</div></div>`,
   'am-nhac': () => `<div class="dh-text"><h2 id="desk-h">Nghe bài học như nghe một album</h2>
     <p>Bảy bài, bảy track. Giọng đọc kể lại công thức thành lời, âm nền giữ bạn trong nhịp.</p>
@@ -36,7 +36,7 @@ const A = {
     <div class="btn-row">${btn('#trang-chu?cong-cu=phong-hoc', 'Vào phòng học')}${btn('#dien-dan', 'Mở diễn đàn', true)}</div></div>
     <div class="dh-server" aria-hidden="true"><div class="dh-chan"><div class="on"># hỏi-đáp-chung</div><div># phòng-học</div><div># thách-đấu</div></div>
     <div class="dh-chat"><div class="dh-log"></div><p class="dh-typing"></p></div></div>`,
-  'noi-tam': () => `<div class="dh-zen"><div class="dh-breath" aria-hidden="true">Hít vào, thở ra</div><h2 id="desk-h">Một việc, một lúc</h2>
+  'noi-tam': () => `<div class="dh-zen"><div class="dh-breath" aria-hidden="true">Hít vào…</div><h2 id="desk-h">Một việc, một lúc</h2>
     <p>Menu tạm ẩn, thông báo im lặng. Chỉ còn bạn và bài học.</p>
     <div class="btn-row">${btn('#trang-chu?cong-cu=pomodoro', 'Bắt đầu Pomodoro')}</div></div>`,
   'tu-nhien': () => `<svg class="dh-hills" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 170 C200 110 380 150 560 120 S900 60 1200 110 V300 H0Z"/><path class="b" d="M0 220 C260 180 420 230 640 190 S1000 160 1200 200 V300 H0Z"/></svg>
@@ -70,12 +70,44 @@ function chatLoop(sec) {
   })();
 }
 
+// The other modes: a short looping scene that fits each one (ends when the hero leaves the page; none under
+// reduced motion, where the static picture stays).
+const PLAY = {
+  // Không gian: the notes are pinned one by one, then the links between them are drawn.
+  'khong-gian': [(s) => s.querySelector('.dh-board').classList.remove('on', ...[1, 2, 3, 4].map((i) => `n${i}`)), ...[1, 2, 3, 4].map((i) => (s) => s.querySelector('.dh-board').classList.add(`n${i}`)), (s) => s.querySelector('.dh-board').classList.add('on'), 4000],
+  // Logic: the highlight walks through the 4 steps of the test.
+  logic: [0, 1, 2, 3].map((k) => (s) => s.querySelectorAll('.dh-proof > div').forEach((d, i) => { d.classList.toggle('on', i === k); d.classList.toggle('done', i < k); })),
+  // Ngôn ngữ: a phrase is highlighted, then «Kể chuyện giúp mình» appears.
+  'ngon-ngu': [(s) => s.querySelector('.dh-cols').classList.remove('hl', 'ask'), (s) => s.querySelector('.dh-cols').classList.add('hl'), (s) => s.querySelector('.dh-cols').classList.add('ask'), 2500],
+  // Âm nhạc: the playing track moves down the list; the cover's bars move (CSS).
+  'am-nhac': [0, 1, 2, 3].map((k) => (s) => s.querySelectorAll('.dh-tracks li').forEach((li, i) => li.classList.toggle('on', i === k))),
+  // Vận động: the lessons are done one after another along the path.
+  'van-dong': [...Array.from({ length: 8 }, (_, k) => (s) => s.querySelectorAll('.dh-dot').forEach((d, i) => { d.classList.toggle('done', i < k); d.classList.toggle('now', i === k); }))],
+  // Nội tâm: breathe in 4 s, out 4 s (with the circle).
+  'noi-tam': [(s) => { s.querySelector('.dh-breath').textContent = 'Hít vào…'; }, 2700, (s) => { s.querySelector('.dh-breath').textContent = 'Thở ra…'; }, 2700], // 1,3 s + 2,7 s = 4 s each, in step with the 8 s circle
+  // Thiên nhiên: the tree grows in three steps, then starts again as a sapling.
+  'tu-nhien': [(s) => s.querySelector('.dh-tree').setAttribute('data-g', '1'), (s) => s.querySelector('.dh-tree').setAttribute('data-g', '2'), (s) => s.querySelector('.dh-tree').setAttribute('data-g', '3'), 3000],
+};
+function play(id, sec) {
+  const steps = PLAY[id];
+  if (!steps || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  sec.classList.add('playing');
+  let i = 0;
+  const next = () => {
+    if (!sec.isConnected && i > 1) return;
+    const st = steps[i % steps.length]; i++;
+    if (typeof st === 'number') { setTimeout(next, st); return; }
+    st(sec); setTimeout(next, 1300);
+  };
+  setTimeout(next, 100);
+}
+
 /** The hero section of a mode's home page. */
 export function heroOf(id) {
   const s = document.createElement('section');
   s.className = `desk-hero dh dh-${id}`;
   s.setAttribute('aria-labelledby', 'desk-h');
   s.innerHTML = A[id]?.() || '';
-  if (id === 'giao-tiep') chatLoop(s);
+  if (id === 'giao-tiep') chatLoop(s); else play(id, s);
   return s;
 }
