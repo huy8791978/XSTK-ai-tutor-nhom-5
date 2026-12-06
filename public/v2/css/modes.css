@@ -591,3 +591,7 @@ body.side-resizing { cursor: col-resize; user-select: none; }
 :root[data-mode="am-nhac"][data-theme="dark"] dialog { background: #1C1A22; }
 :root[data-mode="am-nhac"]:not([data-theme="dark"]) dialog { background: #FAF9FC; }
 :root[data-mode="am-nhac"] dialog .mi-card { background: rgba(127, 127, 140, .10); }
+.grow-how summary { cursor: pointer; font-weight: 700; color: var(--ultra); min-height: 44px; display: flex; align-items: center; }
+.grow-how ul { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
+.grow-how li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.grow-how b { white-space: nowrap; color: var(--ultra); font-variant-numeric: tabular-nums; }

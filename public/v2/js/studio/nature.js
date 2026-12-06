@@ -40,8 +40,19 @@ function tree(id = 'cay', compact = false) {
   };
   addEventListener('progresschange', paint);
   paint();
-  return tool(id, 'Cây của bạn', compact ? '' : 'Học xong mỗi phần (một trang bài học, một bộ thẻ, một trò chơi, một bài được chấm) cây lớn thêm.', art, read);
+  return tool(id, 'Cây của bạn', compact ? '' : 'Học xong mỗi phần (một trang bài học, một bộ thẻ, một trò chơi, một bài được chấm) cây lớn thêm.', art, read, howToGrow());
 }
+
+// Every way to earn XP (js/progress.js award calls), so the student knows how to make the tree grow.
+export const GROW = [
+  ['Nộp một bài cho gia sư chấm, luyện tập hoặc vấn đáp', 20], ['Xong một bộ flashcard (chế độ Vận động)', 20],
+  ['Ghép cặp xong (Vận động)', 15], ['Phân loại mẫu xong', 15], ['Giải xong tình huống (Vận động)', 10],
+  ['Nghe hết podcast một bài (Âm nhạc)', 10], ['Xong một phiên Pomodoro (Nội tâm)', 10],
+  ['Mở một trang học (mỗi trang 1 lần mỗi ngày)', 5], ['Viết nhật ký học tập (Nội tâm)', 5], ['Thách đấu quiz (Xã hội), mỗi câu đúng', 4],
+];
+const howToGrow = () => h('details.grow-how', {}, h('summary', {}, 'Làm thế nào để cây lớn lên?'),
+  h('ul', {}, GROW.map(([t, xp]) => h('li', {}, h('span', {}, t), h('b', {}, `+${xp} XP`)))),
+  h('p.muted', {}, 'Trừ bài được chấm và Pomodoro, mỗi mục chỉ tính một lần mỗi ngày. XP dùng chung cho mọi chế độ.'));
 
 // ---- Pattern sorting
 export const BUCKETS = ['Nhị thức', 'Poisson', 'Chuẩn'];
