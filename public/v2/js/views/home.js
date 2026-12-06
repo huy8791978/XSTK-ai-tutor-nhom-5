@@ -46,7 +46,7 @@ function jump() {
   if (t && showTool?.(t)) requestAnimationFrame(() => document.querySelector('.desk-tools')?.scrollIntoView({ block: 'start' }));
 }
 
-const labelOf = (route) => document.querySelector(`.nav a[data-route="${route}"] .full`)?.textContent || route;
+const labelOf = (route) => { const a = document.querySelector(`.nav a[data-route="${route}"]`); return a?.querySelector('.full')?.textContent || a?.textContent.trim() || route; };
 const iconOf = (route) => document.querySelector(`.nav a[data-route="${route}"] svg`)?.cloneNode(true) || '';
 
 async function desk(root, id) {

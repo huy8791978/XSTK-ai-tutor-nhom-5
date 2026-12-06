@@ -677,7 +677,7 @@ body.side-resizing { cursor: col-resize; user-select: none; }
 .dh-dot:hover { transform: translateY(-3px); }
 .dh-dot:active { transform: translateY(4px); box-shadow: none; }
 /* Xã hội: a channel preview */
-.dh-server { display: grid; grid-template-columns: 160px 1fr; min-height: 280px; border-radius: 10px; overflow: hidden; border: 1px solid var(--rule-2); }
+.dh-server { display: grid; grid-template-columns: 172px 1fr; min-height: 280px; border-radius: 10px; overflow: hidden; border: 1px solid var(--rule-2); }
 .dh-chan { display: grid; align-content: start; gap: 2px; padding: 14px 10px; background: var(--rail); color: var(--rail-dim); font-size: 14px; }
 .dh-chan div { padding: 6px 10px; border-radius: 6px; }
 .dh-chan .on { background: var(--rail-cur); color: var(--rail-cur-ink); }
@@ -748,3 +748,19 @@ body.side-resizing { cursor: col-resize; user-select: none; }
 /* Nội tâm (Focus Mode): with the menu folded away, the page sits in the middle of the screen. */
 body.focus main > :is(.modebar, .top, .stage, .foot) { max-width: 1240px; margin-inline: auto; }
 body.focus .stage .view { max-width: none; }
+/* Xã hội hero: a short looping scene in #hỏi-đáp-chung, a question then a classmate's answer (12 s). */
+.dh-slot { display: grid; }
+.dh-slot > * { grid-area: 1 / 1; }
+.dh-typing { align-self: end; font-size: 13px; color: var(--ink-3); font-style: italic; }
+.dh-typing span { display: inline-block; animation: dh-dots 1s steps(4) infinite; overflow: hidden; width: 0; vertical-align: bottom; }
+@keyframes dh-dots { to { width: 1.2em; } }
+.dh-chat .m1 { animation: dh-m1 12s infinite; }
+.dh-chat .m2 { animation: dh-m2 12s infinite; }
+.dh-chat .t1 { animation: dh-t1 12s infinite; }
+.dh-chat .t2 { animation: dh-t2 12s infinite; }
+@keyframes dh-t1 { 0%, 6% { opacity: 0; } 8%, 17% { opacity: 1; } 19%, 100% { opacity: 0; } }
+@keyframes dh-m1 { 0%, 18% { opacity: 0; transform: translateY(8px); } 21%, 88% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; } }
+@keyframes dh-t2 { 0%, 26% { opacity: 0; } 28%, 41% { opacity: 1; } 43%, 100% { opacity: 0; } }
+@keyframes dh-m2 { 0%, 42% { opacity: 0; transform: translateY(8px); } 45%, 88% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dh-chat :is(.m1, .m2) { animation: none; } .dh-chat .dh-typing { display: none; } }
+.dh-chan div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -34,8 +34,9 @@ const A = {
   'giao-tiep': () => `<div class="dh-text"><h2 id="desk-h">Hỏi, đáp và học cùng cả lớp</h2>
     <p>Diễn đàn, phòng học nhóm và thách đấu: bài học không còn là việc của một người.</p>
     <div class="btn-row">${btn('#trang-chu?cong-cu=phong-hoc', 'Vào phòng học')}${btn('#dien-dan', 'Mở diễn đàn', true)}</div></div>
-    <div class="dh-server" aria-label="Xem trước, nội dung mẫu"><div class="dh-chan"><div># hỏi-đáp-chung</div><div class="on"># phòng-học</div><div># thách-đấu</div></div>
-    <div class="dh-chat"><small>Xem trước, nội dung mẫu</small><div class="dh-msg"><i></i><div><b>Bạn</b><p>Khi nào dùng Poisson thay cho nhị thức?</p></div></div><div class="dh-msg"><i class="ai"></i><div><b>Gia sư AI</b><p>Khi n lớn (n ≥ 50) và p nhỏ (p ≤ 0,1), đặt λ = np.</p></div></div></div></div>`,
+    <div class="dh-server" aria-hidden="true"><div class="dh-chan"><div class="on"># hỏi-đáp-chung</div><div># phòng-học</div><div># thách-đấu</div></div>
+    <div class="dh-chat"><div class="dh-slot"><p class="dh-typing t1">Bạn đang soạn tin<span>…</span></p><div class="dh-msg m1"><i></i><div><b>Bạn</b><p>Khi nào dùng Poisson thay cho nhị thức?</p></div></div></div>
+    <div class="dh-slot"><p class="dh-typing t2">Minh đang soạn tin<span>…</span></p><div class="dh-msg m2"><i class="ai"></i><div><b>Minh</b><p>Khi n lớn (n ≥ 50) và p nhỏ (p ≤ 0,1): đặt λ = np rồi dùng Poisson.</p></div></div></div></div></div>`,
   'noi-tam': () => `<div class="dh-zen"><div class="dh-breath" aria-hidden="true">Hít vào, thở ra</div><h2 id="desk-h">Một việc, một lúc</h2>
     <p>Menu tạm ẩn, thông báo im lặng. Chỉ còn bạn và bài học.</p>
     <div class="btn-row">${btn('#trang-chu?cong-cu=pomodoro', 'Bắt đầu Pomodoro')}</div></div>`,
