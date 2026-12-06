@@ -494,3 +494,11 @@ test('story (bản /v2/, chế độ Ngôn ngữ) retells a highlighted passage 
   assert.equal(r.think, 'low');
   assert.throws(() => buildRequest('story', { text: '   ' }));
 });
+
+test('profile (bản /v2/) compares the intelligences used and asks which suits the student best', () => {
+  const s = buildRequest('profile', { stats: '{"theoTriTue":[]}', modes: 'logic: Logic – Toán học', current: 'logic' }).body.contents[0].parts[0].text;
+  assert.match(s, /loại trí tuệ/);
+  assert.match(s, /"fit"/);
+  assert.match(s, /logic: Logic – Toán học/);
+  assert.doesNotMatch(buildRequest('profile', { stats: '{}' }).body.contents[0].parts[0].text, /"fit"/, 'the main site keeps the old answer');
+});

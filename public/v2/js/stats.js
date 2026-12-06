@@ -41,11 +41,23 @@ export function summarize(sessions = []) {
   };
 }
 
+/** Per intelligence (bản /v2/: each session records the mode it was done in; older ones are «khong-ro»). */
+export function byMI(sessions = []) {
+  const m = new Map();
+  for (const x of sessions) {
+    const k = x.mi || 'khong-ro', r = m.get(k) || { mi: k, n: 0, total: 0, scored: 0, low: 0, mistakes: 0 };
+    r.n++; r.mistakes += x.mistakes?.length || 0;
+    if (typeof x.score === 'number') { r.total += x.score; r.scored++; if (x.score < 5) r.low++; }
+    m.set(k, r);
+  }
+  return [...m.values()].map(({ mi, n, total, scored, low, mistakes }) => ({ mi, n, avg: scored ? round1(total / scored) : null, low, mistakes }));
+}
+
 /** Compact payload for the AI profile analysis (keeps tokens low). */
 export function insightPayload(sessions) {
   const s = summarize(sessions);
   return JSON.stringify({
-    soPhien: s.n, diemTB: s.avg, loaiLoi: s.errorTypes, chuDeLoi: s.errorTopics, diemTheoChuDe: s.topics,
+    soPhien: s.n, diemTB: s.avg, theoTriTue: byMI(sessions), loaiLoi: s.errorTypes, chuDeLoi: s.errorTopics, diemTheoChuDe: s.topics,
     loiGanDay: sessions.flatMap((x) => (x.mistakes || []).map((m) => `${m.topic} | ${m.type} | ${m.detail}`)).slice(-40),
   });
 }

@@ -2,11 +2,12 @@
 import { h, rich, list, run, toast } from '../ui.js';
 import { ai } from '../api.js';
 import { load, setInsight, exportFile, importFile, reset } from '../profile.js';
-import { summarize, insightPayload, fmtScore, FEATURES, stamps } from '../stats.js';
+import { summarize, insightPayload, fmtScore, FEATURES, stamps, byMI } from '../stats.js';
+import { MI, miOf, getMI, setMI, modesForAI } from '../mi.js';
 import { TOPICS } from '../topics.js';
 import { chart, odometer } from '../viz.js';
 
-export const meta = { title: 'Hồ sơ học tập', lede: 'Mọi bài chấm, bộ luyện tập và buổi vấn đáp đều được ghi lại trên trình duyệt này.\nAI đọc hồ sơ để tìm lỗi lặp lại và đề xuất lộ trình.' };
+export const meta = { title: 'Hồ sơ học tập', lede: 'Mọi bài chấm, bộ luyện tập và buổi vấn đáp đều được ghi lại trên trình duyệt này.\nAI đọc hồ sơ để tìm lỗi lặp lại, so sánh tiến độ giữa các loại trí tuệ và đề xuất lộ trình theo loại hợp với bạn nhất.' };
 
 const date = (t) => new Date(t).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
 
@@ -15,7 +16,7 @@ export function render(root) {
   const insightOut = h('div', {}, p.insight ? insightView(p.insight.data, p.insight.at) : h('p.muted', {}, s.n ? 'Bấm nút để AI đọc toàn bộ hồ sơ và đưa ra nhận định.' : 'Hồ sơ còn trống. Hãy chấm một bài, làm một bộ luyện tập hoặc một buổi vấn đáp.'));
   const bInsight = h('button.btn.btn-primary', { type: 'button', disabled: !s.n }, 'AI phân tích & đề xuất lộ trình');
   bInsight.onclick = () => run(bInsight, insightOut, async () => {
-    const d = await ai('profile', { stats: insightPayload(p.sessions) });
+    const d = await ai('profile', { stats: insightPayload(p.sessions), modes: modesForAI(), current: getMI() || '' });
     setInsight(d); return insightView(d, Date.now());
   }, 'AI đang đọc hồ sơ của bạn…');
 
@@ -33,6 +34,7 @@ export function render(root) {
       stampRow(p)),
     h('div.work', {},
       h('div.stack', {},
+        miBoard(p.sessions),
         h('section.panel', { 'aria-label': 'Nhận định của AI' }, h('h2', {}, 'Nhận định & lộ trình'), h('div.btn-row', { style: 'margin:14px 0 6px' }, bInsight, h('a.btn', { href: '#thong-ke' }, 'Xem thống kê lỗi sai')), insightOut)),
       h('div.stack', {},
         h('section.panel', { 'aria-label': 'Diễn biến điểm' }, h('h2', {}, 'Diễn biến điểm'),
@@ -68,12 +70,34 @@ export function hbar(name, label, max, value = label, cls = '') {
   return h(`div.hbar${cls ? `.${cls}` : ''}`, {}, h('span', {}, name), h('span.t', {}, h('i', { style: `width:${Math.max(3, (value / max) * 100)}%` })), h('em', {}, String(label)));
 }
 
+/** The intelligence that suits the student best, from the AI; a button switches to it. */
+function fitView(fit) {
+  const m = miOf(fit?.best);
+  if (!m) return null;
+  return h('div.fit', {}, h('h3', {}, 'Loại trí tuệ hợp với bạn nhất'),
+    h('p.fit-name', {}, m.name), fit.why ? rich(fit.why) : null, fit.compare ? rich(fit.compare) : null,
+    m.id === getMI() ? h('p.muted', {}, 'Bạn đang dùng đúng chế độ này.')
+      : h('div.btn-row', {}, h('button.btn.btn-primary', { type: 'button', onclick: () => { setMI(m.id); location.hash = 'trang-chu'; } }, `Chuyển sang chế độ ${m.name}`)));
+}
+
+/** Progress per intelligence mode (sessions, average, sessions under 5, mistakes). */
+export function miBoard(sessions) {
+  const rows = byMI(sessions);
+  if (!rows.length) return null;
+  const name = (id) => miOf(id)?.name || 'Trước khi chọn chế độ';
+  return h('section.panel', { 'aria-label': 'Theo loại trí tuệ' }, h('h2', {}, 'Tiến độ theo loại trí tuệ'),
+    h('div.board', { style: 'margin-top:10px' }, rows.sort((a, b) => b.n - a.n).map((r) => h('div.row', {}, h('b', {}, name(r.mi)),
+      h('span', {}, `${r.n} phiên · điểm TB ${fmtScore(r.avg)} · ${r.low} phiên dưới 5 điểm`), h('em', {}, String(r.mistakes))))),
+    h('p.muted', { style: 'margin-top:8px' }, 'Số bên phải là số lỗi đã ghi. AI dùng bảng này để tìm loại trí tuệ hợp với bạn nhất.'));
+}
+
 export function insightView(d, at) {
   return h('div', {},
     h('p.muted', { style: 'font-size:13px' }, `Cập nhật ${new Date(at).toLocaleString('vi-VN')}`),
     d.assessment ? rich(d.assessment) : null,
     d.patterns?.length ? [h('h3', {}, 'Lỗi lặp lại'), ...d.patterns.map((x) => h('div.mistake', {}, rich(`**${x.title}**`), rich(x.detail)))] : null,
     d.priorities?.length ? [h('h3', {}, 'Ưu tiên'), h('div.tags', {}, ...d.priorities.map((t) => h('span.tag.topic', {}, t)))] : null,
+    fitView(d.fit),
     d.plan?.length ? [h('h3', {}, 'Lộ trình 2 tuần'), h('ol.plan', {}, ...d.plan.map((x) => h('li', {}, h('b', {}, x.when), rich(x.task, 'span'))))] : null,
     !d.assessment && !d.patterns?.length ? list(['AI chưa đưa ra nhận định. Thử lại sau.']) : null);
 }

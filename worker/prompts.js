@@ -214,8 +214,11 @@ Trả JSON: {"markdown": "..."}`,
   }),
   profile: (p) => ({
     text: `Dữ liệu hồ sơ học tập của sinh viên (JSON):\n${p.stats}\n
-Phân tích các lỗi sai lặp lại xuyên suốt quá trình học, nhận định nguyên nhân, đề xuất kế hoạch cải thiện cụ thể trong 2 tuần.
-${p.lang === 'en' ? 'The data above is in Vietnamese, but write EVERY text value (assessment, titles, details, plan) in English; "priorities" are topic names copied exactly from the list of valid topics.\n' : ''}Trả JSON: {"assessment": "...", "patterns": [{"title": "...", "detail": "..."}], "priorities": ["chủ đề cần ưu tiên"], "plan": [{"when": "${p.lang === 'en' ? 'Days 1-2' : 'Ngày 1-2'}", "task": "..."}]}`,
+Phân tích các lỗi sai lặp lại xuyên suốt quá trình học, nhận định nguyên nhân, đề xuất kế hoạch cải thiện cụ thể trong 2 tuần.${p.modes ? `
+Bản giao diện theo đa trí tuệ: mỗi phiên ghi loại trí tuệ (chế độ học) lúc làm bài, thống kê ở "theoTriTue" ("khong-ro": trước khi chọn chế độ). Trí tuệ đang dùng: ${String(p.current || 'chưa chọn').slice(0, 20)}. Các loại trí tuệ và tính năng của chúng:
+${String(p.modes).slice(0, 1500)}
+So sánh tiến độ giữa các loại trí tuệ đã dùng (điểm TB, số phiên dưới 5, số lỗi). Chọn loại trí tuệ hợp với sinh viên nhất dựa trên dữ liệu (ít dữ liệu thì nói rõ và dựa vào kiểu lỗi hay gặp); lộ trình phải dùng các tính năng của loại trí tuệ đó.` : ''}
+${p.lang === 'en' ? 'The data above is in Vietnamese, but write EVERY text value (assessment, titles, details, plan) in English; "priorities" are topic names copied exactly from the list of valid topics.\n' : ''}Trả JSON: {"assessment": "...", "patterns": [{"title": "...", "detail": "..."}], "priorities": ["chủ đề cần ưu tiên"], "plan": [{"when": "${p.lang === 'en' ? 'Days 1-2' : 'Ngày 1-2'}", "task": "..."}]${p.modes ? ', "fit": {"best": "<mã loại trí tuệ hợp nhất>", "why": "<vì sao, dựa trên số liệu>", "compare": "<so sánh ngắn giữa các loại đã dùng>"}' : ''}}`,
   }),
 };
 

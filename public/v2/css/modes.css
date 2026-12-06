@@ -660,7 +660,7 @@ body.side-resizing { cursor: col-resize; user-select: none; }
 .dh-mag { display: grid; gap: 18px; }
 .dh-mast { display: flex; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--ink); font: 500 13px var(--body); color: var(--ink-3); }
 .dh-ngon-ngu h2 { font-weight: 600; letter-spacing: -.02em; font-size: clamp(38px, 5vw, 66px); }
-.dh-cols { columns: 2 280px; column-gap: 40px; font: 17.5px/1.75 var(--read, var(--body)); color: var(--ink-2); }
+.dh-cols { max-width: 66ch; font: 17.5px/1.75 var(--read, var(--body)); color: var(--ink-2); } /* one column: a drop cap breaks across columns */
 .dh-cols p { max-width: none; font: inherit; }
 .dh-cols p::first-letter { float: left; font: 600 74px/.8 var(--display); margin: 8px 10px 0 0; color: var(--ultra); }
 /* Âm nhạc: album */

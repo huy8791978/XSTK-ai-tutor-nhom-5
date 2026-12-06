@@ -3,9 +3,10 @@ import { h, rich, run } from '../ui.js';
 import { ai } from '../api.js';
 import { load, setInsight } from '../profile.js';
 import { summarize, byFeature, insightPayload, fmtScore, FEATURES } from '../stats.js';
-import { insightView, hbar } from './profile.js';
+import { insightView, hbar, miBoard } from './profile.js';
+import { getMI, modesForAI } from '../mi.js';
 
-export const meta = { title: 'Thống kê lỗi sai', lede: 'Thống kê các câu sai trong vấn đáp, trắc nghiệm, tự luận và chấm bài.\nAI đưa ra nhận định chung về lỗi sai và hướng khắc phục.' };
+export const meta = { title: 'Thống kê lỗi sai', lede: 'Thống kê các câu sai trong vấn đáp, trắc nghiệm, tự luận và chấm bài.\nAI nhận định lỗi sai, so sánh tiến độ giữa các loại trí tuệ và đề xuất hướng khắc phục theo loại hợp với bạn nhất.' };
 
 export function render(root) {
   const p = load(), s = summarize(p.sessions), rows = byFeature(p.sessions);
@@ -26,7 +27,7 @@ export function render(root) {
   const out = h('div', {}, p.insight ? insightView(p.insight.data, p.insight.at) : h('p.muted', {}, s.mistakeCount ? 'Bấm nút để AI nhận định chung về các lỗi sai.' : 'Chưa có lỗi nào. Hãy làm bài tập, vấn đáp hoặc chấm một bài.'));
   const bAI = h('button.btn.btn-primary', { type: 'button', disabled: !s.n }, 'AI nhận định & hướng khắc phục');
   bAI.onclick = () => run(bAI, out, async () => {
-    const d = await ai('profile', { stats: insightPayload(p.sessions) });
+    const d = await ai('profile', { stats: insightPayload(p.sessions), modes: modesForAI(), current: getMI() || '' });
     setInsight(d); return insightView(d, Date.now());
   }, 'AI đang phân tích lỗi sai…');
 
@@ -39,6 +40,7 @@ export function render(root) {
           : [h('div.row', {}, h('b', {}, '—'), h('span', {}, 'Chưa có dữ liệu.'), h('em', {}, '0'))]))),
     h('div.work', {},
       h('div.stack', {},
+        miBoard(p.sessions),
         h('section.panel', { 'aria-label': 'Nhận định của AI' }, h('h2', {}, 'Nhận định chung & khắc phục'), h('div.btn-row', { style: 'margin:14px 0 6px' }, bAI), out),
         h('section.panel', { 'aria-label': 'Loại lỗi' }, h('h2', {}, 'Loại lỗi hay gặp'),
           s.errorTypes.length ? h('div', { style: 'margin-top:12px' }, ...s.errorTypes.map((e) => hbar(e.name, e.count, maxErr))) : h('p.muted', { style: 'margin-top:10px' }, 'Chưa có.'),

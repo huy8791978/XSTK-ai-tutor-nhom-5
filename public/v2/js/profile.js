@@ -1,5 +1,6 @@
 // Learning profile, stored only in this browser (localStorage). Export/import moves it between devices.
 import { newSerial } from './stats.js';
+import { getMI } from './mi.js';
 
 const KEY = 'xstk.profile.v1';
 let cache;
@@ -21,7 +22,7 @@ export function addSession({ feature, topic, score, mistakes = [] }) {
   const p = load();
   const serial = newSerial();
   p.sessions.push({
-    serial, at: Date.now(), feature, topic: topic || 'Khác',
+    serial, at: Date.now(), feature, topic: topic || 'Khác', mi: getMI() || undefined, // the intelligence mode it was done in (bản /v2/)
     score: Number.isFinite(+score) ? Math.max(0, Math.min(10, +score)) : null,
     mistakes: (mistakes || []).filter((m) => m && (m.detail || m.type)).slice(0, 12),
   });

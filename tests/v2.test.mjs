@@ -100,3 +100,16 @@ test('v2: each mode\'s menu tools exist in that mode\'s studio, and only there',
     for (const [id] of list) assert.ok(src.includes(`'${id}'`), `${mode}: tool ${id} not in studio/${studio[mode]}.js`);
   }
 });
+
+test('v2: sessions are counted per intelligence for the profile analysis', async () => {
+  const { byMI, insightPayload } = await import('../public/v2/js/stats.js');
+  const S = [
+    { mi: 'logic', score: 8, mistakes: [] }, { mi: 'logic', score: 6, mistakes: [{ type: 'Sai tính toán', topic: 'x', detail: 'd' }] },
+    { mi: 'am-nhac', score: 4, mistakes: [{ type: 'Đọc sai đề', topic: 'y', detail: 'e' }] }, { score: 7, mistakes: [] },
+  ];
+  const r = byMI(S);
+  assert.deepEqual(r.find((x) => x.mi === 'logic'), { mi: 'logic', n: 2, avg: 7, low: 0, mistakes: 1 });
+  assert.deepEqual(r.find((x) => x.mi === 'am-nhac'), { mi: 'am-nhac', n: 1, avg: 4, low: 1, mistakes: 1 });
+  assert.equal(r.find((x) => x.mi === 'khong-ro').n, 1, 'sessions from before a mode was chosen');
+  assert.ok(JSON.parse(insightPayload(S)).theoTriTue.length === 3);
+});
