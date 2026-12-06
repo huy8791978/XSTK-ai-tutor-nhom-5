@@ -1,7 +1,8 @@
 // The mode switcher at the top of every page, and everything a mode changes outside the page itself: fonts, theme,
 // the side column and the mode's always-on tools (js/studio/*). Switching never reloads: work in progress stays.
 import { h, icon } from './ui.js';
-import { MI, miOf, getMI, setMI } from './mi.js';
+import { miOf, getMI } from './mi.js';
+import { chooseMode } from './vibe.js';
 import { themeFor, setTheme } from './theme.js';
 import { getProgress, levelOf } from './progress.js';
 
@@ -54,10 +55,9 @@ export async function fillSide() {
 const bar = h('nav.modebar', { 'aria-label': 'Chế độ học theo đa trí tuệ' });
 export function paintBar() {
   const id = getMI(), p = getProgress(), lv = levelOf(p.xp);
+  const m = miOf(id);
   bar.replaceChildren(
-    h('div.mb-modes', { role: 'group', 'aria-label': 'Chọn chế độ' },
-      MI.map((m) => h('button.mb-mode', { type: 'button', 'data-m': m.id, 'aria-pressed': String(m.id === id), title: `${m.name}: ${m.vibe}`, onclick: () => setMI(m.id) },
-        icon(m.icon), h('span', {}, m.short)))),
+    m ? h('p.mb-cur', {}, icon(m.icon), h('span', {}, 'Trí tuệ của bạn: '), h('b', {}, m.name), h('button.mb-change', { type: 'button', onclick: () => chooseMode(true) }, 'Đổi')) : '',
     h('div.mb-status', {},
       id === 'van-dong' ? h('span.mb-xp', { title: `Cấp ${lv.level}: ${lv.into}/${lv.need} XP` },
         h('b', {}, `${p.streak} ngày`), h('span.xpbar', { role: 'progressbar', 'aria-label': 'XP của cấp này', 'aria-valuemin': 0, 'aria-valuemax': lv.need, 'aria-valuenow': lv.into }, h('i', { style: `transform:scaleX(${lv.into / lv.need})` })), h('small', {}, `${p.xp} XP`)) : ''));

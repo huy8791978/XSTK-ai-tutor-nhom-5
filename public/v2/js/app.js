@@ -6,7 +6,6 @@ import { h, rerich, toast } from './ui.js';
 import { getMI, miOf } from './mi.js';
 import { initModebar } from './modebar.js';
 import { chooseMode } from './vibe.js';
-import { importFromLink } from './sync.js';
 import { award } from './progress.js';
 import * as cheatsheet from './views/cheatsheet.js';
 import { ai } from './api.js';
@@ -113,7 +112,6 @@ initEngage();
 applyNav();
 addEventListener('michange', applyNav);
 initModebar();
-importFromLink();
 go();
 initVoiceCommands();
 if (!getMI()) chooseMode(); // first visit: the student must pick an intelligence

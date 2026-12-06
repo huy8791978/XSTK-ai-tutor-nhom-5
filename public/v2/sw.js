@@ -34,7 +34,6 @@ const SHELL = [
   "js/mi.js",
   "js/modebar.js",
   "js/progress.js",
-  "js/sync.js",
   "js/vibe.js",
   "js/studio/kit.js",
   "js/studio/lingo.js",

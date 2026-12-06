@@ -6,7 +6,6 @@ import { rosette } from '../viz.js';
 import { tr } from '../i18n.js';
 import { miOf, getMI } from '../mi.js';
 import { studioOf } from '../modebar.js';
-import { syncBox } from '../sync.js';
 
 export const meta = { title: 'Trang chủ', lede: '' };
 
@@ -24,7 +23,7 @@ function headline() {
 /** A step number as a 0…n digit column that rolls to n. */
 const roll = (n, i) => h('b', { 'aria-hidden': 'true' }, h('span.roll', { style: `--n:${n};--i:${i}` }, ...Array.from({ length: n + 1 }, (_, k) => h('span', {}, String(k)))));
 
-// /v2/: with a mode on, the home page is that mode's desk: the mode's tools, every feature, sync.
+// /v2/: with a mode on, the home page is that mode's desk: the mode's tools and every feature.
 // Without a mode (Gốc) it is the original ticket hero below.
 let homeRoot = null;
 export function render(root) {
@@ -61,7 +60,7 @@ async function desk(root, id) {
       h('h2', { id: 'desk-h' }, m.name),
       h('p.desk-vibe', {}, m.vibe),
       h('p', {}, `${m.about} ${m.hint}`)),
-    tools, allFeatures(m), syncBox());
+    tools, allFeatures(m));
   const mod = await studioOf(id);
   if (getMI() !== id || !tools.isConnected) return;
   mod?.home(tools);
