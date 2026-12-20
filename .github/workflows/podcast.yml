@@ -1,14 +1,15 @@
 name: Podcast audio
 
 # Makes the MP3 files of the Âm nhạc podcast (scripts/podcast-audio.mjs) and commits them. Runs when the scripts
-# change, by hand, and once a day: the TTS free quota is small, so a big change can take a few days to finish.
+# change, by hand, and every 3 hours: the TTS free quota is small, so a big change can take days to finish. A run with
+# nothing left to make, or no quota yet, ends in about a minute and commits nothing.
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths: ['public/v2/js/studio/podcast.js', 'scripts/podcast-audio.mjs']
   schedule:
-    - cron: '17 20 * * *'
+    - cron: '17 */3 * * *'
 
 permissions:
   contents: write # commit the audio
