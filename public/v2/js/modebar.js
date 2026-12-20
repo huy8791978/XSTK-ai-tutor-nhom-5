@@ -52,7 +52,8 @@ export async function fillSide() {
   mod.side(el, route);
 }
 
-const bar = h('nav.modebar', { 'aria-label': 'Chế độ học theo đa trí tuệ' });
+// index.html ships an empty placeholder so the header does not jump when the bar fills in.
+const bar = document.querySelector('nav.modebar') || h('nav.modebar', { 'aria-label': 'Chế độ học theo đa trí tuệ' });
 export function paintBar() {
   const id = getMI(), p = getProgress(), lv = levelOf(p.xp);
   const m = miOf(id);

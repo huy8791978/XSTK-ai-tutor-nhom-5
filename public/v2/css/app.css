@@ -743,7 +743,7 @@ dialog.mi-pick h2 { font: 700 26px/1.15 var(--display); margin: 0 0 6px; }
 .top[data-g="hoi"] { --g: var(--g-hoi); --art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'%3E%3Cpath d='M118 8h66a8 8 0 0 1 8 8v28a8 8 0 0 1-8 8h-40l-14 12v-12h-12a8 8 0 0 1-8-8V16a8 8 0 0 1 8-8z' fill='%23E2F5EC' stroke='%230E9F6E' stroke-width='2'/%3E%3Ctext x='151' y='37' text-anchor='middle' font-family='serif' font-style='italic' font-size='20' fill='%2308704D'%3EP(A)%3C/text%3E%3Cg fill='%231B2A8C'%3E%3Crect x='10' y='34' width='7' height='12' rx='3.5'/%3E%3Crect x='22' y='24' width='7' height='32' rx='3.5'/%3E%3Crect x='34' y='12' width='7' height='56' rx='3.5'/%3E%3Crect x='46' y='22' width='7' height='36' rx='3.5'/%3E%3Crect x='58' y='30' width='7' height='20' rx='3.5'/%3E%3Crect x='70' y='18' width='7' height='44' rx='3.5'/%3E%3Crect x='82' y='32' width='7' height='16' rx='3.5'/%3E%3C/g%3E%3C/svg%3E"); }
 .top[data-g="theo-doi"] { --g: var(--g-theo-doi); --art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'%3E%3Cpath d='M20 76h168' stroke='%23C2C9E6' stroke-width='2'/%3E%3Cg fill='%23AEB9F2'%3E%3Crect x='30' y='52' width='18' height='24'/%3E%3Crect x='60' y='44' width='18' height='32'/%3E%3Crect x='90' y='48' width='18' height='28'/%3E%3Crect x='120' y='30' width='18' height='46'/%3E%3Crect x='150' y='16' width='18' height='60'/%3E%3C/g%3E%3Cpath d='M39 44 69 36 99 40 129 22 159 8' fill='none' stroke='%23D7263D' stroke-width='2.5'/%3E%3Cg fill='%23D7263D'%3E%3Ccircle cx='39' cy='44' r='3.5'/%3E%3Ccircle cx='69' cy='36' r='3.5'/%3E%3Ccircle cx='99' cy='40' r='3.5'/%3E%3Ccircle cx='129' cy='22' r='3.5'/%3E%3Ccircle cx='159' cy='8' r='3.5'/%3E%3C/g%3E%3C/svg%3E"); }
 @media (min-width: 861px) {
-  .top { padding: 18px 22px; background: linear-gradient(120deg, var(--sheet) 55%, var(--ultra-wash)); border: 1px solid var(--rule-2); border-radius: var(--r); }
+  .top { padding: 18px 22px; background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--r); }
 }
 @media (min-width: 1101px) {
   .top .lede { grid-column: 1; }
@@ -907,13 +907,6 @@ body[data-page="trang-chu"] .top h1, body[data-page="trang-chu"] .top .lede, bod
 @keyframes stub-drop { from { opacity: 0; transform: translateY(24px) rotate(-1.5deg); } }
 @keyframes digit-roll { from { transform: translateY(0); } }
 @media (max-width: 960px) { .hero-a.issue .ha-stub { transform-origin: 0 0; animation-name: stub-drop; } }
-/* Foil gloss: the hologram strip of a printed ticket, under the pointer. A plain gradient behind the text of the blue
-   part only (no blend mode, nothing laid over the text or the stub), shown while the pointer is over it. */
-.ha-main { position: relative; }
-.ha-main::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .4s var(--ease);
-  background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .13), rgba(242, 183, 5, .07) 45%, transparent 70%); }
-@media (hover: hover) and (pointer: fine) { .ha-main:hover::before { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .ha-main::before { display: none; } }
 
 /* ---- Tools: density plots (tables, tests, errors), simulations, data, review, forum reports ---- */
 .viz .dc { fill: none; stroke-width: 2.2; }

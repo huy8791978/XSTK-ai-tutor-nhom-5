@@ -100,17 +100,4 @@ function classic(root) {
   issue();
   addEventListener('hashchange', () => { if (location.hash === '#trang-chu') issue(); });
 
-  // Foil gloss under the pointer on the blue part (fine pointers only; the CSS hides it under reduced motion).
-  const main = sec.querySelector('.ha-main');
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    let raf = 0;
-    main.addEventListener('pointermove', (e) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const r = main.getBoundingClientRect();
-        main.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        main.style.setProperty('--my', `${e.clientY - r.top}px`);
-      });
-    });
-  }
 }

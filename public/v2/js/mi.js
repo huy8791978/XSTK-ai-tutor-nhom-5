@@ -21,7 +21,7 @@ export const MI = [
     about: 'Bạn học bằng cách tự tay làm: thử, kéo, vuốt, bấm.', hint: 'Thẻ lớn, nút to, XP và chuỗi ngày học; flashcard vuốt, kéo – thả, tình huống.',
     routes: ['mini-game', 'mo-phong', 'cham-bai'], fonts: 'family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400' },
   { id: 'giao-tiep', icon: 'talk', name: 'Tương tác xã hội', short: 'Xã hội', vibe: 'Sôi nổi, kết nối như Discord', scheme: 'dark',
-    about: 'Bạn học tốt khi hỏi đáp, trao đổi với người khác.', hint: 'Luồng thảo luận trực tiếp bên phải; phòng học nhóm, thăm dò, thách đấu.',
+    about: 'Bạn học tốt khi hỏi đáp, trao đổi với người khác.', hint: 'Luồng thảo luận trực tiếp bên phải; phòng học nhóm nói chuyện bằng giọng, thách đấu câu đố.',
     routes: ['dien-dan', 'van-dap', 'giong-noi'], fonts: '' },
   { id: 'noi-tam', icon: 'card', name: 'Nội tâm', short: 'Nội tâm', vibe: 'Yên tĩnh, chữa lành, tối giản Zen', scheme: 'light',
     about: 'Bạn học tốt khi tự suy ngẫm, tự đánh giá và theo dõi tiến bộ.', hint: 'Chế độ tập trung: ẩn điều hướng và thông báo; Pomodoro, nhật ký, thang tự tin.',
