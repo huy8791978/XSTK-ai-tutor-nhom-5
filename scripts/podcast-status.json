@@ -1,0 +1,5 @@
+{
+  "ready": 0,
+  "total": 56,
+  "lastError": "gemini-2.5-flash-preview-tts: HTTP 500: An internal error has occurred. Please retry or report in https://developers.generativeai.google/guide/troubleshooting"
+}
