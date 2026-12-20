@@ -20,12 +20,16 @@ let errors = []; // what every model answered for the part being made
 
 /** One part → an MP3 file, trying each TTS model in turn. False when every model refused (usually the daily quota). */
 async function speak(text, lang, out) {
-  const body = buildTts({ text, lang, gender: 'female' });
+  const styled = buildTts({ text, lang, gender: 'female' });
+  const { systemInstruction, ...plain } = styled;
   for (const model of MODELS) {
+    let body = styled;
     for (let attempt = 0; attempt < 3; attempt++) {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
         method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY }, body: JSON.stringify(body),
       });
+      // Like worker/index.js: a model that rejects the reading-style instruction (400) still reads fine without it.
+      if (res.status === 400 && body === styled) { errors.push(`${model}: 400 with the style hint, retrying without it`); body = plain; attempt--; continue; }
       const data = await res.json().catch(() => ({}));
       const audio = res.ok ? ttsAudio(data) : null;
       if (audio) {
