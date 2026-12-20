@@ -42,6 +42,7 @@ const SHELL = [
   "js/studio/motion.js",
   "js/studio/music.js",
   "js/studio/nature.js",
+  "js/studio/podcast.js",
   "js/studio/social.js",
   "js/studio/spatial.js",
   "js/studio/voice.js",
@@ -92,7 +93,8 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url);
-  if (req.method !== 'GET' || url.pathname.startsWith('/api/')) return;
+  // Podcast MP3s stream in byte ranges (206), which the cache cannot store: leave them to the network.
+  if (req.method !== 'GET' || url.pathname.startsWith('/api/') || url.pathname.includes('/podcast/audio/')) return;
   if (url.origin === location.origin) {
     e.respondWith(fetch(req).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }

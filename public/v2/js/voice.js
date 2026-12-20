@@ -224,12 +224,23 @@ export function speak(text, { onStart, onEnd } = {}) {
     return a.play();
   }).catch(() => { if (id === speakId) browserSpeak(text, { onStart, onEnd }); });
 }
+/** Play a ready-made audio file through the same player (iOS unlock, «Dừng đọc»); if it fails, read the text instead. */
+export function playFile(url, text, { onStart, onEnd } = {}) {
+  stopSpeaking();
+  const id = ++speakId, a = getPlayer();
+  const fallback = () => { if (id === speakId) speak(text, { onStart, onEnd }); };
+  a.onplaying = () => { if (id === speakId) onStart?.(); };
+  a.onended = () => { if (id === speakId) onEnd?.(); };
+  a.onerror = fallback;
+  a.src = url;
+  a.play().catch(fallback);
+}
 /** True while the page is speaking (its own voice must not be heard as a command). */
 export const isSpeaking = () => Boolean((typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking) || (player && !player.paused && !player.ended && player.src !== silence));
 export function stopSpeaking() {
   speakId++;
   // Let the unlocking silence finish: cut short before it starts, iOS may not count it.
-  if (player) { player.onplaying = player.onended = null; if (player.src !== silence) player.pause(); }
+  if (player) { player.onplaying = player.onended = player.onerror = null; if (player.src !== silence) player.pause(); }
   window.speechSynthesis?.cancel();
 }
 

@@ -2,20 +2,18 @@
 // voice (formulas spoken in words), focus sounds made in the browser (rain, lo-fi, 10 Hz binaural beat) and
 // rhymes that hold the formulas.
 import { h, rich, icon } from '../ui.js';
-import { COURSE } from '../course-map.js';
-import { speak, stopSpeaking } from '../voice.js';
+import { speak, stopSpeaking, playFile } from '../voice.js';
+import { getLang } from '../i18n.js';
 import { award } from '../progress.js';
 import { tool, audio } from './kit.js';
+import { PODCAST, partId } from './podcast.js';
 
-// ---- Podcast: one lesson = its sections, read one after another.
-export function episodes(md = COURSE) {
-  return md.split('\n## ').slice(1).map((block) => {
-    const [title, ...rest] = block.split('\n');
-    const parts = rest.join('\n').split('\n### ').map((p, i) => (i === 0 ? p.replace(/^### /, '') : p)).filter((p) => p.trim());
-    const said = parts.map((p) => p.split('\n').map((l) => l.replace(/^#+\s*/, '').replace(/^- /, '').replace(/^\d+(\.\d+)*\.\s*/, '').trim()).filter(Boolean).join('. ') + '.');
-    return { title, parts: said };
-  });
-}
+// ---- Podcast: one episode per lesson, in the page's language. A part with a ready MP3 (made by GitHub Actions,
+// listed in the manifest) plays the file; any other part is read by the voice, so nothing breaks before the files exist.
+const podLang = () => (getLang() === 'en' ? 'en' : 'vi');
+const eps = () => PODCAST[podLang()];
+let ready = null;
+const loadReady = () => (ready ??= fetch('podcast/audio/manifest.json').then((r) => (r.ok ? r.json() : [])).then((a) => new Set(a)).catch(() => new Set()));
 
 export const RHYMES = [
   ['Công thức cộng', 'Cộng hai biến cố chớ quên,\nTrừ phần giao lại mới nên kết quả.', String.raw`$P(A+B)=P(A)+P(B)-P(AB)$`],
@@ -85,25 +83,30 @@ const stopSounds = () => Object.keys(sounds).forEach((k) => { if (sounds[k]) { s
 
 // ---- The floating player
 let player = null;
-const eps = episodes();
 const state = { ep: 0, part: 0, playing: false };
 
 function paintPlayer() {
   if (!player) return;
-  const { ep, part, playing } = state, e = eps[ep];
+  const { ep, part, playing } = state, e = eps()[ep];
   const any = playing || Object.values(sounds).some(Boolean);
   player.classList.toggle('on', any);
   player.querySelector('.pl-title').textContent = e.title;
-  player.querySelector('.pl-sub').textContent = playing ? `Đang đọc phần ${part + 1}/${e.parts.length}` : 'Podcast tóm tắt bài';
+  player.querySelector('.pl-sub').textContent = playing ? `Đang đọc phần ${part + 1}/${e.parts.length}` : 'Podcast từng bài';
+  player.querySelectorAll('.pl-pick option').forEach((o, i) => { o.textContent = eps()[i].title; });
   const pb = player.querySelector('.pl-play');
   pb.replaceChildren(icon(playing ? 'pause' : 'play'));
   pb.setAttribute('aria-label', playing ? 'Tạm dừng podcast' : 'Phát podcast');
   player.querySelectorAll('[data-snd]').forEach((b) => b.setAttribute('aria-pressed', String(Boolean(sounds[b.dataset.snd]))));
 }
 function readPart() {
-  const e = eps[state.ep];
+  const e = eps()[state.ep];
   if (state.part >= e.parts.length) { state.playing = false; state.part = 0; award(10, `podcast-${state.ep}`); paintPlayer(); return; }
-  speak(e.parts[state.part], { onEnd: () => { if (!state.playing) return; state.part++; readPart(); paintPlayer(); } });
+  const text = e.parts[state.part], id = partId(podLang(), state.ep, state.part, text), at = { ...state };
+  const next = { onEnd: () => { if (!state.playing) return; state.part++; readPart(); paintPlayer(); } };
+  loadReady().then((files) => {
+    if (!state.playing || state.ep !== at.ep || state.part !== at.part) return; // paused or skipped meanwhile
+    if (files.has(id)) playFile(`podcast/audio/${id}.mp3`, text, next); else speak(text, next);
+  });
 }
 export function playLesson(i) {
   state.ep = i; state.part = 0; state.playing = true;
@@ -115,7 +118,7 @@ function togglePlay() {
 }
 
 function makePlayer() {
-  const pick = h('select', { 'aria-label': 'Chọn bài để nghe', onchange: (e) => playLesson(+e.target.value) }, eps.map((e, i) => h('option', { value: i }, e.title)));
+  const pick = h('select.pl-pick', { 'aria-label': 'Chọn bài để nghe', onchange: (e) => playLesson(+e.target.value) }, eps().map((e, i) => h('option', { value: i }, e.title)));
   const vol = h('input', { type: 'range', min: 0, max: 100, value: 60, 'aria-label': 'Âm lượng âm nền', oninput: (e) => { out().gain.value = e.target.value / 100; } });
   const el = h('section.player', { 'aria-label': 'Máy phát' },
     h('div.pl-now', {},
@@ -136,13 +139,22 @@ export function global() {
   document.body.append(player);
   document.body.classList.add('has-player');
   paintPlayer();
-  return () => { state.playing = false; stopSpeaking(); stopSounds(); player?.remove(); player = null; document.body.classList.remove('has-player'); };
+  // EN/VI switch: stop the episode in the old language and show the titles in the new one.
+  const relang = () => { if (state.playing) { state.playing = false; stopSpeaking(); } paintPlayer(); };
+  addEventListener('langchange', relang);
+  return () => { removeEventListener('langchange', relang); state.playing = false; stopSpeaking(); stopSounds(); player?.remove(); player = null; document.body.classList.remove('has-player'); };
 }
 
 export function home(root) {
+  // Episodes in the page's language, each with the public lecture it pairs with; redrawn on the EN/VI switch.
+  const list = h('ol.ep-list');
+  const fill = () => list.replaceChildren(...eps().map((e, i) => h('li', {},
+    h('button.ep', { type: 'button', onclick: () => playLesson(i) }, icon('play'), h('span', {}, e.title), h('small', {}, `${e.parts.length} phần`)),
+    h('p.ep-src', {}, h('span', {}, 'Bài giảng đầy đủ: '), h('a', { href: e.source.url, target: '_blank', rel: 'noopener' }, `${e.source.channel} · ${e.source.title}`)))));
+  const relang = () => (list.isConnected ? fill() : removeEventListener('langchange', relang));
+  fill(); addEventListener('langchange', relang);
   root.append(
-    tool('podcast', 'Podcast tóm tắt từng bài', 'Giọng AI đọc lại các ý chính và công thức của bài (công thức đọc thành lời). Nghe khi đi xe buýt, đi bộ.',
-      h('ol.ep-list', {}, eps.map((e, i) => h('li', {}, h('button.ep', { type: 'button', onclick: () => playLesson(i) }, icon('play'), h('span', {}, e.title), h('small', {}, `${e.parts.length} phần`)))))),
+    tool('podcast', 'Podcast từng bài', 'Mỗi bài một tập ngắn: một tình huống thật, một ví dụ có số, cách bấm máy và lỗi hay gặp. Dưới mỗi tập có bài giảng đầy đủ để nghe thêm.', list),
     tool('van-dieu', 'Vần điệu nhớ công thức', 'Đọc thành tiếng theo nhịp, hoặc bấm để nghe.',
       h('div.rhymes', {}, RHYMES.map(([t, verse, f]) => h('article.rhyme', {}, h('h3', {}, t), h('p.verse', {}, verse), rich(f, 'p', false, true),
         h('button.btn.btn-ghost', { type: 'button', onclick: () => speak(verse.replace('\n', ', ')) }, icon('speaker'), 'Nghe'))))),

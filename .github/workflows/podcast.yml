@@ -1,0 +1,44 @@
+name: Podcast audio
+
+# Makes the MP3 files of the Âm nhạc podcast (scripts/podcast-audio.mjs) and commits them. Runs when the scripts
+# change, by hand, and once a day: the TTS free quota is small, so a big change can take a few days to finish.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['public/v2/js/studio/podcast.js', 'scripts/podcast-audio.mjs']
+  schedule:
+    - cron: '17 20 * * *'
+
+permissions:
+  contents: write # commit the audio
+  actions: write # start the deploy afterwards (a push by GITHUB_TOKEN does not trigger it)
+
+concurrency: podcast-audio
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Make audio
+        run: node scripts/podcast-audio.mjs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Commit and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add public/v2/podcast/audio
+          if git diff --cached --quiet; then echo "No new audio."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Podcast: cập nhật tệp âm thanh"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main

@@ -7,7 +7,8 @@ import { t } from '../public/v2/js/i18n.js';
 // Quoted strings, String.raw formulas and templates are all checked; a template is read with each ${…} set to 7.
 const ROOT = new URL('../public/v2/js/', import.meta.url);
 const FILES = ['views/cheatsheet.js', 'hero.js', 'modebar.js', 'vibe.js', 'progress.js', 'stats.js', 'views/home.js', 'views/profile.js', 'views/mistakes.js',
-  ...readdirSync(new URL('studio/', ROOT)).map((f) => `studio/${f}`)]; // not mi.js: its templates are prompt text for the AI
+  // not mi.js: its templates are prompt text for the AI; not podcast.js: its scripts are written in both languages
+  ...readdirSync(new URL('studio/', ROOT)).filter((f) => f !== 'podcast.js').map((f) => `studio/${f}`)];
 const VI = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
 // ${…} parts, nesting included. A part with a condition or a formatter (time, date) cannot be sampled as 7: those
 // templates are covered by the examples below.

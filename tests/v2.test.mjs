@@ -79,7 +79,9 @@ test('Social: the leaderboard parses what the forum stores', async () => {
 
 test('Course content: 7 lessons for the infographic and the podcast; formulas have balanced $', async () => {
   const { lessons } = await import('../public/v2/js/studio/spatial.js');
-  const { episodes, RHYMES } = await import('../public/v2/js/studio/music.js');
+  const { RHYMES } = await import('../public/v2/js/studio/music.js');
+  const { PODCAST } = await import('../public/v2/js/studio/podcast.js');
+  const episodes = () => PODCAST.vi;
   const { CARDS, PAIRS, CASE } = await import('../public/v2/js/studio/motion.js');
   const { ITEMS, BUCKETS, REAL } = await import('../public/v2/js/studio/nature.js');
   const { MYTHS } = await import('../public/v2/js/studio/lingo.js');
@@ -89,6 +91,23 @@ test('Course content: 7 lessons for the infographic and the podcast; formulas ha
     ...Object.values(CASE).flatMap(([q, o]) => [q, ...o.flatMap(([t, w]) => [t, w])])];
   for (const t of texts) assert.equal((String(t).match(/\$/g) || []).length % 2, 0, `unbalanced $ in: ${t}`);
   for (const [, k] of ITEMS) assert.ok(k >= 0 && k < BUCKETS.length);
+});
+
+test('Podcast: 7 episodes in each language, parts the TTS can read, a public lecture per episode, stable file names', async () => {
+  const { PODCAST, partId } = await import('../public/v2/js/studio/podcast.js');
+  for (const lang of ['vi', 'en']) {
+    assert.equal(PODCAST[lang].length, 7);
+    PODCAST[lang].forEach((e, i) => {
+      assert.match(e.title, lang === 'vi' ? new RegExp(`^Bài ${i + 1}: `) : new RegExp(`^Lesson ${i + 1}: `));
+      assert.match(e.source.url, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}/);
+      assert.ok(e.parts.length >= 3);
+      for (const p of e.parts) { assert.ok(p.length <= 1200, `${lang} ${i + 1}: part too long for one TTS call`); assert.ok(!/[$\\]/.test(p), 'spoken text has no LaTeX'); }
+    });
+  }
+  const t = PODCAST.vi[0].parts[0];
+  assert.equal(partId('vi', 0, 0, t), partId('vi', 0, 0, t));
+  assert.notEqual(partId('vi', 0, 0, t), partId('vi', 0, 0, `${t} `));
+  assert.match(partId('en', 6, 3, 'x'), /^en-7-4-[0-9a-z]+$/);
 });
 
 test('v2: each mode\'s menu tools exist in that mode\'s studio, and only there', async () => {
