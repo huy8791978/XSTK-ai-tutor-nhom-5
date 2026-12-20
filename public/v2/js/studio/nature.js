@@ -122,7 +122,7 @@ export const REAL = [
 ];
 function realWorld() {
   return tool('thuc-tien', 'Kiến thức ngoài đời', 'Mỗi ý trong môn học có mặt ở đâu trong tự nhiên và đời sống.',
-    h('div.real', {}, REAL.map(([t, where, law, r]) => h('article.real-card', {}, h('h3', {}, t), h('p', {}, where), h('p.law', {}, rich(law, 'span')), h('a', { href: `#${r}`, onclick: () => growTree(3, `thuc-tien-${t}`) }, 'Xem trong công cụ')))));
+    h('div.real', {}, REAL.map(([t, where, law, r]) => h('article.real-card', {}, h('h3', {}, t), h('p', {}, where), h('p.law', {}, rich(law, 'span', false, true)), h('a', { href: `#${r}`, onclick: () => growTree(3, `thuc-tien-${t}`) }, 'Xem trong công cụ')))));
 }
 
 export function home(root) { root.append(h('div.nature-top', {}, tree(), sorting()), realWorld()); }

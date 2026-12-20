@@ -33,7 +33,7 @@ function flashcards() {
     }
     const i = deck[0], [front, back] = CARDS[i];
     const card = h('div.fc', { tabindex: 0, role: 'group', 'aria-roledescription': 'thẻ ghi nhớ', 'aria-label': 'Thẻ. Space để lật, mũi tên phải: đã nhớ, mũi tên trái: ôn lại' },
-      h('div.fc-face.fc-front', {}, rich(front, 'p')), h('div.fc-face.fc-back', {}, rich(back, 'p')));
+      h('div.fc-face.fc-front', {}, rich(front, 'p', false, true)), h('div.fc-face.fc-back', {}, rich(back, 'p', false, true)));
     const flip = () => card.classList.toggle('flipped');
     const decide = (ok) => {
       card.classList.add(ok ? 'out-right' : 'out-left');
@@ -72,8 +72,8 @@ function matching() {
   const wrap = h('div.match');
   const build = () => {
     let miss = 0, left = PAIRS.length;
-    const zones = PAIRS.map(([l], i) => h('div.mz', { 'data-i': i, 'aria-label': `Ô ghép cho ${l.replace(/[$\\{}]/g, '')}` }, rich(l, 'b'), h('div.mz-slot')));
-    const cards = PAIRS.map(([, r], i) => h('div.mc', { 'data-i': i }, rich(r, 'span'))).sort(() => Math.random() - 0.5);
+    const zones = PAIRS.map(([l], i) => h('div.mz', { 'data-i': i, 'aria-label': `Ô ghép cho ${l.replace(/[$\\{}]/g, '')}` }, rich(l, 'b', false, true), h('div.mz-slot')));
+    const cards = PAIRS.map(([, r], i) => h('div.mc', { 'data-i': i }, rich(r, 'span', false, true))).sort(() => Math.random() - 0.5);
     const status = h('p.match-status', { 'aria-live': 'polite' }, 'Kéo mỗi thẻ bên phải vào đúng phân phối (hoặc bấm thẻ rồi bấm ô).');
     dragDrop(cards, zones, (c, z) => {
       if (c.dataset.i !== z.dataset.i) { miss++; c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); status.textContent = 'Chưa đúng, thử ô khác.'; return; }
@@ -111,10 +111,10 @@ function caseStudy() {
   const go = (k) => {
     if (k === 'end') { now.replaceChildren(h('p.case-end', {}, 'Hoàn thành tình huống.'), h('button.btn.btn-primary', { type: 'button', onclick: () => { log.replaceChildren(); go('start'); } }, 'Làm lại')); award(10, 'tinh-huong'); chime(); return; }
     const [q, opts] = CASE[k];
-    now.replaceChildren(rich(q, 'p'), h('div.case-opts', {}, opts.map(([t, why, next, ok]) => h('button.btn.btn-ghost.case-opt', { type: 'button', onclick: () => {
-      log.append(h(`li.${ok ? 'good' : next ? 'meh' : 'bad'}`, {}, rich(`${t}: ${why}`, 'span')));
+    now.replaceChildren(rich(q, 'p', false, true), h('div.case-opts', {}, opts.map(([t, why, next, ok]) => h('button.btn.btn-ghost.case-opt', { type: 'button', onclick: () => {
+      log.append(h(`li.${ok ? 'good' : next ? 'meh' : 'bad'}`, {}, rich(t, 'span', false, true), ': ', rich(why, 'span', false, true)));
       if (next) go(next); else { now.querySelector('.case-retry')?.remove(); now.querySelector('.case-opts').before(h('p.case-retry', {}, 'Thử lựa chọn khác.')); }
-    } }, rich(t, 'span')))));
+    } }, rich(t, 'span', false, true)))));
   };
   go('start');
   return tool('tinh-huong', 'Tình huống: lô bóng đèn', 'Mỗi lựa chọn hiện hậu quả ngay. Chọn sai thì thử lại.', log, now);

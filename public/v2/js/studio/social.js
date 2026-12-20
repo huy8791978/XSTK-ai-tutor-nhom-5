@@ -66,7 +66,7 @@ function duel() {
     const ask = () => {
       if (i >= DUEL_Q.length) return done();
       const [q, opts, ans] = DUEL_Q[i];
-      stage.replaceChildren(h('p.duel-n', {}, `Câu ${i + 1}/5`), rich(q, 'p'), h('div.duel-opts', {}, opts.map((o, k) => h('button.btn.btn-ghost', { type: 'button', onclick: () => { if (k === ans) score++; i++; ask(); } }, o))));
+      stage.replaceChildren(h('p.duel-n', {}, `Câu ${i + 1}/5`), rich(q, 'p', false, true), h('div.duel-opts', {}, opts.map((o, k) => h('button.btn.btn-ghost', { type: 'button', onclick: () => { if (k === ans) score++; i++; ask(); } }, o))));
       stage.querySelector('.duel-opts button').focus();
     };
     const done = () => {

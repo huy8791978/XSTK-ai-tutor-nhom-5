@@ -127,6 +127,8 @@ addEventListener('profile-change', () => { const n = load().sessions.length; if 
 addEventListener('langchange', () => {
   const mod = ROUTES[current];
   if (mod) { title.textContent = mod.meta.title; lede.textContent = mod.meta.lede; document.title = `${tr(mod.meta.title)} · AI Classroom`; }
+  // Mode tools in the side column: fixed text knows both languages already.
+  for (const el of document.querySelectorAll('.side .rich')) if (el._tr?.[getLang()] != null && el._shown !== getLang()) { rerich(el, el._tr[getLang()]); el._shown = getLang(); }
   translateContent(getLang());
 });
 // A block shown in the other language (stored before the switch): translate what is on screen now.

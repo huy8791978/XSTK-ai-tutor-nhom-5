@@ -1,6 +1,6 @@
 // Small DOM + async helpers shared by every view.
 import { md, typeset } from './md.js';
-import { getLang } from './i18n.js';
+import { getLang, t } from './i18n.js';
 
 /** Scroll behaviour that honours «reduce motion»: CSS can turn off transitions, not a scroll started from JS. */
 export const smooth = () => (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
@@ -23,7 +23,15 @@ export function h(sel, attrs = {}, ...kids) {
 export const icon = (id) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.innerHTML = `<use href="#i-${id}"/>`; s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'ic'); return s; };
 
 /** Rich AI text block with markdown + KaTeX. */
-export function rich(text, tag = 'div', verbatim = false) {
+export function rich(text, tag = 'div', verbatim = false, fixed = false) {
+  // Fixed UI text (formulas, scenarios, rhymes): both languages come from the dictionary, never from the AI.
+  if (fixed) {
+    const vi = String(text ?? ''), en = t(vi);
+    const el = h(`${tag}.rich`, { html: md(getLang() === 'en' ? en : vi) });
+    el._tr = { vi, en }; el._shown = getLang();
+    queueMicrotask(() => typeset(el));
+    return el;
+  }
   const el = h(`${tag}.rich`, { html: md(text) });
   // Remember the source text per language, so the EN/VI switch can translate it and switch back for free.
   // In English mode, AI text that is clearly Vietnamese (a diagnosis or mistake stored before the switch) is filed

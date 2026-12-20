@@ -29,7 +29,7 @@ export function sandbox(id = 'sandbox') {
     const f = FORMULAS[pick.value];
     const v = Object.fromEntries(fields.map(([k, fl]) => [k, val(fl.input)]));
     if (Object.values(v).some((x) => !Number.isFinite(x))) { out.replaceChildren(h('p.muted', {}, 'Nhập đủ các số (dùng dấu phẩy hoặc dấu chấm).')); return; }
-    try { out.replaceChildren(rich(f.calc(v))); } catch (e) { out.replaceChildren(h('p.error', { role: 'alert' }, e.message)); }
+    try { out.replaceChildren(rich(f.calc(v), 'div', false, true)); } catch (e) { out.replaceChildren(h('p.error', { role: 'alert' }, e.message)); }
   };
   const build = () => {
     const f = FORMULAS[pick.value];
@@ -55,7 +55,7 @@ function procedure() {
   const next = h('button.btn.btn-primary', { type: 'button', onclick: () => { i = Math.min(STEPS.length - 1, i + 1); show(); } }, 'Bước tiếp');
   const show = () => {
     [...rail.children].forEach((li, k) => { li.toggleAttribute('data-done', k < i); li.querySelector('button').setAttribute('aria-current', k === i ? 'step' : 'false'); });
-    body.replaceChildren(h('h3', {}, `Bước ${i + 1}. ${STEPS[i][0]}`), rich(STEPS[i][1]));
+    body.replaceChildren(h('h3', {}, `Bước ${i + 1}. ${STEPS[i][0]}`), rich(STEPS[i][1], 'div', false, true));
     prev.disabled = i === 0; next.disabled = i === STEPS.length - 1;
   };
   show();
@@ -73,7 +73,7 @@ function matrix() {
   const [head, ...rows] = MATRIX;
   return tool('ma-tran', 'Ma trận so sánh phân phối', 'Chọn phân phối nào, được gì, phải để ý gì.',
     h('div.table-wrap', {}, h('table.matrix', {}, h('thead', {}, h('tr', {}, head.map((t) => h('th', { scope: 'col' }, t)))),
-      h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c, i) => (i === 0 ? h('th', { scope: 'row' }, rich(c, 'span')) : h('td', {}, rich(c, 'span'))))))))));
+      h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c, i) => (i === 0 ? h('th', { scope: 'row' }, rich(c, 'span', false, true)) : h('td', {}, rich(c, 'span', false, true))))))))));
 }
 
 // If → Then: question nodes lead to answers (formula + why).
@@ -95,7 +95,7 @@ export function ifThen(id = 'neu-thi') {
   const show = () => {
     box.replaceChildren(...path.map((k, depth) => {
       const [q, opts] = TREE[k];
-      if (!opts) return h('div.it-then', {}, rich(q));
+      if (!opts) return h('div.it-then', {}, rich(q, 'div', false, true));
       const chosen = path[depth + 1];
       return h('div.it-if', {}, h('p', {}, h('b', {}, 'Nếu '), q),
         h('div.it-opts', {}, opts.map(([t, to]) => h('button.btn.btn-ghost', { type: 'button', 'aria-pressed': String(chosen === to), onclick: () => { path.splice(depth + 1); path.push(to); show(); } }, t))));

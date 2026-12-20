@@ -55,8 +55,8 @@ export const CASES = [
 export function render(root) {
   root.append(
     h('div.btn-row.sheet-actions', {}, h('button.btn.btn-primary', { type: 'button', onclick: () => print() }, 'In bảng tóm tắt')),
-    h('section.sheet', { 'aria-label': 'Công thức chính' }, SHEET.map(([t, md], i) => h('article.sheet-card', { style: `--c:var(--c${i + 1})` }, h('h2', {}, t), rich(md)))),
-    h('section.panel.tips', { 'aria-labelledby': 'tips-h' }, h('h2', { id: 'tips-h' }, 'Mẹo giải nhanh'), h('ul', {}, TIPS.map((t) => h('li', {}, rich(t, 'span'))))),
+    h('section.sheet', { 'aria-label': 'Công thức chính' }, SHEET.map(([t, md], i) => h('article.sheet-card', { style: `--c:var(--c${i + 1})` }, h('h2', {}, t), rich(md, 'div', false, true)))),
+    h('section.panel.tips', { 'aria-labelledby': 'tips-h' }, h('h2', { id: 'tips-h' }, 'Mẹo giải nhanh'), h('ul', {}, TIPS.map((t) => h('li', {}, rich(t, 'span', false, true))))),
     h('section.cases', { 'aria-labelledby': 'cases-h' }, h('h2', { id: 'cases-h' }, 'Tình huống thực tế'),
       h('div.case-list', {}, CASES.map(([t, s, tool, r]) => h('article.panel.case', {}, h('h3', {}, t), h('p', {}, s), h('p', {}, h('b', {}, 'Công cụ: '), tool), h('a', { href: `#${r}` }, 'Mở công cụ'))))));
 }

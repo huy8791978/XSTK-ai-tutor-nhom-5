@@ -1,7 +1,8 @@
 // Chế độ Không gian – Thị giác: the whole course as one colour-coded infographic, a binomial chart driven by
 // sliders (with its normal approximation), and doors to the mind map and the simulations.
 import { h, rich } from '../ui.js';
-import { COURSE } from '../course-map.js';
+import { COURSE, COURSE_EN } from '../course-map.js';
+import { getLang } from '../i18n.js';
 import { binomPmf, normPdf } from '../statlib.js';
 import { tool, fmt, fm } from './kit.js';
 
@@ -9,7 +10,7 @@ import { tool, fmt, fm } from './kit.js';
 export function lessons(md = COURSE) {
   return md.split('\n## ').slice(1).map((block) => {
     const lines = block.split('\n');
-    const title = lines[0].replace(/^Bài \d+:\s*/, '');
+    const title = lines[0].replace(/^(Bài|Lesson) \d+:\s*/, '');
     const parts = lines.filter((l) => l.startsWith('### ')).map((l) => l.slice(4).replace(/^\d+\.\s*/, ''));
     const formulas = lines.filter((l) => l.startsWith('- ') && l.includes('$')).slice(0, 3).map((l) => l.slice(2));
     return { title, parts, formulas };
@@ -17,11 +18,15 @@ export function lessons(md = COURSE) {
 }
 
 function infographic() {
-  return tool('infographic', 'Infographic toàn môn', 'Mỗi màu là một bài. Bấm vào thẻ để học bài đó.',
-    h('div.info-grid', {}, lessons().map((l, i) => h('a.info-card', { href: '#ly-thuyet', style: `--c:var(--c${i + 1})` },
-      h('b.info-no', {}, `Bài ${i + 1}`), h('h3', {}, l.title),
-      h('ul.info-parts', {}, l.parts.slice(0, 4).map((p) => h('li', {}, p))),
-      l.formulas.length ? rich(l.formulas.map((f) => `- ${f}`).join('\n')) : ''))));
+  const grid = h('div.info-grid');
+  // The course map has an English version: redraw from it on the EN/VI switch (stop once the card is gone).
+  const fill = () => grid.replaceChildren(...lessons(getLang() === 'en' ? COURSE_EN : COURSE).map((l, i) => h('a.info-card', { href: '#ly-thuyet', style: `--c:var(--c${i + 1})` },
+    h('b.info-no', {}, `Bài ${i + 1}`), h('h3', {}, l.title),
+    h('ul.info-parts', {}, l.parts.slice(0, 4).map((p) => h('li', {}, p))),
+    l.formulas.length ? rich(l.formulas.map((f) => `- ${f}`).join('\n')) : '')));
+  const relang = () => (grid.isConnected ? fill() : removeEventListener('langchange', relang));
+  fill(); addEventListener('langchange', relang);
+  return tool('infographic', 'Infographic toàn môn', 'Mỗi màu là một bài. Bấm vào thẻ để học bài đó.', grid);
 }
 
 function slider() {
@@ -48,7 +53,7 @@ function slider() {
     svg.innerHTML = `<line class="axis" x1="${P}" y1="${H - P}" x2="${W - P}" y2="${H - P}"/><g class="bars">${bars}</g>${curve}`;
     svg.setAttribute('aria-label', `Phân phối nhị thức B(${N}; ${fmt(pp, 2)}) và đường cong chuẩn xấp xỉ`);
     const good = N * pp >= 5 && N * q >= 5;
-    out.replaceChildren(rich(`$E(X)=np=${fm(m, 2)}$, $Var(X)=npq=${fm(N * pp * q, 3)}$. ${good ? 'Vì $np\\ge 5$ và $nq\\ge 5$, đường cong chuẩn khớp tốt với các cột.' : 'Chưa đủ $np\\ge 5$ và $nq\\ge 5$: xấp xỉ chuẩn còn lệch, hãy tăng n.'}`, 'span'));
+    out.replaceChildren(rich(`$E(X)=np=${fm(m, 2)}$, $Var(X)=npq=${fm(N * pp * q, 3)}$. ${good ? 'Vì $np\\ge 5$ và $nq\\ge 5$, đường cong chuẩn khớp tốt với các cột.' : 'Chưa đủ $np\\ge 5$ và $nq\\ge 5$: xấp xỉ chuẩn còn lệch, hãy tăng n.'}`, 'span', false, true));
   };
   n.addEventListener('input', draw); p.addEventListener('input', draw);
   draw();

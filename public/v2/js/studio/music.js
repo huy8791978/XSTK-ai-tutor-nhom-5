@@ -144,7 +144,7 @@ export function home(root) {
     tool('podcast', 'Podcast tóm tắt từng bài', 'Giọng AI đọc lại các ý chính và công thức của bài (công thức đọc thành lời). Nghe khi đi xe buýt, đi bộ.',
       h('ol.ep-list', {}, eps.map((e, i) => h('li', {}, h('button.ep', { type: 'button', onclick: () => playLesson(i) }, icon('play'), h('span', {}, e.title), h('small', {}, `${e.parts.length} phần`)))))),
     tool('van-dieu', 'Vần điệu nhớ công thức', 'Đọc thành tiếng theo nhịp, hoặc bấm để nghe.',
-      h('div.rhymes', {}, RHYMES.map(([t, verse, f]) => h('article.rhyme', {}, h('h3', {}, t), h('p.verse', {}, verse), rich(f, 'p'),
+      h('div.rhymes', {}, RHYMES.map(([t, verse, f]) => h('article.rhyme', {}, h('h3', {}, t), h('p.verse', {}, verse), rich(f, 'p', false, true),
         h('button.btn.btn-ghost', { type: 'button', onclick: () => speak(verse.replace('\n', ', ')) }, icon('speaker'), 'Nghe'))))),
     tool('am-nen', 'Âm nền tập trung', 'Mưa, lo-fi và sóng binaural 10 Hz được tạo ngay trong trình duyệt, không tải tệp nào. Bật ở máy phát phía dưới; sóng binaural cần tai nghe.'));
 }
