@@ -1001,6 +1001,5 @@ RULES.push(
 
 // Âm nhạc: podcast episodes (the scripts themselves are written in both languages in studio/podcast.js).
 Object.assign(DICT, {
-  "Mỗi bài một tập ngắn: một tình huống thật, một ví dụ có số, cách bấm máy và lỗi hay gặp. Dưới mỗi tập có bài giảng đầy đủ để nghe thêm.": "One short episode per lesson: a real situation, a worked example with numbers, calculator steps and the usual mistake. Each episode links a full lecture for more.",
-  "Bài giảng đầy đủ:": "Full lecture:",
+  "Mỗi bài một tập ngắn: một tình huống thật, một ví dụ có số, cách bấm máy và lỗi hay gặp.": "One short episode per lesson: a real situation, a worked example with numbers, calculator steps and the usual mistake.",
 });

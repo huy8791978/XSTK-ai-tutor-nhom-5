@@ -146,15 +146,14 @@ export function global() {
 }
 
 export function home(root) {
-  // Episodes in the page's language, each with the public lecture it pairs with; redrawn on the EN/VI switch.
+  // Episodes in the page's language, redrawn on the EN/VI switch.
   const list = h('ol.ep-list');
   const fill = () => list.replaceChildren(...eps().map((e, i) => h('li', {},
-    h('button.ep', { type: 'button', onclick: () => playLesson(i) }, icon('play'), h('span', {}, e.title), h('small', {}, `${e.parts.length} phần`)),
-    h('p.ep-src', {}, h('span', {}, 'Bài giảng đầy đủ: '), h('a', { href: e.source.url, target: '_blank', rel: 'noopener' }, `${e.source.channel} · ${e.source.title}`)))));
+    h('button.ep', { type: 'button', onclick: () => playLesson(i) }, icon('play'), h('span', {}, e.title), h('small', {}, `${e.parts.length} phần`)))));
   const relang = () => (list.isConnected ? fill() : removeEventListener('langchange', relang));
   fill(); addEventListener('langchange', relang);
   root.append(
-    tool('podcast', 'Podcast từng bài', 'Mỗi bài một tập ngắn: một tình huống thật, một ví dụ có số, cách bấm máy và lỗi hay gặp. Dưới mỗi tập có bài giảng đầy đủ để nghe thêm.', list),
+    tool('podcast', 'Podcast từng bài', 'Mỗi bài một tập ngắn: một tình huống thật, một ví dụ có số, cách bấm máy và lỗi hay gặp.', list),
     tool('van-dieu', 'Vần điệu nhớ công thức', 'Đọc thành tiếng theo nhịp, hoặc bấm để nghe.',
       h('div.rhymes', {}, RHYMES.map(([t, verse, f]) => h('article.rhyme', {}, h('h3', {}, t), h('p.verse', {}, verse), rich(f, 'p', false, true),
         h('button.btn.btn-ghost', { type: 'button', onclick: () => speak(verse.replace('\n', ', ')) }, icon('speaker'), 'Nghe'))))),

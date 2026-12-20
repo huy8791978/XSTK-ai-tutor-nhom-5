@@ -61,9 +61,9 @@ svg.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-wid
 .noscript { padding: 24px; }
 
 /* ---------- shell ---------- */
-.app { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
+.app { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); min-height: 100vh; min-height: 100svh; }
 .rail {
-  position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden;
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
   background: var(--rail); color: var(--ultra-ink); padding: 28px 18px 24px;
   display: flex; flex-direction: column; isolation: isolate;
 }
@@ -294,7 +294,7 @@ body { --keyboard-accent-color: #1B2A8C; --keyboard-toolbar-text-active: #1B2A8C
 .msg.me .katex { color: #fff; }
 .msg-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
 .feedback { margin-bottom: 10px; padding: 10px 12px; border-radius: var(--r); background: var(--paper); }
-.compose { position: sticky; bottom: 0; margin-top: 18px; padding: 14px 0 6px; background: linear-gradient(transparent, var(--paper) 18px); }
+.compose { position: sticky; bottom: 0; margin-top: 18px; padding: 14px 0 6px; background: linear-gradient(color-mix(in srgb, var(--paper) 0%, transparent), color-mix(in srgb, var(--paper) 19%, transparent) 5px, color-mix(in srgb, var(--paper) 50%, transparent) 9px, color-mix(in srgb, var(--paper) 81%, transparent) 13px, var(--paper) 18px); }
 .compose .btn-row { margin-top: 10px; }
 
 /* Charts */
@@ -308,7 +308,7 @@ body { --keyboard-accent-color: #1B2A8C; --keyboard-toolbar-text-active: #1B2A8C
 .viz .axis { stroke: var(--rule-2); stroke-width: 1; }
 
 /* Mind map */
-.mm-wrap { position: relative; height: min(72vh, 720px); min-height: 420px; padding: 0; overflow: hidden; }
+.mm-wrap { position: relative; height: min(72vh, 720px); height: min(72svh, 720px); min-height: 420px; padding: 0; overflow: hidden; }
 .mm-wrap svg.markmap { width: 100%; height: 100%; stroke: none; }
 .mm-tools { position: absolute; right: 14px; top: 14px; display: flex; gap: 8px; z-index: 2; }
 .mm-tools .btn { min-height: 38px; padding: 6px 12px; font-size: 13.5px; }
@@ -367,7 +367,7 @@ body { --keyboard-accent-color: #1B2A8C; --keyboard-toolbar-text-active: #1B2A8C
   .hbar { grid-template-columns: minmax(0, 120px) minmax(0, 1fr) 30px; }
   .plan li { grid-template-columns: 1fr; gap: 2px; }
   .toast { top: calc(12px + env(safe-area-inset-top)); bottom: auto; } /* at the bottom it covered the button just pressed */
-  .mm-wrap { height: 64vh; }
+  .mm-wrap { height: 64vh; height: 64svh; }
 }
 @media (max-width: 420px) {
   .btn-row .btn { flex: 1 1 auto; }
@@ -432,7 +432,7 @@ kbd.key.alpha { background: var(--red); }
 @media (max-width: 860px) {
   .nav { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; }
   .nav a { flex: 0 0 68px; scroll-snap-align: start; }
-  .nav:not(.at-end) { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+  .nav:not(.at-end) { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), rgba(0, 0, 0, .81) calc(100% - 27px), rgba(0, 0, 0, .5) calc(100% - 18px), rgba(0, 0, 0, .19) calc(100% - 9px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), rgba(0, 0, 0, .81) calc(100% - 27px), rgba(0, 0, 0, .5) calc(100% - 18px), rgba(0, 0, 0, .19) calc(100% - 9px), transparent); }
 }
 
 /* Handwriting board */
@@ -578,7 +578,7 @@ kbd.key.val { background: var(--paper); color: var(--ink); border: 1px solid var
 @media (max-width: 1100px) { .work.tutor.folded { grid-template-columns: minmax(0, 1fr); } } /* stacked: the card sits above the steps */
 .prob-mini { animation: fade-rise .45s var(--ease) both; }
 .prob-text { max-height: 9.6em; overflow: hidden; font-size: 14.5px; color: var(--ink-2);
-  -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
+  -webkit-mask-image: linear-gradient(#000 65%, rgba(0, 0, 0, .81) 74%, rgba(0, 0, 0, .5) 82.5%, rgba(0, 0, 0, .19) 91%, transparent); mask-image: linear-gradient(#000 65%, rgba(0, 0, 0, .81) 74%, rgba(0, 0, 0, .5) 82.5%, rgba(0, 0, 0, .19) 91%, transparent); }
 .tutor-steps { margin: 0 0 24px; }
 .tutor-steps button { font-size: 13.5px; }
 .step-pane > h2 { margin: 0 0 6px; }
@@ -798,7 +798,7 @@ dialog.mi-pick h2 { font: 700 26px/1.15 var(--display); margin: 0 0 6px; }
 .msg.ai > .rich > p:first-child:not(:only-child) { border: 1px solid var(--ultra-dim); background: var(--ultra-wash); padding: 8px 12px; border-radius: var(--r); font-weight: 600; color: var(--ultra-deep); }
 .msg.ai > .rich > p:first-child:not(:only-child)::before { content: "Ý chính"; display: block; font: 700 11px/1.4 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--ultra); }
 :root:lang(en) .msg.ai > .rich > p:first-child:not(:only-child)::before { content: "Key idea"; }
-.rich strong { background: linear-gradient(transparent 62%, var(--gold-wash) 62%); border-bottom: 1.5px dotted var(--gold-ink); }
+.rich strong { background: linear-gradient(transparent 62%, var(--gold-wash) 62%); border-bottom: 1.5px dotted var(--gold-ink); padding-inline: .14em; margin-inline: -.14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .msg.me .rich strong { background: none; border-bottom: 0; }
 
 /* Topic tags: one fixed colour per chapter, the same on every page (data-c set by engage.js) */
