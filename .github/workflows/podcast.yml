@@ -34,11 +34,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add public/v2/podcast/audio
+          git add public/v2/podcast/audio scripts/podcast-status.json
           if git diff --cached --quiet; then echo "No new audio."; exit 0; fi
+          cat scripts/podcast-status.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Podcast: cập nhật tệp âm thanh"
           git pull --rebase origin main
           git push origin HEAD:main
-          gh workflow run deploy.yml --ref main
+          # Deploy only when there is new audio (a status-only change needs no deploy).
+          if git diff --name-only HEAD~1 HEAD | grep -q '^public/'; then gh workflow run deploy.yml --ref main; fi

@@ -16,6 +16,7 @@ const KEY = process.env.GEMINI_API_KEY;
 if (!KEY) { console.error('GEMINI_API_KEY is not set.'); process.exit(1); }
 const MODELS = modelList(process.env.GEMINI_TTS_MODELS, TTS_MODELS);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let lastError = '';
 
 /** One part → an MP3 file, trying each TTS model in turn. False when every model refused (usually the daily quota). */
 async function speak(text, lang, out) {
@@ -28,14 +29,16 @@ async function speak(text, lang, out) {
       const data = await res.json().catch(() => ({}));
       const audio = res.ok ? ttsAudio(data) : null;
       if (audio) {
-        const rate = Number(/rate=(\d+)/.exec(audio.mime)?.[1] || 24000);
-        // Gemini returns raw 16-bit mono PCM; 48 kbit/s MP3 keeps a spoken minute near 360 KB.
-        execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 's16le', '-ar', String(rate), '-ac', '1', '-i', 'pipe:0',
-          '-codec:a', 'libmp3lame', '-b:a', '48k', out], { input: Buffer.from(audio.data, 'base64') });
+        // Raw 16-bit PCM (audio/L16) needs its format spelled out; a WAV or other container is read as is.
+        const raw = /L16|pcm/i.test(audio.mime) ? ['-f', 's16le', '-ar', /rate=(\d+)/.exec(audio.mime)?.[1] || '24000', '-ac', '1'] : [];
+        // 48 kbit/s mono MP3 keeps a spoken minute near 360 KB.
+        execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...raw, '-i', 'pipe:0', '-ac', '1', '-codec:a', 'libmp3lame', '-b:a', '48k', out],
+          { input: Buffer.from(audio.data, 'base64') });
         return true;
       }
-      const msg = String(data?.error?.message || res.status);
-      console.warn(`  ${model}: ${msg.slice(0, 200)}`);
+      const msg = String(data?.error?.message || (res.ok ? 'no audio in the reply' : res.status));
+      lastError = `${model}: HTTP ${res.status}: ${msg.slice(0, 300)}`;
+      console.warn(`  ${lastError}`);
       if (res.status === 429 && /minute/i.test(msg) && attempt < 2) { await sleep(65_000); continue; } // per-minute limit: wait it out
       break; // daily quota, model unavailable or no audio: try the next model
     }
@@ -59,4 +62,9 @@ for (const w of want) {
 }
 const ready = want.filter((w) => existsSync(join(DIR, `${w.id}.mp3`))).map((w) => w.id);
 writeFileSync(join(DIR, 'manifest.json'), `${JSON.stringify(ready)}\n`);
+// Committed with the audio, so a stalled run can be diagnosed without the Actions log. No dates: unchanged → no commit.
+// Kept beside this script, not under public/, and with project ids stripped from Google's message.
+const clean = (s) => s.replace(/projects\/[\w-]+/g, 'projects/…').replace(/\d{7,}/g, '…');
+writeFileSync(fileURLToPath(new URL('podcast-status.json', import.meta.url)),
+  `${JSON.stringify({ ready: ready.length, total: want.length, lastError: stopped ? clean(lastError) : '' }, null, 2)}\n`);
 console.log(`made ${made}, ready ${ready.length}/${want.length}${stopped ? ' (stopped early)' : ''}`);
