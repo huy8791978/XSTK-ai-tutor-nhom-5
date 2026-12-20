@@ -16,7 +16,7 @@ const KEY = process.env.GEMINI_API_KEY;
 if (!KEY) { console.error('GEMINI_API_KEY is not set.'); process.exit(1); }
 const MODELS = modelList(process.env.GEMINI_TTS_MODELS, TTS_MODELS);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-let lastError = '';
+let errors = []; // what every model answered for the part being made
 
 /** One part → an MP3 file, trying each TTS model in turn. False when every model refused (usually the daily quota). */
 async function speak(text, lang, out) {
@@ -37,9 +37,11 @@ async function speak(text, lang, out) {
         return true;
       }
       const msg = String(data?.error?.message || (res.ok ? 'no audio in the reply' : res.status));
-      lastError = `${model}: HTTP ${res.status}: ${msg.slice(0, 300)}`;
-      console.warn(`  ${lastError}`);
+      const line = `${model} (try ${attempt + 1}): HTTP ${res.status}: ${msg.slice(0, 300)}`;
+      errors.push(line);
+      console.warn(`  ${line}`);
       if (res.status === 429 && /minute/i.test(msg) && attempt < 2) { await sleep(65_000); continue; } // per-minute limit: wait it out
+      if (res.status >= 500 && attempt < 2) { await sleep(5_000 * (attempt + 1)); continue; } // Google-side hiccup: retry
       break; // daily quota, model unavailable or no audio: try the next model
     }
   }
@@ -57,6 +59,7 @@ for (const w of want) {
   const out = join(DIR, `${w.id}.mp3`);
   if (existsSync(out)) continue;
   console.log(`speaking ${w.id}`);
+  errors = [];
   if (await speak(w.text, w.lang, out)) { made++; await sleep(7_000); } // stay under the per-minute limit
   else { console.warn('Every TTS model refused; the rest waits for the next run.'); stopped = true; break; }
 }
@@ -66,5 +69,5 @@ writeFileSync(join(DIR, 'manifest.json'), `${JSON.stringify(ready)}\n`);
 // Kept beside this script, not under public/, and with project ids stripped from Google's message.
 const clean = (s) => s.replace(/projects\/[\w-]+/g, 'projects/…').replace(/\d{7,}/g, '…');
 writeFileSync(fileURLToPath(new URL('podcast-status.json', import.meta.url)),
-  `${JSON.stringify({ ready: ready.length, total: want.length, lastError: stopped ? clean(lastError) : '' }, null, 2)}\n`);
+  `${JSON.stringify({ ready: ready.length, total: want.length, errors: stopped ? errors.map(clean) : [] }, null, 2)}\n`);
 console.log(`made ${made}, ready ${ready.length}/${want.length}${stopped ? ' (stopped early)' : ''}`);
