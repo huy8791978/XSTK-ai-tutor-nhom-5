@@ -1,10 +1,10 @@
 {
-  "ready": 14,
+  "ready": 31,
   "total": 56,
   "errors": [
     "gemini-3.8-flash-tts (try 1): HTTP 429: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.goo",
-    "gemini-3.8-flash-lite-tts: 400 with the style hint, retrying without it",
     "gemini-3.8-flash-lite-tts (try 1): HTTP 429: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.goo",
+    "gemini-3.1-flash-tts-preview: 400 with the style hint, retrying without it",
     "gemini-3.1-flash-tts-preview (try 1): HTTP 429: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.goo",
     "gemini-2.5-flash-preview-tts (try 1): HTTP 500: An internal error has occurred. Please retry or report in https://developers.generativeai.google/guide/troubleshooting",
     "gemini-2.5-flash-preview-tts (try 2): HTTP 500: An internal error has occurred. Please retry or report in https://developers.generativeai.google/guide/troubleshooting",
