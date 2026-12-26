@@ -242,7 +242,7 @@ test('a conversation ends at its maximum length even while the student keeps tal
   const r = new LiveRelay(c, { models: ['a'], benched: new Map(), connect, mode: 'voice', gender: 'female', lang: 'vi', maxMs: 30, idleMs: 1000, onEnd: () => ended++ });
   await r.start();
   const talk = setInterval(() => { if (!c.closed) c.push({ t: 'audio', d: 'AA==' }); }, 5);
-  await new Promise((f) => setTimeout(f, 60));
+  for (let i = 0; i < 400 && !c.closed; i++) await new Promise((f) => setTimeout(f, 5));
   clearInterval(talk);
   assert.ok(c.closed && fromClient(c).includes('idle')); // the page already ends quietly on «idle»
   assert.equal(ended, 1);

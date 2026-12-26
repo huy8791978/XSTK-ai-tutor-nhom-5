@@ -298,17 +298,37 @@ test('model list: strongest first; how long each failure benches a model', async
   assert.ok(benchFor(0) > 0, 'a model that timed out is not waited for again by the next request');
 });
 
+/** Run fn on a clock of its own: timers fire in order and at once, so a slow test machine changes nothing. */
+async function virtualTime(fn) {
+  const real = { setTimeout, clearTimeout, now: Date.now }, timers = new Map();
+  let now = 1e12, id = 0, done = false;
+  globalThis.setTimeout = (f, ms = 0) => { timers.set(++id, { at: now + ms, f }); return id; };
+  globalThis.clearTimeout = (i) => timers.delete(i);
+  Date.now = () => now;
+  try {
+    const result = fn();
+    result.then(() => { done = true; }, () => { done = true; });
+    for (;;) {
+      for (let i = 0; i < 100 && !done; i++) await null; // let everything that is ready run
+      if (done) return { ...(await result), took: now - 1e12 };
+      const [key, next] = [...timers].sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0] || [];
+      if (!next) throw new Error('nothing left to wait for');
+      timers.delete(key); now = Math.max(now, next.at); next.f();
+    }
+  } finally { Object.assign(globalThis, { setTimeout: real.setTimeout, clearTimeout: real.clearTimeout }); Date.now = real.now; }
+}
+
 /** askModels with fake models: { name: { ms, status } | { busy } | { benched } }; records the calls and the benches. */
 async function ask(models, budget = {}) {
   const { askModels } = await import('../worker/models.js');
   const calls = [], benches = [];
   const { kind = 'low', ...times } = budget;
-  const got = await askModels(Object.keys(models), {
+  const got = await virtualTime(() => askModels(Object.keys(models), {
     kind, retryDelay: 1, budget: { call: 200, hedge: 20, weakAfter: 100, until: 150, total: 300, ...times },
     acquire: async (m, force) => (models[m].busy ? { ok: false, reason: 'rpm', retryAfter: 9 } : models[m].benched && !force ? { ok: false, reason: 'bench' } : { ok: true, t: 1 }),
     call: async (m, limit) => { calls.push(m); const { ms = 0 } = models[m], st = models[m].status ?? 200, status = Array.isArray(st) ? st.shift() ?? 200 : st; await new Promise((r) => setTimeout(r, Math.min(ms, limit))); return ms > limit ? { status: 0, data: {} } : { status, data: { from: m } }; },
     bench: (m, kind) => benches.push(`${m}:${kind}`),
-  });
+  }));
   return { ...got, calls, benches };
 }
 
@@ -318,9 +338,9 @@ test('askModels: a quick strongest model answers alone', async () => {
 });
 
 test('askModels: a stuck model is overtaken by the next one and benched for this kind of task', async () => {
-  const start = Date.now(), r = await ask({ a: { ms: 5000 }, b: { ms: 2 } });
+  const r = await ask({ a: { ms: 5000 }, b: { ms: 2 } });
   assert.deepEqual([r.ok, r.model, r.data.from, r.calls, r.benches], [true, 'b', 'b', ['a', 'b'], ['a:low']]);
-  assert.ok(Date.now() - start < 150, 'the student does not wait for the stuck model to time out');
+  assert.ok(r.took < 30, 'the student does not wait for the stuck model to time out');
 });
 
 test('askModels: a slow model that still wins the race is used and not benched', async () => {
@@ -341,9 +361,9 @@ test('askModels: every model failing ends in an error, with the wait when all ar
 });
 
 test('askModels: never more than three calls at once, and all of them end before the total', async () => {
-  const start = Date.now(), r = await ask({ a: { ms: 9e3 }, b: { ms: 9e3 }, c: { ms: 9e3 }, d: { ms: 9e3 } }, { until: 70 });
+  const r = await ask({ a: { ms: 9e3 }, b: { ms: 9e3 }, c: { ms: 9e3 }, d: { ms: 9e3 } }, { until: 70 });
   assert.deepEqual([r.ok, r.calls], [false, ['a', 'b', 'c']]);
-  assert.ok(Date.now() - start < 450);
+  assert.ok(r.took <= 300);
 });
 
 test('askModels: a quick Lite model never beats a stronger one that is still working on maths', async () => {
