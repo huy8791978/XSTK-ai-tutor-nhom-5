@@ -289,7 +289,7 @@ test('wrongLanguage spots a Vietnamese reply in English mode and an English repl
 test('model list: strongest first; how long each failure benches a model', async () => {
   const { modelList, benchFor, AI_MODELS } = await import('../worker/models.js');
   const list = modelList(undefined, AI_MODELS);
-  assert.equal(list[0], 'gemini-3.8-flash');
+  assert.equal(list[0], 'gemini-helium');
   assert.deepEqual(modelList(' a , b ,,c', 'x'), ['a', 'b', 'c']);
   assert.equal(benchFor(429), 60_000);
   assert.equal(benchFor(404), 600_000);
@@ -386,6 +386,30 @@ test('askModels: a model out of its minute quota gets another turn while a diffe
   }));
   assert.deepEqual([r.ok, r.model, calls], [true, 'fast-lite', ['strong', 'fast-lite']]);
   assert.ok(r.took < 40_000, 'not after the stuck model has used up its 90 seconds');
+});
+
+test('askModels: a second Lite model does not race the first; it steps in when the first fails or hangs', async () => {
+  const { askModels } = await import('../worker/models.js');
+  const run = async (reply) => {
+    const calls = [], t0 = [];
+    const r = await virtualTime(() => { t0.push(Date.now()); return askModels(['strong', 'a-lite', 'b-lite'], {
+      kind: 'low', budget: { call: 90_000, hedge: 8_000, weakAfter: 20_000, until: 100_000, total: 145_000 }, bench: () => {},
+      acquire: async () => ({ ok: true, t: 1 }),
+      call: async (m, limit) => { calls.push(`${m} ${Math.round((Date.now() - t0[0]) / 1000)}`); const [status, ms] = reply[m]; await new Promise((f) => setTimeout(f, Math.min(ms, limit))); return { status, data: {} }; },
+    }); });
+    return [r.model, ...calls];
+  };
+  const stuck = [0, 1e9];
+  assert.deepEqual(await run({ strong: stuck, 'a-lite': [200, 12_000], 'b-lite': [200, 1_000] }), ['a-lite', 'strong 0', 'a-lite 20']);
+  assert.deepEqual(await run({ strong: stuck, 'a-lite': [404, 1_000], 'b-lite': [200, 1_000] }), ['b-lite', 'strong 0', 'a-lite 20', 'b-lite 21']);
+  assert.deepEqual(await run({ strong: stuck, 'a-lite': stuck, 'b-lite': [200, 1_000] }), ['b-lite', 'strong 0', 'a-lite 20', 'b-lite 40']);
+});
+
+test('modelLimits: a strong model has a small quota of its own, a Lite one a larger one', async () => {
+  const { modelLimits } = await import('../worker/models.js');
+  const env = { LIMIT_RPM: '5', LIMIT_RPD: '20', LIMIT_LITE_RPM: '14', LIMIT_LITE_RPD: '480' };
+  assert.deepEqual(modelLimits('gemini-helium', env), { rpm: '5', rpd: '20' });
+  assert.deepEqual(modelLimits('gemini-3.5-flash-lite', env), { rpm: '14', rpd: '480' });
 });
 
 test('askModels: translation, with no maths in it, goes to the Lite model first', async () => {

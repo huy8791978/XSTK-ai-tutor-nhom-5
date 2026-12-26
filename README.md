@@ -1,6 +1,6 @@
 # AI Classroom — Gia sư AI môn Xác suất Thống kê
 
-Web tĩnh (HTML/CSS/JS, không cần build) chạy trên **Cloudflare Workers (miễn phí)**. Worker làm proxy tới **Gemini `gemini-3.8-flash`** (hết lượt hoặc lỗi thì tự chuyển ngầm sang model yếu hơn): API key chỉ nằm ở server (lấy từ GitHub Secret), trình duyệt không bao giờ thấy key.
+Web tĩnh (HTML/CSS/JS, không cần build) chạy trên **Cloudflare Workers (miễn phí)**. Worker làm proxy tới **Gemini, model mới nhất trước (`gemini-helium`)** (hết lượt hoặc lỗi thì tự chuyển ngầm sang model khác): API key chỉ nằm ở server (lấy từ GitHub Secret), trình duyệt không bao giờ thấy key.
 
 ## Tính năng
 
@@ -57,18 +57,18 @@ Mọi yêu cầu đi qua **một Durable Object toàn cục**, nên các giới 
 
 | Biến (`wrangler.toml` → `[vars]`) | Mặc định | Ý nghĩa |
 |---|---|---|
-| `LIMIT_RPM` | 14 | Yêu cầu/phút cho toàn hệ thống |
+| `LIMIT_RPM` / `LIMIT_RPD` | 5 / 20 | Yêu cầu/phút và mỗi ngày cho **mỗi** model mạnh (ngày đặt lại lúc 0h giờ Thái Bình Dương, giống Google) |
+| `LIMIT_LITE_RPM` / `LIMIT_LITE_RPD` | 14 / 480 | Như trên, cho mỗi model Lite |
 | `LIMIT_TPM` | 225000 | Token/phút (ước tính trước, hiệu chỉnh theo số token thật Gemini trả về) |
-| `LIMIT_RPD` | 900 | Yêu cầu/ngày (đặt lại lúc 0h giờ Thái Bình Dương, giống Google) |
 | `LIMIT_PER_PERSON_RPM` | 6 | Yêu cầu/phút cho mỗi người (mỗi trang đang mở có một mã ngẫu nhiên) |
-| `LIMIT_PER_IP_RPM` / `LIMIT_PER_IP_RPD` | 50 / 1200 | Yêu cầu/phút và số lần gọi model/ngày cho cả một mạng (IP). Một lớp dùng chung Wi-Fi có chung một IP; mã của trang có thể giả được nên đây mới là mức trần thật |
+| `LIMIT_PER_IP_RPM` / `LIMIT_PER_IP_RPD` | 50 / 700 | Yêu cầu/phút và số lần gọi model/ngày cho cả một mạng (IP). Một lớp dùng chung Wi-Fi có chung một IP; mã của trang có thể giả được nên đây mới là mức trần thật |
 | `FORUM_PER_PERSON_RPM` / `FORUM_PER_IP_RPM` | 5 / 30 | Số bài/trả lời mỗi phút trên diễn đàn, cho mỗi người / cả mạng |
 | `LIVE_PER_PERSON` / `LIVE_PER_IP` / `LIVE_PER_IP_RPD` | 2 / 15 / 150 | Cuộc trò chuyện giọng nói mở cùng lúc cho mỗi người / cả mạng, và số cuộc mỗi ngày cho cả mạng |
 | `LIVE_MAX_MINUTES` | 20 | Độ dài tối đa của một cuộc trò chuyện giọng nói |
 | `GEMINI_TTS_MODELS` | 3.8 → 3.1 → 2.5 | Các mô hình đọc giọng (giọng nam/nữ thật), thử từ mới đến cũ: mô hình nào hết lượt thì dùng mô hình kế tiếp; hết cả thì dùng giọng của máy |
-| `LIMIT_TTS_RPM` / `LIMIT_TTS_RPD` | 30 / 400 | Giới hạn riêng cho đọc giọng (tính chung các mô hình TTS), không ăn vào lượt AI trả lời |
+| `LIMIT_TTS_RPM` / `LIMIT_TTS_RPD` | 12 / 40 | Giới hạn riêng cho đọc giọng (tính chung các mô hình TTS), không ăn vào lượt AI trả lời |
 
-Khi vượt giới hạn, người dùng thấy thông báo tiếng Việt và nút tự đếm ngược tới lúc thử lại. Đặt các số này thấp hơn khoảng 10% so với hạn mức của dự án trong Google AI Studio (*Usage & limits*), vì hạn mức free tier thay đổi theo model và theo thời gian. Danh sách model (mạnh → yếu) nằm ở biến `GEMINI_MODELS`; giới hạn được đếm riêng cho từng model. Model trả lời chậm quá 12 giây (bài dài: 60 giây) thì model kế tiếp được hỏi song song, ai xong trước dùng câu của người đó, và model chậm bị bỏ qua 10 phút. Thời gian của từng model nằm trong header `Server-Timing` của `/api/ai`.
+Khi vượt giới hạn, người dùng thấy thông báo tiếng Việt và nút tự đếm ngược tới lúc thử lại. Các số này theo hạn mức **gói miễn phí** của Google AI Studio (https://aistudio.google.com/rate-limit, xem ngày 27/12/2026), tổng cộng khoảng 1100 lượt gọi AI mỗi ngày. Bật thanh toán thì tăng các số này theo bảng hạn mức mới, và sửa câu về gói miễn phí trong `chinh-sach.html` và `consent.js` (cả hai bản). Gói Google AI Pro của ứng dụng Gemini không làm tăng hạn mức API. Danh sách model (mạnh → yếu) nằm ở biến `GEMINI_MODELS`; giới hạn được đếm riêng cho từng model. Model trả lời chậm quá 8 giây (bài dài: 20 giây) thì model kế tiếp được hỏi song song, ai xong trước dùng câu của model đó, và model chậm bị bỏ qua 10 phút. Model Lite dễ tính sai khi suy luận ít, nên với bài có tính toán nó chỉ vào sau 20 giây (bài dài: 45 giây) hoặc khi các model mạnh đều không trả lời được, và luôn suy luận ở mức cao; riêng dịch thuật thì hỏi model Lite trước. Thời gian của từng model nằm trong header `Server-Timing` của `/api/ai`.
 
 ## Bảo mật
 

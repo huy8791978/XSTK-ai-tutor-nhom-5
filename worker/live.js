@@ -5,16 +5,17 @@
 import { TTS_VOICES } from './tts.js';
 import { SPOKEN_MATH, SPOKEN_MATH_ONLY, FORMULA_BY_NAME, COURSE_NOTES } from './spoken.js';
 
-export const LIVE_MODELS = 'gemini-3.8-live,gemini-3.8-live-extended-thinking,gemini-3-flash-live,gemini-2.5-flash-native-audio-dialog,gemini-2.5-flash-native-audio-preview-12-2025,gemini-2.5-flash-native-audio-preview-09-2025,gemini-live-2.5-flash-preview';
+export const LIVE_MODELS = 'gemini-4-live,gemini-live-1,gemini-3.8-live,gemini-3.8-live-extended-thinking,gemini-3.1-flash-live-preview,gemini-2.5-flash-native-audio-preview-12-2025';
 export const LIVE_URL = 'https://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
 
 /**
  * Configured order first (only names Google really serves, when the list of served models is known), then any
- * other served Live model, newest version first. Translate/transcribe-only models are never used for dialogue.
+ * other served Live model, newest version first. Translate/transcribe-only models are never used for
+ * dialogue, nor Duplex, which speaks another protocol.
  */
 export function orderLive(configured, served) {
   if (!served?.length) return configured;
-  const ok = served.filter((m) => !/translate|transcribe/i.test(m));
+  const ok = served.filter((m) => !/translate|transcribe|duplex/i.test(m));
   const ver = (m) => Number(/(\d+(?:\.\d+)?)/.exec(m)?.[1] || 0);
   const rest = ok.filter((m) => !configured.includes(m)).sort((a, b) => ver(b) - ver(a) || /thinking/i.test(a) - /thinking/i.test(b));
   return [...configured.filter((m) => ok.includes(m)), ...rest];

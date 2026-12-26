@@ -25,6 +25,10 @@ const RETRIES_503 = 2, RETRY_DELAY_MS = 3_000, RETRY_429_MS = 20_000;
  */
 export const isWeak = (model) => /lite/i.test(model);
 
+/** A model's own quota per minute and per day: on Google's free tier a Lite model gets far more than a strong one. */
+export const modelLimits = (model, env) => (isWeak(model)
+  ? { rpm: env.LIMIT_LITE_RPM ?? 14, rpd: env.LIMIT_LITE_RPD ?? 480 } : { rpm: env.LIMIT_RPM ?? 5, rpd: env.LIMIT_RPD ?? 20 });
+
 /** How long to skip a model after this HTTP status (ms), or 0 to try it again next time. */
 export function benchFor(status) {
   if (status === 429) return 60_000; // quota is per minute (or per day: it simply gets benched again)
@@ -36,7 +40,7 @@ export function benchFor(status) {
 /**
  * Ask models strongest → weakest; the first answer wins. The next model starts when one fails, or after budget.hedge
  * without an answer (the slow one keeps running and may still win). Lite models wait until every other one has failed
- * or budget.weakAfter has passed; for kind 'quick' (translation, no maths) they go first instead. A benched model goes
+ * or budget.weakAfter has passed, and start one at a time, that long apart; for kind 'quick' (translation, no maths) they go first instead. A benched model goes
  * behind the others of its group; an overloaded one (503) is tried again.
  * acquire(model, force) → { ok, reason, retryAfter }; call(model, timeout, slot, retry) → { status, data };
  * bench(model, kind, ms): kind 'all', or this kind of task only when the model was just too slow for it.
@@ -46,14 +50,14 @@ export async function askModels(models, { acquire, call, bench, kind, budget, re
   const start = Date.now(), running = new Map(), tried = [], item = (model) => ({ model, force: false, retry: 0 });
   const weak = models.filter(isWeak).map(item), strong = models.filter((m) => !isWeak(m)).map(item), later = [];
   if (kind === 'quick') strong.unshift(...weak.splice(0));
-  let wait = Infinity, lastStatus = 0;
+  let wait = Infinity, lastStatus = 0, weakDue = budget.weakAfter; // when the next Lite model may start
   const spent = () => Date.now() - start;
   const group = (model) => (isWeak(model) && kind !== 'quick' ? weak : strong);
   /** The group to take the next model from, or null. */
   const line = () => {
     for (const x of later.splice(0)) (x.ripe <= Date.now() ? group(x.model) : later).push(x);
     if (spent() >= budget.until) return null;
-    if (weak.length && (spent() >= budget.weakAfter || (!strong.length && !running.size))) return weak;
+    if (weak.length && (spent() >= weakDue || (!strong.length && !running.size))) return weak;
     return strong.length && running.size < MAX_PARALLEL ? strong : null;
   };
   const startNext = async () => {
@@ -64,6 +68,7 @@ export async function askModels(models, { acquire, call, bench, kind, budget, re
       // Out of this minute's quota: worth another try while a different model is still working.
       if (!slot.ok) { wait = Math.min(wait, slot.retryAfter); later.push({ model, force, retry, ripe: Date.now() + slot.retryAfter * 1000 }); continue; }
       const at = Date.now();
+      if (from === weak) weakDue = spent() + budget.weakAfter;
       const reply = new Promise((r) => { setTimeout(r, retry ? retryDelay : 0); })
         .then(() => call(model, Math.min(budget.call, budget.total - spent()), slot, retry)).catch(() => ({ status: 0, data: {} }));
       running.set(model, { at, force, retry, reply: reply.then((res) => ({ model, res })) });
@@ -74,7 +79,7 @@ export async function askModels(models, { acquire, call, bench, kind, budget, re
   while (running.size) {
     let timer;
     // Wake up to start another model: after the hedge delay, or when the Lite models may join.
-    const due = [strong.length && running.size < MAX_PARALLEL ? budget.hedge : Infinity, weak.length ? Math.max(0, budget.weakAfter - spent()) : Infinity,
+    const due = [strong.length && running.size < MAX_PARALLEL ? budget.hedge : Infinity, weak.length ? Math.max(0, weakDue - spent()) : Infinity,
       ...later.map((x) => Math.max(1, x.ripe - Date.now()))];
     const delay = spent() < budget.until ? Math.min(...due) : Infinity;
     const alarm = delay < Infinity ? [new Promise((r) => { timer = setTimeout(r, delay); })] : [];
@@ -89,6 +94,7 @@ export async function askModels(models, { acquire, call, bench, kind, budget, re
       return { ok: true, data: res.data, model, tried };
     }
     lastStatus = res.status || 599; // 0 = timeout or network error
+    if (isWeak(model)) weakDue = budget.weakAfter; // it failed: the next Lite model need not wait for it
     const ms = benchFor(res.status);
     if (ms) bench(model, res.status ? 'all' : kind, ms);
     // Overloaded: the next model starts now, and this one gets another chance right after it.
@@ -111,5 +117,5 @@ export function thinkingFor(model, kind) {
   return { thinkingLevel: 'low' };
 }
 
-export const AI_MODELS = 'gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash,gemini-3-flash-preview,gemini-3.5-flash-lite';
+export const AI_MODELS = 'gemini-helium,gemini-4-hydrogen,gemini-3.8-flash,gemini-3.6-flash,gemini-3-flash-preview,gemini-3.5-flash-lite,gemini-3.1-flash-lite';
 export const TTS_MODELS = 'gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts,gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts';

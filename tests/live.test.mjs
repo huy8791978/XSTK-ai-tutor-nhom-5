@@ -43,7 +43,7 @@ function world(behaviour) {
 
 test('orderLive: configured order, only served models, then other served ones newest first', () => {
   assert.deepEqual(orderLive(['a', 'b'], []), ['a', 'b']);
-  assert.deepEqual(orderLive(['gemini-3.8-live', 'nope'], ['gemini-2.5-x-live', 'gemini-3.8-live', 'gemini-3.5-live-translate', 'gemini-3-flash-live']),
+  assert.deepEqual(orderLive(['gemini-3.8-live', 'nope'], ['gemini-2.5-x-live', 'gemini-3.8-live', 'gemini-3.5-live-translate', 'gemini-live-duplex-1', 'gemini-3-flash-live']),
     ['gemini-3.8-live', 'gemini-3-flash-live', 'gemini-2.5-x-live']);
 });
 

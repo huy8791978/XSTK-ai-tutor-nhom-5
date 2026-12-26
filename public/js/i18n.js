@@ -31,6 +31,7 @@ const DICT = {
   // consent & data policy
   'Gửi nội dung cho AI': 'Sending your content to the AI', 'Không đồng ý': 'Do not agree', 'Đồng ý': 'Agree',
   'Để AI trả lời, chấm bài và đọc tệp, những gì bạn gõ, ảnh/PDF/Word bạn tải lên, chữ viết trên bảng và giọng nói của bạn sẽ được gửi tới Google Gemini, có máy chủ ở nước ngoài.': 'So the AI can answer, grade and read files, what you type, the photos/PDF/Word files you upload, what you write on the board and your voice are sent to Google Gemini, whose servers are abroad.',
+  'Trang đang dùng gói miễn phí của Gemini: Google được dùng những nội dung này để cải thiện sản phẩm của Google, và người của Google có thể đọc chúng.': 'The site uses the free tier of Gemini: Google may use this content to improve its products, and people working for Google may read it.',
   'Đừng đưa họ tên, mã số sinh viên, số điện thoại vào bài làm hay ảnh chụp.': 'Do not put your name, student ID or phone number in your work or photos.',
   'Đọc Chính sách dữ liệu': 'Read the data policy', 'Chính sách dữ liệu': 'Data policy', 'Bài đăng công khai.': 'Posts are public.', 'Điều khoản sử dụng': 'Terms of use',
   'Bạn chưa đồng ý gửi nội dung cho AI, nên chức năng này chưa chạy. Bấm lại để xem lời đề nghị.': 'You have not agreed to send content to the AI, so this feature did not run. Press again to see the request.',
@@ -423,6 +424,7 @@ const RULES = [
   [/^Bạn trả lời đúng (\d+)\/(\d+) câu\.$/, 'You answered $1/$2 correctly.'], [/^Đang soạn bộ (\d+) câu hỏi và lời giải…$/, 'Writing a set of $1 questions and explanations…'],
   [/^(\d+) câu · (\d+) giây mỗi câu\. Trong lúc đếm ngược bạn có thể đổi đáp án\.$/, '$1 questions · $2 seconds each. You can change your answer while the clock runs.'],
   [/^Mạng bạn đang dùng đã hết lượt AI hôm nay\. Có lượt mới sau khoảng (\d+) giờ\.$/, 'Your network has used up today\'s AI requests. New ones in about $1 hours.'],
+  [/^Hệ thống đã hết lượt AI hôm nay\. Có lượt mới sau khoảng (\d+) giờ\.$/, 'The site has used up today\'s AI requests. New ones in about $1 hours.'],
   [/^Nhập sai quá nhiều lần\. Thử lại sau (\d+) phút\.$/, 'Too many wrong tries. Try again in $1 minutes.'],
   [/^Cập nhật (.+)$/, 'Updated $1'], [/^(.+)\. Vui lòng thử lại sau (\d+) giây\.$/, (m, a, n) => `${a}. Please retry in ${n} seconds.`],
 ];

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 // The browser side of /api/ai: a slow upstream must end in a readable error, never an endless spinner.
-const store = new Map([['xstk.consent', JSON.stringify({ v: '1.1' })]]);
+const store = new Map([['xstk.consent', JSON.stringify({ v: '1.2' })]]);
 globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
 const { ai, AI_TIMEOUT_MS } = await import('../public/js/api.js');
 

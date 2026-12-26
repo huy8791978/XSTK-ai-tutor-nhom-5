@@ -3,7 +3,7 @@ import { admit, admitVisitor, chargeDay, network, visitorKey, settle, estimateTo
 import { buildRequest, extractJson, wrongLanguage, LANGUAGE_RETRY, proseLeaves } from './prompts.js';
 import { validatePost, validateReport, FORUM_TOPICS, signMod, verifyMod, sameText, MOD_TTL } from './forum.js';
 import { buildTts, ttsAudio } from './tts.js';
-import { modelList, benchFor, askModels, thinkingFor, AI_MODELS, TTS_MODELS, CALL_TIMEOUT_MS, budgetFor } from './models.js';
+import { modelList, modelLimits, benchFor, askModels, thinkingFor, AI_MODELS, TTS_MODELS, CALL_TIMEOUT_MS, budgetFor } from './models.js';
 import { LiveRelay, orderLive, LIVE_MODELS, LIVE_URL } from './live.js';
 export { VoiceHub } from './voice.js';
 
@@ -55,7 +55,7 @@ export default {
     // Per-visitor limits only; the shared quota is counted per model, so one exhausted model never blocks the others.
     const who = visitor(request), visitors = env.LIMITER.get(env.LIMITER.idFromName('global'));
     const mine = await visitors.visit(who, {
-      perPerson: env.LIMIT_PER_PERSON_RPM ?? 6, perNetwork: env.LIMIT_PER_IP_RPM ?? 50, perNetworkDay: env.LIMIT_PER_IP_RPD ?? 1200,
+      perPerson: env.LIMIT_PER_PERSON_RPM ?? 6, perNetwork: env.LIMIT_PER_IP_RPM ?? 50, perNetworkDay: env.LIMIT_PER_IP_RPD ?? 700,
     });
     // No retryAfter here: a button counting down for hours helps nobody.
     if (mine.reason === 'day') return json({ error: `Mạng bạn đang dùng đã hết lượt AI hôm nay. Có lượt mới sau khoảng ${Math.ceil(mine.retryAfter / 3600)} giờ.`, reason: 'day' }, 429, { 'retry-after': String(mine.retryAfter) });
@@ -131,7 +131,7 @@ async function callModels(env, ctx, body, tokens, think, onCall) {
   const limiter = (model) => env.LIMITER.get(env.LIMITER.idFromName(`model:${model}`)), kind = think || 'full'; // 'quick' | 'low' | 'full'
   const got = await askModels(modelList(env.GEMINI_MODELS, AI_MODELS), {
     kind, budget: budgetFor(think),
-    acquire: (model, force) => limiter(model).acquire(tokens, { kind, force }),
+    acquire: (model, force) => limiter(model).acquire(tokens, { kind, force, ...modelLimits(model, env) }),
     // Kept with the model's counter, not in this isolate: on a quiet site almost every question meets a fresh isolate.
     bench: (model, what, ms) => { console.error('gemini-bench', model, what, ms); ctx.waitUntil(limiter(model).setBench(what, ms)); },
     call: async (model, timeout, slot, retry) => {
@@ -151,6 +151,8 @@ async function callModels(env, ctx, body, tokens, think, onCall) {
   if (got.ok) return got;
   const { wait, lastStatus } = got;
   if (lastStatus === 400) return { ok: false, response: json({ error: 'AI không xử lí được yêu cầu này (tệp hoặc nội dung không hợp lệ).' }, 400, timing(got.tried)) };
+  // Every model has used up its day: no retryAfter, a button counting down for hours helps nobody.
+  if (Number.isFinite(wait) && !lastStatus && wait > 3600) return { ok: false, response: json({ error: `Hệ thống đã hết lượt AI hôm nay. Có lượt mới sau khoảng ${Math.ceil(wait / 3600)} giờ.`, reason: 'day' }, 429, { 'retry-after': String(wait) }) };
   if (Number.isFinite(wait) && !lastStatus) {
     return { ok: false, response: json({ error: `Hệ thống đang nhiều người dùng. Vui lòng thử lại sau ${wait} giây.`, retryAfter: wait, reason: 'busy' }, 429, { 'retry-after': String(wait) }) };
   }
@@ -187,7 +189,7 @@ export class Limiter extends DurableObject {
   /** The day counts are stored until the day ends, so under a keyed hash: the IP itself is never written down. */
   async dayKey(ip) { return (await sha(`${this.env.GEMINI_API_KEY}:${network(ip)}`)).slice(0, 16); }
 
-  /** A place in this counter's quota. limits: { rpm, tpm, rpd } overrides (TTS has its own, smaller quota);
+  /** A place in this counter's quota. limits: { rpm, tpm, rpd } of this model (modelLimits) or of TTS;
    *  kind + force: the benches of this model (setBench), and whether to ignore them. */
   async acquire(tokens, { kind, force, ...limits } = {}) {
     const now = Date.now();
@@ -310,9 +312,9 @@ async function tts(request, env) {
 
   const counter = env.LIMITER.get(env.LIMITER.idFromName('tts'));
   const mine = await counter.visit(visitor(request), {
-    perPerson: env.LIMIT_TTS_PER_PERSON_RPM ?? 6, perNetwork: env.LIMIT_TTS_PER_IP_RPM ?? 25, perNetworkDay: env.LIMIT_TTS_PER_IP_RPD ?? 200,
+    perPerson: env.LIMIT_TTS_PER_PERSON_RPM ?? 6, perNetwork: env.LIMIT_TTS_PER_IP_RPM ?? 25, perNetworkDay: env.LIMIT_TTS_PER_IP_RPD ?? 30,
   });
-  const slot = mine.ok ? await counter.acquire(1, { rpm: env.LIMIT_TTS_RPM ?? 10, rpd: env.LIMIT_TTS_RPD ?? 100, tpm: 1e9 }) : mine;
+  const slot = mine.ok ? await counter.acquire(1, { rpm: env.LIMIT_TTS_RPM ?? 10, rpd: env.LIMIT_TTS_RPD ?? 40, tpm: 1e9 }) : mine;
   if (!slot.ok) return json({ error: 'Hết lượt đọc giọng AI, dùng giọng của máy.', retryAfter: slot.retryAfter }, 429);
 
   // Newest model first; each has its own Google quota. A model that is out of quota (429) or unavailable
