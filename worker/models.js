@@ -7,20 +7,21 @@ export const modelList = (value, fallback) => String(value || fallback).split(',
 // Time budget of one question, in ms. call: one Gemini call is cut after this. hedge: no answer yet → the next model
 // starts too and the first answer wins. weakAfter: from here on the Lite models may help (see isWeak). until: no new model
 // starts after this. total: everything has ended by then, before the browser gives up (AI_TIMEOUT_MS in public/js/api.js).
-// Measured 27/12/2026: 3.8 Flash often answers 503 (overloaded) and 3.5 Flash takes 15-99 s, 3.5 Flash-Lite 1-5 s.
+// Measured 27/12/2026: 3.8 and 3.5 Flash mostly answered 503 (overloaded) or took 15-110 s; 3.5 Flash-Lite 9-17 s
+// when it thinks hard.
 export const CALL_TIMEOUT_MS = 150_000;
 export const budgetFor = (think) => ({
   quick: { call: 30_000, hedge: 6_000, weakAfter: 0, until: 60_000, total: 90_000 },
-  low: { call: 90_000, hedge: 12_000, weakAfter: 50_000, until: 100_000, total: 145_000 },
-}[think] || { call: CALL_TIMEOUT_MS, hedge: 30_000, weakAfter: 100_000, until: 120_000, total: 190_000 });
+  low: { call: 90_000, hedge: 8_000, weakAfter: 20_000, until: 100_000, total: 145_000 },
+}[think] || { call: CALL_TIMEOUT_MS, hedge: 20_000, weakAfter: 45_000, until: 120_000, total: 190_000 });
 const MAX_PARALLEL = 3; // a hedged call costs quota too
 const SLOW_BENCH_MS = 10 * 60_000;
-const RETRIES_503 = 2, RETRY_DELAY_MS = 3_000;
+const RETRIES_503 = 2, RETRY_DELAY_MS = 3_000, RETRY_429_MS = 20_000;
 
 /**
- * Lite models answer first but get maths wrong: with little thinking 3.5 Flash-Lite missed 3 of 12 course problems
- * (sample variance, Bayes, four dice). So speed never lets one win over a stronger model that is still working:
- * they are the last resort, and think at the highest level then (thinkingFor).
+ * Lite models are quick but get maths wrong when they think little: 3.5 Flash-Lite missed 3 of 18 course problems at
+ * level low (sample variance, Bayes, four dice) and none of 18 at level high. So for maths they always think hard
+ * (thinkingFor), and the stronger models get a head start.
  */
 export const isWeak = (model) => /lite/i.test(model);
 
@@ -43,12 +44,14 @@ export function benchFor(status) {
  */
 export async function askModels(models, { acquire, call, bench, kind, budget, retryDelay = RETRY_DELAY_MS }) {
   const start = Date.now(), running = new Map(), tried = [], item = (model) => ({ model, force: false, retry: 0 });
-  const weak = models.filter(isWeak).map(item), strong = models.filter((m) => !isWeak(m)).map(item);
+  const weak = models.filter(isWeak).map(item), strong = models.filter((m) => !isWeak(m)).map(item), later = [];
   if (kind === 'quick') strong.unshift(...weak.splice(0));
   let wait = Infinity, lastStatus = 0;
   const spent = () => Date.now() - start;
+  const group = (model) => (isWeak(model) && kind !== 'quick' ? weak : strong);
   /** The group to take the next model from, or null. */
   const line = () => {
+    for (const x of later.splice(0)) (x.ripe <= Date.now() ? group(x.model) : later).push(x);
     if (spent() >= budget.until) return null;
     if (weak.length && (spent() >= budget.weakAfter || (!strong.length && !running.size))) return weak;
     return strong.length && running.size < MAX_PARALLEL ? strong : null;
@@ -58,7 +61,8 @@ export async function askModels(models, { acquire, call, bench, kind, budget, re
       const { model, force, retry } = from.shift();
       const slot = await acquire(model, force);
       if (slot.reason === 'bench') { from.push({ model, force: true, retry }); continue; }
-      if (!slot.ok) { wait = Math.min(wait, slot.retryAfter); continue; }
+      // Out of this minute's quota: worth another try while a different model is still working.
+      if (!slot.ok) { wait = Math.min(wait, slot.retryAfter); later.push({ model, force, retry, ripe: Date.now() + slot.retryAfter * 1000 }); continue; }
       const at = Date.now();
       const reply = new Promise((r) => { setTimeout(r, retry ? retryDelay : 0); })
         .then(() => call(model, Math.min(budget.call, budget.total - spent()), slot, retry)).catch(() => ({ status: 0, data: {} }));
@@ -70,7 +74,8 @@ export async function askModels(models, { acquire, call, bench, kind, budget, re
   while (running.size) {
     let timer;
     // Wake up to start another model: after the hedge delay, or when the Lite models may join.
-    const due = [strong.length && running.size < MAX_PARALLEL ? budget.hedge : Infinity, weak.length ? Math.max(0, budget.weakAfter - spent()) : Infinity];
+    const due = [strong.length && running.size < MAX_PARALLEL ? budget.hedge : Infinity, weak.length ? Math.max(0, budget.weakAfter - spent()) : Infinity,
+      ...later.map((x) => Math.max(1, x.ripe - Date.now()))];
     const delay = spent() < budget.until ? Math.min(...due) : Infinity;
     const alarm = delay < Infinity ? [new Promise((r) => { timer = setTimeout(r, delay); })] : [];
     const got = await Promise.race([...[...running.values()].map((r) => r.reply), ...alarm]);
@@ -87,7 +92,8 @@ export async function askModels(models, { acquire, call, bench, kind, budget, re
     const ms = benchFor(res.status);
     if (ms) bench(model, res.status ? 'all' : kind, ms);
     // Overloaded: the next model starts now, and this one gets another chance right after it.
-    if (res.status === 503 && retry < RETRIES_503) (isWeak(model) && kind !== 'quick' ? weak : strong).splice(1, 0, { model, force, retry: retry + 1 });
+    if (res.status === 503 && retry < RETRIES_503) group(model).splice(1, 0, { model, force, retry: retry + 1 });
+    if (res.status === 429 && !retry) later.push({ model, force: true, retry: 1, ripe: Date.now() + RETRY_429_MS });
     if (!running.size) await startNext();
   }
   return { ok: false, lastStatus, wait, tried };
@@ -105,5 +111,5 @@ export function thinkingFor(model, kind) {
   return { thinkingLevel: 'low' };
 }
 
-export const AI_MODELS = 'gemini-3.8-flash,gemini-3.5-flash,gemini-3.5-flash-lite,gemini-2.5-flash,gemini-2.5-flash-lite';
+export const AI_MODELS = 'gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash,gemini-3-flash-preview,gemini-3.5-flash-lite';
 export const TTS_MODELS = 'gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts,gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts';

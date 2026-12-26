@@ -375,6 +375,19 @@ test('askModels: a quick Lite model never beats a stronger one that is still wor
   assert.equal(late.model, 'fast-lite', 'or when they took too long');
 });
 
+test('askModels: a model out of its minute quota gets another turn while a different one is stuck', async () => {
+  const { askModels } = await import('../worker/models.js');
+  const calls = [];
+  let asked = 0;
+  const r = await virtualTime(() => askModels(['strong', 'fast-lite'], {
+    kind: 'low', budget: { call: 90_000, hedge: 8_000, weakAfter: 20_000, until: 100_000, total: 145_000 }, bench: () => {},
+    acquire: async (m) => (m === 'fast-lite' && !asked++ ? { ok: false, reason: 'rpm', retryAfter: 15 } : { ok: true, t: 1 }),
+    call: async (m, limit) => { calls.push(m); if (m === 'strong') await new Promise((f) => setTimeout(f, limit)); return m === 'strong' ? { status: 0, data: {} } : { status: 200, data: {} }; },
+  }));
+  assert.deepEqual([r.ok, r.model, calls], [true, 'fast-lite', ['strong', 'fast-lite']]);
+  assert.ok(r.took < 40_000, 'not after the stuck model has used up its 90 seconds');
+});
+
 test('askModels: translation, with no maths in it, goes to the Lite model first', async () => {
   const r = await ask({ strong: { ms: 60 }, 'fast-lite': { ms: 1 } }, { kind: 'quick' });
   assert.deepEqual([r.model, r.calls], ['fast-lite', ['fast-lite']]);
@@ -578,7 +591,7 @@ test('time budgets: a stuck model never holds a question, and all ends before th
   const quick = budgetFor('quick'), light = budgetFor('low'), heavy = budgetFor(undefined);
   assert.ok(light.hedge <= 15_000, 'a stuck model does not hold a small task for half a minute');
   assert.ok(heavy.call >= 120_000, 'a whole lesson or game set has time to finish');
-  assert.ok(light.weakAfter >= 3 * light.hedge && heavy.weakAfter >= 3 * heavy.hedge, 'the stronger models all get their chance before a Lite one');
+  assert.ok(light.weakAfter > 2 * light.hedge && heavy.weakAfter > 2 * heavy.hedge, 'the stronger models get a head start on the Lite one');
   for (const b of [quick, light, heavy]) assert.ok(b.total + 5_000 <= AI_TIMEOUT_MS && b.until < b.total && b.weakAfter < b.until);
   for (const task of ['reflect', 'explain']) assert.equal(buildRequest(task, { answer: 'a', question: 'q', options: [] }).think, 'low', task);
 });
