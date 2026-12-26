@@ -271,13 +271,13 @@ export function buildRequest(task, payload = {}) {
       systemInstruction: { parts: [{ text: p.lang === 'en' && !verbatim ? `${SYSTEM}
 LANGUAGE OVERRIDE: write every text value of the JSON in English (keep JSON keys as specified; use dot decimals; keep the topic and error-type values exactly as listed in Vietnamese).` : SYSTEM }] },
       contents: [{ role: 'user', parts: [{ text }, ...files.map((f) => ({ inlineData: { mimeType: f.mimeType, data: f.data } }))] }],
-      generationConfig: { responseMimeType: 'application/json', temperature: task === 'practice' || task === 'quiz' ? 0.9 : task === 'similar' ? 0.7 : verbatim || task === 'mathNotes' ? 0 : 0.4, maxOutputTokens: 16384 },
+      generationConfig: { responseMimeType: 'application/json', temperature: task === 'practice' || task === 'quiz' ? 0.9 : task === 'similar' ? 0.7 : verbatim || task === 'mathNotes' ? 0 : 0.4, maxOutputTokens: 32768 },
     },
     promptChars: SYSTEM.length + text.length,
     fileCount: files.length,
-    // Quick tasks think less so they answer sooner (similar problems of both kinds included); grading, solutions and
+    // 'quick': no maths in it, the fastest model may answer. 'low': think less so they answer sooner (similar problems of both kinds included); grading, solutions and
     // new exercise sets keep the model's default. Applied per model in callModels (each Gemini family has its own setting).
-    think: ['ocr', 'translate', 'strategy', 'similar', 'mathNotes', 'reflect', 'explain', 'story'].includes(task) ? 'low' : undefined,
+    think: task === 'translate' ? 'quick' : ['ocr', 'strategy', 'similar', 'mathNotes', 'reflect', 'explain', 'story'].includes(task) ? 'low' : undefined,
   };
 }
 

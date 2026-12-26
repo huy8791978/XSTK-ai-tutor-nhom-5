@@ -5,15 +5,24 @@
 export const modelList = (value, fallback) => String(value || fallback).split(',').map((s) => s.trim()).filter(Boolean);
 
 // Time budget of one question, in ms. call: one Gemini call is cut after this. hedge: no answer yet → the next model
-// starts too and the first answer wins (a stuck model used to hold every question for 45-150 s). until: no new model
+// starts too and the first answer wins. weakAfter: from here on the Lite models may help (see isWeak). until: no new model
 // starts after this. total: everything has ended by then, before the browser gives up (AI_TIMEOUT_MS in public/js/api.js).
-// A long lesson or game set can take 90-140 s, so heavy tasks wait longer before a second model starts.
+// Measured 27/12/2026: 3.8 Flash often answers 503 (overloaded) and 3.5 Flash takes 15-99 s, 3.5 Flash-Lite 1-5 s.
 export const CALL_TIMEOUT_MS = 150_000;
-export const budgetFor = (think) => (think === 'low'
-  ? { call: 45_000, hedge: 12_000, until: 100_000, total: 145_000 }
-  : { call: CALL_TIMEOUT_MS, hedge: 60_000, until: 110_000, total: 190_000 });
+export const budgetFor = (think) => ({
+  quick: { call: 30_000, hedge: 6_000, weakAfter: 0, until: 60_000, total: 90_000 },
+  low: { call: 90_000, hedge: 12_000, weakAfter: 50_000, until: 100_000, total: 145_000 },
+}[think] || { call: CALL_TIMEOUT_MS, hedge: 30_000, weakAfter: 100_000, until: 120_000, total: 190_000 });
 const MAX_PARALLEL = 3; // a hedged call costs quota too
 const SLOW_BENCH_MS = 10 * 60_000;
+const RETRIES_503 = 2, RETRY_DELAY_MS = 3_000;
+
+/**
+ * Lite models answer first but get maths wrong: with little thinking 3.5 Flash-Lite missed 3 of 12 course problems
+ * (sample variance, Bayes, four dice). So speed never lets one win over a stronger model that is still working:
+ * they are the last resort, and think at the highest level then (thinkingFor).
+ */
+export const isWeak = (model) => /lite/i.test(model);
 
 /** How long to skip a model after this HTTP status (ms), or 0 to try it again next time. */
 export function benchFor(status) {
@@ -25,35 +34,49 @@ export function benchFor(status) {
 
 /**
  * Ask models strongest → weakest; the first answer wins. The next model starts when one fails, or after budget.hedge
- * without an answer (the slow one keeps running and may still win). A model that is benched goes to the end of the line.
- * acquire(model, force) → { ok, reason, retryAfter }; call(model, timeout, slot) → { status, data }; bench(model, kind, ms):
- * kind 'all', or this kind of task only when the model was just too slow for it.
+ * without an answer (the slow one keeps running and may still win). Lite models wait until every other one has failed
+ * or budget.weakAfter has passed; for kind 'quick' (translation, no maths) they go first instead. A benched model goes
+ * behind the others of its group; an overloaded one (503) is tried again.
+ * acquire(model, force) → { ok, reason, retryAfter }; call(model, timeout, slot, retry) → { status, data };
+ * bench(model, kind, ms): kind 'all', or this kind of task only when the model was just too slow for it.
  * Returns { ok, data, model, tried } or { ok: false, lastStatus, wait, tried }; tried: [{ model, status, ms }].
  */
-export async function askModels(models, { acquire, call, bench, kind, budget }) {
-  const start = Date.now(), line = models.map((model) => ({ model, force: false })), running = new Map(), tried = [];
+export async function askModels(models, { acquire, call, bench, kind, budget, retryDelay = RETRY_DELAY_MS }) {
+  const start = Date.now(), running = new Map(), tried = [], item = (model) => ({ model, force: false, retry: 0 });
+  const weak = models.filter(isWeak).map(item), strong = models.filter((m) => !isWeak(m)).map(item);
+  if (kind === 'quick') strong.unshift(...weak.splice(0));
   let wait = Infinity, lastStatus = 0;
-  const canStart = () => line.length > 0 && running.size < MAX_PARALLEL && Date.now() - start < budget.until;
+  const spent = () => Date.now() - start;
+  /** The group to take the next model from, or null. */
+  const line = () => {
+    if (spent() >= budget.until) return null;
+    if (weak.length && (spent() >= budget.weakAfter || (!strong.length && !running.size))) return weak;
+    return strong.length && running.size < MAX_PARALLEL ? strong : null;
+  };
   const startNext = async () => {
-    while (canStart()) {
-      const { model, force } = line.shift();
+    for (let from = line(); from; from = line()) {
+      const { model, force, retry } = from.shift();
       const slot = await acquire(model, force);
-      if (slot.reason === 'bench') { line.push({ model, force: true }); continue; }
+      if (slot.reason === 'bench') { from.push({ model, force: true, retry }); continue; }
       if (!slot.ok) { wait = Math.min(wait, slot.retryAfter); continue; }
       const at = Date.now();
-      const reply = call(model, Math.min(budget.call, budget.total - (at - start)), slot).catch(() => ({ status: 0, data: {} }));
-      running.set(model, { at, reply: reply.then((res) => ({ model, res })) });
+      const reply = new Promise((r) => { setTimeout(r, retry ? retryDelay : 0); })
+        .then(() => call(model, Math.min(budget.call, budget.total - spent()), slot, retry)).catch(() => ({ status: 0, data: {} }));
+      running.set(model, { at, force, retry, reply: reply.then((res) => ({ model, res })) });
       return;
     }
   };
   await startNext();
   while (running.size) {
     let timer;
-    const hedge = canStart() ? [new Promise((r) => { timer = setTimeout(r, budget.hedge); })] : [];
-    const got = await Promise.race([...[...running.values()].map((r) => r.reply), ...hedge]);
+    // Wake up to start another model: after the hedge delay, or when the Lite models may join.
+    const due = [strong.length && running.size < MAX_PARALLEL ? budget.hedge : Infinity, weak.length ? Math.max(0, budget.weakAfter - spent()) : Infinity];
+    const delay = spent() < budget.until ? Math.min(...due) : Infinity;
+    const alarm = delay < Infinity ? [new Promise((r) => { timer = setTimeout(r, delay); })] : [];
+    const got = await Promise.race([...[...running.values()].map((r) => r.reply), ...alarm]);
     clearTimeout(timer);
     if (!got) { await startNext(); continue; }
-    const { model, res } = got, { at } = running.get(model);
+    const { model, res } = got, { at, force, retry } = running.get(model);
     running.delete(model);
     tried.push({ model, status: res.status, ms: Date.now() - at });
     if (res.status >= 200 && res.status < 300) {
@@ -63,18 +86,22 @@ export async function askModels(models, { acquire, call, bench, kind, budget }) 
     lastStatus = res.status || 599; // 0 = timeout or network error
     const ms = benchFor(res.status);
     if (ms) bench(model, res.status ? 'all' : kind, ms);
+    // Overloaded: the next model starts now, and this one gets another chance right after it.
+    if (res.status === 503 && retry < RETRIES_503) (isWeak(model) && kind !== 'quick' ? weak : strong).splice(1, 0, { model, force, retry: retry + 1 });
     if (!running.size) await startNext();
   }
   return { ok: false, lastStatus, wait, tried };
 }
 
 /**
- * thinkingConfig for a requested level, in the model's own terms: Gemini 3.x takes thinkingLevel, 2.5 only
- * thinkingBudget (sending both is a 400). 2.5 Flash-Lite does not think unless asked, so it gets nothing.
+ * thinkingConfig for a kind of task ('quick' | 'low' | undefined = full), in the model's own terms: Gemini 3.x takes
+ * thinkingLevel, 2.5 only thinkingBudget (sending both is a 400). null = the model's default. A Lite model hardly
+ * thinks by default, so for anything with maths in it, it must be told to.
  */
-export function thinkingFor(model, level) {
-  if (level !== 'low') return null;
-  if (/^gemini-2\./.test(model)) return /lite/.test(model) ? null : { thinkingBudget: 1024 };
+export function thinkingFor(model, kind) {
+  const old = /^gemini-2\./.test(model);
+  if (isWeak(model) && kind !== 'quick') return old ? { thinkingBudget: 8192 } : { thinkingLevel: 'high' };
+  if (old || !kind) return null;
   return { thinkingLevel: 'low' };
 }
 

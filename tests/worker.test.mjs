@@ -302,10 +302,11 @@ test('model list: strongest first; how long each failure benches a model', async
 async function ask(models, budget = {}) {
   const { askModels } = await import('../worker/models.js');
   const calls = [], benches = [];
+  const { kind = 'low', ...times } = budget;
   const got = await askModels(Object.keys(models), {
-    kind: 'low', budget: { call: 200, hedge: 20, until: 150, total: 300, ...budget },
+    kind, retryDelay: 1, budget: { call: 200, hedge: 20, weakAfter: 100, until: 150, total: 300, ...times },
     acquire: async (m, force) => (models[m].busy ? { ok: false, reason: 'rpm', retryAfter: 9 } : models[m].benched && !force ? { ok: false, reason: 'bench' } : { ok: true, t: 1 }),
-    call: async (m, limit) => { calls.push(m); const { ms = 0, status = 200 } = models[m]; await new Promise((r) => setTimeout(r, Math.min(ms, limit))); return ms > limit ? { status: 0, data: {} } : { status, data: { from: m } }; },
+    call: async (m, limit) => { calls.push(m); const { ms = 0 } = models[m], st = models[m].status ?? 200, status = Array.isArray(st) ? st.shift() ?? 200 : st; await new Promise((r) => setTimeout(r, Math.min(ms, limit))); return ms > limit ? { status: 0, data: {} } : { status, data: { from: m } }; },
     bench: (m, kind) => benches.push(`${m}:${kind}`),
   });
   return { ...got, calls, benches };
@@ -343,6 +344,27 @@ test('askModels: never more than three calls at once, and all of them end before
   const start = Date.now(), r = await ask({ a: { ms: 9e3 }, b: { ms: 9e3 }, c: { ms: 9e3 }, d: { ms: 9e3 } }, { until: 70 });
   assert.deepEqual([r.ok, r.calls], [false, ['a', 'b', 'c']]);
   assert.ok(Date.now() - start < 450);
+});
+
+test('askModels: a quick Lite model never beats a stronger one that is still working on maths', async () => {
+  const r = await ask({ strong: { ms: 60 }, 'fast-lite': { ms: 1 } });
+  assert.deepEqual([r.model, r.calls], ['strong', ['strong']]);
+  const last = await ask({ strong: { status: 500 }, 'fast-lite': { ms: 1 } });
+  assert.deepEqual([last.model, last.calls], ['fast-lite', ['strong', 'fast-lite']], 'the last resort when every stronger one failed');
+  const late = await ask({ strong: { ms: 5000 }, 'fast-lite': { ms: 1 } }, { weakAfter: 50 });
+  assert.equal(late.model, 'fast-lite', 'or when they took too long');
+});
+
+test('askModels: translation, with no maths in it, goes to the Lite model first', async () => {
+  const r = await ask({ strong: { ms: 60 }, 'fast-lite': { ms: 1 } }, { kind: 'quick' });
+  assert.deepEqual([r.model, r.calls], ['fast-lite', ['fast-lite']]);
+});
+
+test('askModels: an overloaded strong model (503) is asked again before a Lite one', async () => {
+  const r = await ask({ strong: { status: [503, 503, 200] }, 'fast-lite': {} });
+  assert.deepEqual([r.model, r.calls], ['strong', ['strong', 'strong', 'strong']]);
+  const down = await ask({ strong: { status: 503 }, 'fast-lite': {} });
+  assert.deepEqual([down.model, down.calls.length], ['fast-lite', 4]);
 });
 
 test('visitors: a class on one Wi-Fi is not one person, and one person cannot take the whole network share', async () => {
@@ -466,7 +488,7 @@ test('quick tasks and similar problems ask for low thinking; grading, solutions 
   const files = [{ mimeType: 'image/png', data: 'AAAA' }];
   assert.equal(think('strategy', { problem: 'Tung 2 đồng xu.' }), 'low');
   assert.equal(think('ocr', { files }), 'low');
-  assert.equal(think('translate', { items: ['a'], to: 'en' }), 'low');
+  assert.equal(think('translate', { items: ['a'], to: 'en' }), 'quick'); // the only task without maths
   assert.equal(think('mathNotes', { kind: 'spoken', text: 'đọc công thức Bernoulli' }), 'low'); // transcribing a formula
   assert.equal(think('similar', { kind: 'essay', question: 'Tính P(A).' }), 'low');
   assert.equal(think('similar', { kind: 'mcq', question: 'Tính P(A).', options: ['1', '2', '3', '4'] }), 'low');
@@ -481,9 +503,13 @@ test('quick tasks and similar problems ask for low thinking; grading, solutions 
 test('thinkingFor speaks each model family\'s own setting', async () => {
   const { thinkingFor } = await import('../worker/models.js');
   assert.deepEqual(thinkingFor('gemini-3.8-flash', 'low'), { thinkingLevel: 'low' });
-  assert.deepEqual(thinkingFor('gemini-3.5-flash-lite', 'low'), { thinkingLevel: 'low' });
-  assert.deepEqual(thinkingFor('gemini-2.5-flash', 'low'), { thinkingBudget: 1024 });
-  assert.equal(thinkingFor('gemini-2.5-flash-lite', 'low'), null); // thinks only when asked: a budget would slow it down
+  assert.deepEqual(thinkingFor('gemini-3.5-flash-lite', 'quick'), { thinkingLevel: 'low' });
+  // A Lite model that hardly thinks gets sums wrong: with maths in the task it always thinks hard.
+  for (const kind of ['low', undefined]) {
+    assert.deepEqual(thinkingFor('gemini-3.5-flash-lite', kind), { thinkingLevel: 'high' });
+    assert.deepEqual(thinkingFor('gemini-2.5-flash-lite', kind), { thinkingBudget: 8192 });
+  }
+  assert.equal(thinkingFor('gemini-2.5-flash', 'low'), null); // decides by itself how much to think
   assert.equal(thinkingFor('gemini-3.8-flash', undefined), null);
 });
 
@@ -526,15 +552,14 @@ test('grading says plainly when the final answer is wrong and caps the score', (
   assert.ok(s.includes('KHÔNG nêu đáp số đúng')); // the student still finds the answer: the tutor does not give it away
 });
 
-test('light tasks cut a slow model early and fall back; heavy tasks get the long budget', async () => {
+test('time budgets: a stuck model never holds a question, and all ends before the browser gives up', async () => {
   const { budgetFor } = await import('../worker/models.js');
   const { AI_TIMEOUT_MS } = await import('../public/js/api.js');
-  const light = budgetFor('low'), heavy = budgetFor(undefined);
-  assert.ok(light.call <= 60_000 && light.until >= light.call, 'a 2-minute stall on a small task moves to the next model');
-  assert.ok(heavy.call >= 120_000, 'a whole lesson or game set has time to finish');
+  const quick = budgetFor('quick'), light = budgetFor('low'), heavy = budgetFor(undefined);
   assert.ok(light.hedge <= 15_000, 'a stuck model does not hold a small task for half a minute');
-  assert.ok(heavy.hedge < heavy.until, 'a stuck model still leaves time for another one to write a whole lesson');
-  for (const b of [light, heavy]) assert.ok(b.total + 5_000 <= AI_TIMEOUT_MS && b.until < b.total);
+  assert.ok(heavy.call >= 120_000, 'a whole lesson or game set has time to finish');
+  assert.ok(light.weakAfter >= 3 * light.hedge && heavy.weakAfter >= 3 * heavy.hedge, 'the stronger models all get their chance before a Lite one');
+  for (const b of [quick, light, heavy]) assert.ok(b.total + 5_000 <= AI_TIMEOUT_MS && b.until < b.total && b.weakAfter < b.until);
   for (const task of ['reflect', 'explain']) assert.equal(buildRequest(task, { answer: 'a', question: 'q', options: [] }).think, 'low', task);
 });
 

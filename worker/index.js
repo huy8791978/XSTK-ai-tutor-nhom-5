@@ -128,14 +128,14 @@ async function inLanguage(env, ctx, task, data, lang, onCall) {
  * error when every model has failed. Returns { ok, data, model, tried } or { ok: false, response }.
  */
 async function callModels(env, ctx, body, tokens, think, onCall) {
-  const limiter = (model) => env.LIMITER.get(env.LIMITER.idFromName(`model:${model}`)), kind = think || 'full';
+  const limiter = (model) => env.LIMITER.get(env.LIMITER.idFromName(`model:${model}`)), kind = think || 'full'; // 'quick' | 'low' | 'full'
   const got = await askModels(modelList(env.GEMINI_MODELS, AI_MODELS), {
     kind, budget: budgetFor(think),
     acquire: (model, force) => limiter(model).acquire(tokens, { kind, force }),
     // Kept with the model's counter, not in this isolate: on a quiet site almost every question meets a fresh isolate.
     bench: (model, what, ms) => { console.error('gemini-bench', model, what, ms); ctx.waitUntil(limiter(model).setBench(what, ms)); },
-    call: async (model, timeout, slot) => {
-      onCall();
+    call: async (model, timeout, slot, retry) => {
+      if (!retry) onCall(); // an overloaded model asked again did not answer (or bill) the first time
       // The call to Google goes out from a Durable Object pinned to North America: visitors in Vietnam are often
       // served from Cloudflare's Hong Kong edge, and Gemini rejects requests from there ("User location is not supported").
       const thinking = thinkingFor(model, think);
