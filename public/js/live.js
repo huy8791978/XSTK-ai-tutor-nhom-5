@@ -2,6 +2,7 @@
 // back as 24 kHz PCM and plays as it arrives, with the transcript of what it says. While the tutor speaks the
 // microphone is not sent (so speakers never interrupt the tutor); «Ngắt lời» stops the voice and gives the floor back.
 import { getLang } from './i18n.js';
+import { VISIT } from './api.js';
 import { getGender, claimMic } from './voice.js';
 
 export const canLive = () => typeof WebSocket !== 'undefined' && typeof AudioWorkletNode !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia);
@@ -91,7 +92,7 @@ export function liveSession({ mode = 'voice', mic = true, on }) {
       }
     }
     if (stopped) return;
-    const q = new URLSearchParams({ mode, gender: getGender(), lang: getLang() });
+    const q = new URLSearchParams({ mode, gender: getGender(), lang: getLang(), visit: VISIT });
     ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/live?${q}`);
     ws.onopen = () => { for (const m of early.splice(0)) send(m); };
     ws.onmessage = (e) => {

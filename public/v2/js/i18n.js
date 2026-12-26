@@ -728,6 +728,7 @@ const RULES = [
   [/^(\d+)\/(\d+) câu đúng · Độ khó (.+)\. Đã lưu vào hồ sơ\.$/, (m, a, b, s) => `${a}/${b} correct · ${DICT[s] || s}. Saved to your profile.`],
   [/^Bạn trả lời đúng (\d+)\/(\d+) câu\.$/, 'You answered $1/$2 correctly.'], [/^Đang soạn bộ (\d+) câu hỏi và lời giải…$/, 'Writing a set of $1 questions and explanations…'],
   [/^(\d+) câu · (\d+) giây mỗi câu\. Trong lúc đếm ngược bạn có thể đổi đáp án\.$/, '$1 questions · $2 seconds each. You can change your answer while the clock runs.'],
+  [/^Mạng bạn đang dùng đã hết lượt AI hôm nay\. Có lượt mới sau khoảng (\d+) giờ\.$/, 'Your network has used up today\'s AI requests. New ones in about $1 hours.'],
   [/^Nhập sai quá nhiều lần\. Thử lại sau (\d+) phút\.$/, 'Too many wrong tries. Try again in $1 minutes.'],
   [/^Cập nhật (.+)$/, 'Updated $1'], [/^(.+)\. Vui lòng thử lại sau (\d+) giây\.$/, (m, a, n) => `${a}. Please retry in ${n} seconds.`],
 ];

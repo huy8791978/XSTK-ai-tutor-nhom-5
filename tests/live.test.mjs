@@ -235,3 +235,15 @@ test('the confidence interval for the mean has a fixed model answer (consistent 
   assert.ok(sys('vi').includes('Ví dụ «khoảng ước lượng của trung bình»') && sys('vi').includes('Khi $n < 30$ và $\\sigma^2$ chưa biết, khoảng tin cậy là:'));
   assert.ok(sys('en').includes('Example «confidence interval for the mean»'));
 });
+
+test('a conversation ends at its maximum length even while the student keeps talking', async () => {
+  const { connect } = world({ a: 'ok' }), c = fakeSocket();
+  let ended = 0;
+  const r = new LiveRelay(c, { models: ['a'], benched: new Map(), connect, mode: 'voice', gender: 'female', lang: 'vi', maxMs: 30, idleMs: 1000, onEnd: () => ended++ });
+  await r.start();
+  const talk = setInterval(() => { if (!c.closed) c.push({ t: 'audio', d: 'AA==' }); }, 5);
+  await new Promise((f) => setTimeout(f, 60));
+  clearInterval(talk);
+  assert.ok(c.closed && fromClient(c).includes('idle')); // the page already ends quietly on «idle»
+  assert.equal(ended, 1);
+});

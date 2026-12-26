@@ -107,12 +107,12 @@ const parse = (data) => { try { return JSON.parse(typeof data === 'string' ? dat
 
 /**
  * One browser conversation. client: the browser socket. opts: { models, benched (Map), connect(model) → socket,
- * mode, gender, lang, now?, setupTimeout?, idleMs?, onEnd? }. Sockets are WebSocket-like: send, close, addEventListener.
+ * mode, gender, lang, now?, setupTimeout?, idleMs?, maxMs?, onEnd? }. Sockets are WebSocket-like: send, close, addEventListener.
  */
 export class LiveRelay {
   constructor(client, opts) {
     this.client = client;
-    this.o = { now: Date.now, setupTimeout: 10_000, idleMs: 5 * 60_000, ...opts };
+    this.o = { now: Date.now, setupTimeout: 10_000, idleMs: 5 * 60_000, maxMs: 20 * 60_000, ...opts };
     this.cfg = { mode: opts.mode, gender: opts.gender, lang: opts.lang };
     this.history = [];
     this.turn = { user: '', ai: '', done: true };
@@ -130,6 +130,8 @@ export class LiveRelay {
     this.client.addEventListener('close', () => this.end());
     this.client.addEventListener('error', () => this.end());
     this.touch();
+    // An open microphone keeps a conversation from ever being idle, and every minute is billed: end it anyway.
+    this.max = setTimeout(() => { this.toClient({ t: 'idle' }); this.end(4000, 'max'); }, this.o.maxMs);
     return this.open('start');
   }
 
@@ -261,6 +263,7 @@ export class LiveRelay {
     if (this.ended) return;
     this.ended = true;
     clearTimeout(this.idle);
+    clearTimeout(this.max);
     try { this.up?.close(1000); } catch { /* */ }
     try { this.client.close(code, reason); } catch { /* */ }
     this.o.onEnd?.();

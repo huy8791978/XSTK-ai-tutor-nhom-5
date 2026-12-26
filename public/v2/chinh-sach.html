@@ -27,7 +27,7 @@
 
   <div data-doc="vi">
   <h1>Chính sách dữ liệu</h1>
-  <p class="muted">Cập nhật lần cuối: 15/11/2026</p>
+  <p class="muted">Cập nhật lần cuối: 27/12/2026</p>
 
   <h2>1. Chúng tôi là ai</h2>
   <p>AI Classroom là gia sư AI môn Xác suất Thống kê do [ĐIỀN: tên nhóm / đơn vị] làm và vận hành. Đây là dự án phi lợi nhuận: miễn phí, không bán gì, không quảng cáo. Chúng tôi là bên kiểm soát dữ liệu cá nhân thu thập qua trang xstk-ai.nqhuyalt.workers.dev.</p>
@@ -50,7 +50,7 @@
       <tr><td>Bài viết, trả lời, tên hiển thị trên Diễn đàn</td><td>Khi bạn đăng bài</td><td>Để mọi người đọc và trao đổi</td><td>Công khai, ai cũng đọc được. Lưu trên Cloudflare tới khi bạn hoặc giảng viên kiểm duyệt xoá. Tên hiển thị không bắt buộc.</td></tr>
       <tr><td>Báo cáo bài vi phạm: lí do, ghi chú, và một mã băm (không đảo ngược được) tạo từ địa chỉ IP</td><td>Khi bạn bấm «Báo cáo bài vi phạm»</td><td>Để giảng viên kiểm duyệt xem xét; mã băm chỉ dùng để mỗi người báo cáo một bài một lần</td><td>Lưu trên Cloudflare, chỉ giảng viên kiểm duyệt xem được, tới khi giảng viên xử lí hoặc bài bị xoá.</td></tr>
       <tr><td>Hồ sơ học tập (điểm, lỗi sai, nhật kí), lịch ôn tập, cài đặt ngôn ngữ, giao diện sáng/tối, giọng, âm thanh</td><td>Khi bạn học</td><td>Thống kê lỗi sai, gợi ý lộ trình, nhắc ôn tập</td><td>Chỉ trên trình duyệt của bạn. Khi bạn bấm «AI phân tích», bảng thống kê (không có tên) được gửi tới Google Gemini; khi bạn ôn tập, các lỗi đã ghi của chủ đề đó được gửi để AI soạn bài ôn.</td></tr>
-      <tr><td>Địa chỉ IP, thời điểm truy cập</td><td>Mỗi lần trang gọi máy chủ</td><td>Chống lạm dụng (giới hạn số lượt mỗi phút), xử lý lỗi</td><td>Giới hạn lượt: chỉ trong bộ nhớ, tối đa 1 phút. Nhật kí lỗi: lưu trên Cloudflare 3 ngày rồi tự xoá.</td></tr>
+      <tr><td>Địa chỉ IP, thời điểm truy cập</td><td>Mỗi lần trang gọi máy chủ</td><td>Chống lạm dụng (giới hạn số lượt mỗi phút và mỗi ngày), xử lý lỗi</td><td>Giới hạn theo phút: chỉ trong bộ nhớ, xoá sau vài phút. Giới hạn theo ngày: lưu trên Cloudflare số lượt của mỗi mạng, ghi dưới một mã băm có khoá bí mật chứ không ghi địa chỉ IP; xoá khi có lượt gọi đầu tiên của ngày kế tiếp. Nhật kí lỗi: lưu trên Cloudflare 3 ngày rồi tự xoá.</td></tr>
     </tbody>
   </table></div>
   <p>Ảnh chụp bằng camera chỉ nằm trên máy bạn cho tới khi bạn bấm chấm hoặc gửi.</p>
@@ -97,7 +97,7 @@
 
   <div data-doc="en" lang="en" hidden>
   <h1>Data policy</h1>
-  <p class="muted">Last updated: 15/11/2026</p>
+  <p class="muted">Last updated: 27/12/2026</p>
 
   <h2>1. Who we are</h2>
   <p>AI Classroom is an AI tutor for Probability &amp; Statistics made and run by [FILL IN: group / organisation]. It is a non-profit project: free, nothing for sale, no advertising. We are the controller of the personal data collected through xstk-ai.nqhuyalt.workers.dev.</p>
@@ -120,7 +120,7 @@
       <tr><td>Forum posts, replies and display names</td><td>When you post</td><td>So everyone can read and discuss</td><td>Public: anyone can read them. Stored on Cloudflare until you or a moderating lecturer delete them. A display name is optional.</td></tr>
       <tr><td>Reports of violating posts: the reason, a note, and a one-way hash made from your IP address</td><td>When you press «Report this post»</td><td>So a moderating lecturer can review the post; the hash is only used so each person reports a post once</td><td>Stored on Cloudflare, visible only to moderating lecturers, until a lecturer handles it or the post is deleted.</td></tr>
       <tr><td>Learning profile (scores, mistakes, log), review schedule, language, light/dark theme, voice and sound settings</td><td>While you study</td><td>Mistake statistics, study plan suggestions, review reminders</td><td>Only in your browser. When you press «AI analysis», the statistics table (no names) is sent to Google Gemini; when you review a topic, the mistakes logged for it are sent so the AI can write the review.</td></tr>
-      <tr><td>IP address and time of access</td><td>Every time the page calls our server</td><td>Preventing abuse (a per-minute limit) and fixing errors</td><td>Rate limiting: in memory only, at most 1 minute. Error logs: kept on Cloudflare for 3 days, then deleted automatically.</td></tr>
+      <tr><td>IP address and time of access</td><td>Every time the page calls our server</td><td>Preventing abuse (a per-minute and a daily limit) and fixing errors</td><td>Per-minute limit: in memory only, deleted after a few minutes. Daily limit: the number of requests from each network is stored on Cloudflare under a hash made with a secret key, not under the IP address; it is deleted at the first request of the next day. Error logs: kept on Cloudflare for 3 days, then deleted automatically.</td></tr>
     </tbody>
   </table></div>
   <p>Photos taken with the camera stay on your device until you press grade or send.</p>

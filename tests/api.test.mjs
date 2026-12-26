@@ -18,3 +18,13 @@ test('ai() still reports a lost connection as a network error', async () => {
   globalThis.fetch = () => Promise.reject(new TypeError('Failed to fetch'));
   await assert.rejects(ai('x'), /Mất kết nối mạng/);
 });
+
+test('every page tells the Worker which visit it is, so classmates on one Wi-Fi are counted apart', async () => {
+  const { readFile } = await import('node:fs/promises');
+  for (const base of ['../public/js/', '../public/v2/js/']) {
+    const { VISIT } = await import(`${base}api.js`);
+    assert.match(VISIT, /^[\w-]{8,40}$/);
+    for (const f of ['api.js', 'voice.js', 'views/forum.js']) assert.match(await readFile(new URL(base + f, import.meta.url), 'utf8'), /'x-visit': VISIT/, base + f);
+    assert.match(await readFile(new URL(`${base}live.js`, import.meta.url), 'utf8'), /visit: VISIT/);
+  }
+});

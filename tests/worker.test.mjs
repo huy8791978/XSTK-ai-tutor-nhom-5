@@ -286,8 +286,8 @@ test('wrongLanguage spots a Vietnamese reply in English mode and an English repl
   assert.equal(wrongLanguage({ score: 7, reply: 'OK' }, 'vi'), false); // too short to judge
 });
 
-test('model fallback: strongest first, benched models skipped, all-benched still tries', async () => {
-  const { modelList, benchFor, usable, AI_MODELS } = await import('../worker/models.js');
+test('model list: strongest first; how long each failure benches a model', async () => {
+  const { modelList, benchFor, AI_MODELS } = await import('../worker/models.js');
   const list = modelList(undefined, AI_MODELS);
   assert.equal(list[0], 'gemini-3.8-flash');
   assert.deepEqual(modelList(' a , b ,,c', 'x'), ['a', 'b', 'c']);
@@ -295,9 +295,98 @@ test('model fallback: strongest first, benched models skipped, all-benched still
   assert.equal(benchFor(404), 600_000);
   assert.equal(benchFor(503), 0);
   assert.equal(benchFor(400), 0);
-  const benched = new Map([['a', 2000], ['b', 500]]);
-  assert.deepEqual(usable(['a', 'b', 'c'], benched, 1000), ['b', 'c']);
-  assert.deepEqual(usable(['a'], benched, 1000), ['a']);
+  assert.ok(benchFor(0) > 0, 'a model that timed out is not waited for again by the next request');
+});
+
+/** askModels with fake models: { name: { ms, status } | { busy } | { benched } }; records the calls and the benches. */
+async function ask(models, budget = {}) {
+  const { askModels } = await import('../worker/models.js');
+  const calls = [], benches = [];
+  const got = await askModels(Object.keys(models), {
+    kind: 'low', budget: { call: 200, hedge: 20, until: 150, total: 300, ...budget },
+    acquire: async (m, force) => (models[m].busy ? { ok: false, reason: 'rpm', retryAfter: 9 } : models[m].benched && !force ? { ok: false, reason: 'bench' } : { ok: true, t: 1 }),
+    call: async (m, limit) => { calls.push(m); const { ms = 0, status = 200 } = models[m]; await new Promise((r) => setTimeout(r, Math.min(ms, limit))); return ms > limit ? { status: 0, data: {} } : { status, data: { from: m } }; },
+    bench: (m, kind) => benches.push(`${m}:${kind}`),
+  });
+  return { ...got, calls, benches };
+}
+
+test('askModels: a quick strongest model answers alone', async () => {
+  const r = await ask({ a: { ms: 2 }, b: {} });
+  assert.deepEqual([r.ok, r.model, r.calls, r.benches], [true, 'a', ['a'], []]);
+});
+
+test('askModels: a stuck model is overtaken by the next one and benched for this kind of task', async () => {
+  const start = Date.now(), r = await ask({ a: { ms: 5000 }, b: { ms: 2 } });
+  assert.deepEqual([r.ok, r.model, r.data.from, r.calls, r.benches], [true, 'b', 'b', ['a', 'b'], ['a:low']]);
+  assert.ok(Date.now() - start < 150, 'the student does not wait for the stuck model to time out');
+});
+
+test('askModels: a slow model that still wins the race is used and not benched', async () => {
+  const r = await ask({ a: { ms: 40 }, b: { ms: 5000 } });
+  assert.deepEqual([r.model, r.calls, r.benches], ['a', ['a', 'b'], []]);
+});
+
+test('askModels: failures move on at once; out-of-quota models are skipped; benched ones are tried last', async () => {
+  const r = await ask({ a: { benched: true }, b: { status: 429 }, c: { busy: true }, d: { status: 503 } }, { hedge: 100 });
+  assert.deepEqual([r.ok, r.model, r.calls, r.benches], [true, 'a', ['b', 'd', 'a'], ['b:all']]);
+});
+
+test('askModels: every model failing ends in an error, with the wait when all are only busy', async () => {
+  const bad = await ask({ a: { status: 500 }, b: { status: 400 } });
+  assert.deepEqual([bad.ok, bad.lastStatus], [false, 400]);
+  const busy = await ask({ a: { busy: true }, b: { busy: true } });
+  assert.deepEqual([busy.ok, busy.lastStatus, busy.wait, busy.calls], [false, 0, 9, []]);
+});
+
+test('askModels: never more than three calls at once, and all of them end before the total', async () => {
+  const start = Date.now(), r = await ask({ a: { ms: 9e3 }, b: { ms: 9e3 }, c: { ms: 9e3 }, d: { ms: 9e3 } }, { until: 70 });
+  assert.deepEqual([r.ok, r.calls], [false, ['a', 'b', 'c']]);
+  assert.ok(Date.now() - start < 450);
+});
+
+test('visitors: a class on one Wi-Fi is not one person, and one person cannot take the whole network share', async () => {
+  const { admitVisitor } = await import('../worker/limits.js');
+  const book = new Map(), now = Date.UTC(2026, 11, 27, 3), cap = { perPerson: 6, perNetwork: 50, perNetworkDay: 100, days: { day: '', n: {} }, dayKey: 'k' };
+  const hit = (id, t = now) => admitVisitor(book, { ip: '1.2.3.4', id, now: t, ...cap });
+  for (let i = 0; i < 30; i++) assert.ok(hit(`student-${i}`).ok, `student ${i}`);
+  for (let i = 0; i < 5; i++) assert.ok(hit('student-0').ok);
+  const r = hit('student-0', now + 10_000);
+  assert.deepEqual([r.ok, r.reason, r.retryAfter], [false, 'person', 50]);
+  for (let i = 0; i < 15; i++) assert.ok(hit(`classmate-${i}`).ok);
+  assert.equal(hit('one-more').reason, 'network');
+  assert.ok(admitVisitor(book, { ip: '5.6.7.8', id: 'student-0', now, ...cap, dayKey: 'other' }).ok, 'another network is not affected');
+  for (let i = 0; i < 50; i++) assert.ok(hit(`afternoon-${i}`, now + 61_000).ok);
+  book.clear(); // the Durable Object slept and lost its memory: the stored day count still holds
+  const day = hit('fresh-id', now + 200_000);
+  assert.deepEqual([day.ok, day.reason], [false, 'day']);
+  assert.ok(hit('fresh-id', now + 86_400_000).ok, 'a new day starts again');
+});
+
+test('visitors: the day limit counts model calls, so a question that needed three uses three', async () => {
+  const { admitVisitor, chargeDay } = await import('../worker/limits.js');
+  const days = { day: '', n: {} }, now = Date.UTC(2026, 11, 27, 3);
+  const ask = (t = now) => admitVisitor(new Map(), { ip: '1.2.3.4', id: 'student-1', now: t, perPerson: 6, perNetwork: 50, perNetworkDay: 4, days, dayKey: 'k' });
+  assert.ok(ask().ok);
+  chargeDay(days, 'k', now); chargeDay(days, 'k', now); // two more models were asked for it
+  assert.ok(ask().ok);
+  assert.equal(ask().reason, 'day');
+  chargeDay(days, 'k', now + 86_400_000); // a late call after midnight counts for the new day only
+  assert.deepEqual(days.n, { k: 1 });
+});
+
+test('visitors: without an id the whole network counts as one person (scripts, old pages)', async () => {
+  const { admitVisitor } = await import('../worker/limits.js');
+  const book = new Map(), hit = (id) => admitVisitor(book, { ip: '1.2.3.4', id, now: 1e12, perPerson: 2, perNetwork: 50 });
+  assert.deepEqual([hit(undefined).ok, hit('<bad id>').ok, hit('').ok], [true, true, false]);
+});
+
+test('visitors: IPv6 addresses of one /64 are one network', async () => {
+  const { network } = await import('../worker/limits.js');
+  assert.equal(network('2001:db8:1:2:aaaa::1'), network('2001:0db8:0001:0002:ffff:1:2:3'));
+  assert.equal(network('2001:db8::1'), '2001:db8:0:0');
+  assert.ok(network('2001:db8:1:3::1') !== network('2001:db8:1:2::1'));
+  assert.equal(network('1.2.3.4'), '1.2.3.4');
 });
 
 test('moderator token: signed with the password, expires, cannot be forged', async () => {
@@ -443,15 +532,10 @@ test('light tasks cut a slow model early and fall back; heavy tasks get the long
   const light = budgetFor('low'), heavy = budgetFor(undefined);
   assert.ok(light.call <= 60_000 && light.until >= light.call, 'a 2-minute stall on a small task moves to the next model');
   assert.ok(heavy.call >= 120_000, 'a whole lesson or game set has time to finish');
-  for (const b of [light, heavy]) assert.ok(b.until + b.call + 5_000 <= AI_TIMEOUT_MS);
+  assert.ok(light.hedge <= 15_000, 'a stuck model does not hold a small task for half a minute');
+  assert.ok(heavy.hedge < heavy.until, 'a stuck model still leaves time for another one to write a whole lesson');
+  for (const b of [light, heavy]) assert.ok(b.total + 5_000 <= AI_TIMEOUT_MS && b.until < b.total);
   for (const task of ['reflect', 'explain']) assert.equal(buildRequest(task, { answer: 'a', question: 'q', options: [] }).think, 'low', task);
-});
-
-test('the Worker gives up on Gemini before the browser gives up on the Worker', async () => {
-  const { CALL_TIMEOUT_MS, TRY_UNTIL_MS } = await import('../worker/models.js');
-  const { AI_TIMEOUT_MS } = await import('../public/js/api.js');
-  assert.ok(CALL_TIMEOUT_MS >= 45_000, 'a long exercise set still has time to finish');
-  assert.ok(TRY_UNTIL_MS + CALL_TIMEOUT_MS + 5_000 <= AI_TIMEOUT_MS, 'the last model tried still answers in time');
 });
 
 test('the model mean interval uses s, not σ, when σ² is unknown and n ≥ 30', () => {

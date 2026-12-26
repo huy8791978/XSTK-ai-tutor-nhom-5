@@ -35,6 +35,42 @@ export function settle(state, { t, actual }) {
   return { ...state, window: state.window.map((e) => (e.t === t ? { ...e, tokens: actual } : e)) };
 }
 
+/** One network: an IPv4 address, or the /64 of an IPv6 one (every home gets a whole /64, so a single address means nothing). */
+export function network(ip) {
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.split('::').map((s) => (s ? s.split(':') : []));
+  const full = tail ? [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail] : head;
+  return full.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':');
+}
+
+/** One visitor: the network plus the page's own random id. Without a valid id, everyone on the network shares one. */
+export const visitorKey = (ip, id) => `${network(ip)} ${/^[\w-]{8,40}$/.test(id ?? '') ? id : ''}`;
+
+/** One more model call by a network today. days: { day, n: { dayKey: count } }, changed in place. */
+export function chargeDay(days, dayKey, now) {
+  if (days.day !== pacificDay(now)) Object.assign(days, { day: pacificDay(now), n: {} });
+  days.n[dayKey] = (days.n[dayKey] || 0) + 1;
+}
+
+/**
+ * Speed limit per visitor. A class behind one Wi-Fi shares one IP, so each page is counted by its id; ids are free to
+ * make up, so the network as a whole has its own (higher) limit per minute and per day.
+ * book: Map visitor → times in the last minute (memory only). days: see chargeDay; the caller stores it, or a pause of a minute or two (the Durable Object sleeps) would give the network a new day's share.
+ */
+export function admitVisitor(book, { ip, id, now, perPerson, perNetwork, perNetworkDay, days, dayKey }) {
+  const net = network(ip), me = visitorKey(ip, id);
+  const recent = (key) => (book.get(key) || []).filter((t) => now - t < 60_000);
+  const all = recent(net), mine = recent(me);
+  if (days?.day === pacificDay(now) && days.n[dayKey] >= perNetworkDay) return { ok: false, reason: 'day', retryAfter: secondsToPacificMidnight(now) };
+  const reason = mine.length >= perPerson ? 'person' : all.length >= perNetwork ? 'network' : null;
+  if (reason) return { ok: false, reason, retryAfter: Math.ceil(((reason === 'person' ? mine : all)[0] + 60_000 - now) / 1000) };
+  for (const [k, times] of book) if (now - times.at(-1) >= 60_000) book.delete(k);
+  book.set(net, [...all, now]);
+  book.set(me, [...mine, now]);
+  if (days) chargeDay(days, dayKey, now);
+  return { ok: true, retryAfter: 0 };
+}
+
 function secondsToPacificMidnight(now) {
   const p = new Date(new Date(now).toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }));
   const midnight = new Date(p); midnight.setHours(24, 0, 0, 0);

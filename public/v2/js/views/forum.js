@@ -1,6 +1,7 @@
 // Forum: students discuss XSTK. Threads + replies stored on the server (Durable Object); math via the formula editor.
 import { h, rich, run, toast } from '../ui.js';
 import { mathField } from '../mathinput.js';
+import { VISIT } from '../api.js';
 import { isMod, modToken, setMod, clearMod } from '../role.js';
 
 export const meta = { title: 'Diễn đàn XSTK', lede: 'Nơi người học trao đổi về Xác suất Thống kê: đặt câu hỏi, chia sẻ cách giải, thảo luận đề thi.\nHãy lịch sự và không đăng thông tin cá nhân.' };
@@ -15,7 +16,7 @@ const when = (t) => new Date(t).toLocaleString('vi-VN', { day: '2-digit', month:
 export async function api(path, body) {
   let res;
   try {
-    res = await fetch(`/api/forum${path}`, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+    res = await fetch(`/api/forum${path}`, body ? { method: 'POST', headers: { 'content-type': 'application/json', 'x-visit': VISIT }, body: JSON.stringify(body) } : {});
   } catch { throw new Error('Mất kết nối mạng. Thử lại sau.'); }
   const d = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(d.error || `Máy chủ lỗi (${res.status}).`), { modExpired: d.modExpired });

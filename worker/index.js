@@ -1,23 +1,31 @@
 import { DurableObject } from 'cloudflare:workers';
-import { admit, settle, estimateTokens } from './limits.js';
+import { admit, admitVisitor, chargeDay, network, visitorKey, settle, estimateTokens } from './limits.js';
 import { buildRequest, extractJson, wrongLanguage, LANGUAGE_RETRY, proseLeaves } from './prompts.js';
 import { validatePost, validateReport, FORUM_TOPICS, signMod, verifyMod, sameText, MOD_TTL } from './forum.js';
 import { buildTts, ttsAudio } from './tts.js';
-import { modelList, benchFor, usable, thinkingFor, AI_MODELS, TTS_MODELS, CALL_TIMEOUT_MS, budgetFor } from './models.js';
+import { modelList, benchFor, askModels, thinkingFor, AI_MODELS, TTS_MODELS, CALL_TIMEOUT_MS, budgetFor } from './models.js';
 import { LiveRelay, orderLive, LIVE_MODELS, LIVE_URL } from './live.js';
 export { VoiceHub } from './voice.js';
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
 
+/** Who is asking: the IP and the random id the open page made up (public/js/api.js VISIT; the voice socket sends it in the URL). */
+const visitor = (request) => ({
+  ip: request.headers.get('cf-connecting-ip') || 'unknown',
+  id: request.headers.get('x-visit') || new URL(request.url).searchParams.get('visit') || '',
+});
+// How long each model took, for the browser's network panel: the only way to see which one is slow without the logs.
+const timing = (tried) => ({ 'server-timing': tried.map((x) => `${x.model};dur=${x.ms};desc="${x.status}"`).join(', ') });
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
 
-    // Only our own pages may call the API.
-    const origin = request.headers.get('origin');
-    if (origin && new URL(origin).host !== url.host) return json({ error: 'Nguồn không hợp lệ.' }, 403);
+    // Only our own pages may call the API. Browsers always send Origin with a POST or a WebSocket, so without one it is a script.
+    const origin = request.headers.get('origin'), needed = request.method !== 'GET' || request.headers.has('upgrade');
+    if (origin ? origin.replace(/^https?:\/\//, '') !== url.host : needed) return json({ error: 'Nguồn không hợp lệ.' }, 403);
     if (url.pathname.startsWith('/api/forum')) return forum(request, env, url);
     // Bản /v2/ voice rooms: signaling only (worker/voice.js); the audio itself goes browser to browser.
     if (url.pathname === '/api/voice' || url.pathname === '/api/voice/rooms') return env.VOICE.get(env.VOICE.idFromName('global')).fetch(request);
@@ -44,15 +52,23 @@ export default {
 
     // Reserve a typical reply size, not the maximum; settle() corrects it with Gemini's real count.
     const tokens = estimateTokens(req.promptChars, req.fileCount, 3000);
-    const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-    // Per-visitor speed limit only; the shared quota is counted per model, so one exhausted model never blocks the others.
-    const mine = await env.LIMITER.get(env.LIMITER.idFromName('global')).acquire(ip, 0, false, { rpm: 1e9, tpm: 1e15, rpd: 1e9 });
+    // Per-visitor limits only; the shared quota is counted per model, so one exhausted model never blocks the others.
+    const who = visitor(request), visitors = env.LIMITER.get(env.LIMITER.idFromName('global'));
+    const mine = await visitors.visit(who, {
+      perPerson: env.LIMIT_PER_PERSON_RPM ?? 6, perNetwork: env.LIMIT_PER_IP_RPM ?? 50, perNetworkDay: env.LIMIT_PER_IP_RPD ?? 1200,
+    });
+    // No retryAfter here: a button counting down for hours helps nobody.
+    if (mine.reason === 'day') return json({ error: `Mạng bạn đang dùng đã hết lượt AI hôm nay. Có lượt mới sau khoảng ${Math.ceil(mine.retryAfter / 3600)} giờ.`, reason: 'day' }, 429, { 'retry-after': String(mine.retryAfter) });
     if (!mine.ok) return json({ error: `Bạn gửi quá nhanh. Vui lòng thử lại sau ${mine.retryAfter} giây.`, retryAfter: mine.retryAfter, reason: 'ip' }, 429, { 'retry-after': String(mine.retryAfter) });
+
+    // The day limit is about cost: visit() counted one model call, every further one for this question is added here.
+    let calls = 0;
+    const onCall = () => { if (calls++) ctx.waitUntil(visitors.charge(who.ip)); };
 
     // One automatic retry for an unreadable/cut-off reply or a reply in the wrong language.
     let failure, firstData;
     for (let attempt = 0; attempt < 2; attempt++) {
-      const got = await callModels(env, ctx, req.body, tokens, req.think);
+      const got = await callModels(env, ctx, req.body, tokens, req.think, onCall);
       if (!got.ok) { failure = got.response; break; }
       const cand = got.data.candidates?.[0];
       const text = (cand?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');
@@ -66,14 +82,14 @@ export default {
           firstData = data;
           continue;
         }
-        return json({ data: await inLanguage(env, ctx, task, data, lang) });
+        return json({ data: await inLanguage(env, ctx, task, data, lang, onCall) }, 200, timing(got.tried));
       } catch (e) {
         // Log the parser's reason only: the reply itself may quote a student's work (personal data), and logs are kept.
         console.error('unparsable', got.model, task, cand?.finishReason, e.detail, `len=${text.length}`);
         failure = json({ error: 'AI trả về nội dung không đọc được. Bấm thử lại.' }, 502);
       }
     }
-    if (firstData) return json({ data: await inLanguage(env, ctx, task, firstData, lang) }); // the first answer beats an error
+    if (firstData) return json({ data: await inLanguage(env, ctx, task, firstData, lang, onCall) }); // the first answer beats an error
     return failure || json({ error: 'AI tạm thời không phản hồi được. Thử lại sau.' }, 502);
   },
 };
@@ -82,7 +98,7 @@ export default {
  * Last resort for a reply still in the wrong language after the retry: translate its prose strings (formulas and
  * markdown kept) with the translate task, in batches. If that fails too, the reply is returned as it is.
  */
-async function inLanguage(env, ctx, task, data, lang) {
+async function inLanguage(env, ctx, task, data, lang, onCall) {
   if (task === 'translate' || task === 'ocr' || !wrongLanguage(data, lang)) return data;
   const leaves = proseLeaves(data);
   const batches = [[]];
@@ -95,7 +111,7 @@ async function inLanguage(env, ctx, task, data, lang) {
   try {
     for (const batch of batches.filter((b) => b.length)) {
       const req = buildRequest('translate', { items: batch.map((l) => l.text), to: lang, lang });
-      const got = await callModels(env, ctx, req.body, estimateTokens(req.promptChars, 0, 3000), req.think);
+      const got = await callModels(env, ctx, req.body, estimateTokens(req.promptChars, 0, 3000), req.think, onCall);
       if (!got.ok) return data;
       const text = (got.data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');
       const items = extractJson(text).items;
@@ -107,68 +123,89 @@ async function inLanguage(env, ctx, task, data, lang) {
 }
 
 /**
- * Ask the strongest model that can answer now. A model that is out of quota (ours or Google's), unavailable or
- * erroring is skipped silently and the next, weaker one answers instead; the student only sees an error when
- * every model has failed. Returns { ok, data, model } or { ok: false, response }.
+ * Ask the strongest model that can answer now. A model that is out of quota (ours or Google's), unavailable, erroring
+ * or stuck is passed over silently and the next, weaker one answers instead (askModels); the student only sees an
+ * error when every model has failed. Returns { ok, data, model, tried } or { ok: false, response }.
  */
-async function callModels(env, ctx, body, tokens, think) {
-  let wait = Infinity, lastStatus = 0;
-  const start = Date.now(), budget = budgetFor(think);
-  for (const model of usable(modelList(env.GEMINI_MODELS, AI_MODELS), aiBenched, Date.now())) {
-    if (Date.now() - start > budget.until) break; // no time left for another model before the browser gives up
-    const limiter = env.LIMITER.get(env.LIMITER.idFromName(`model:${model}`));
-    const slot = await limiter.acquire('-', tokens, true);
-    if (!slot.ok) { wait = Math.min(wait, slot.retryAfter); continue; } // our cap for this model: try the next one
-    // The call to Google goes out from a Durable Object pinned to North America: visitors in Vietnam are often
-    // served from Cloudflare's Hong Kong edge, and Gemini rejects requests from there ("User location is not supported").
-    const thinking = thinkingFor(model, think);
-    let res = await gateway(env).generate(model, thinking ? { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: thinking } } : body, budget.call);
-    // A model that rejects the thinking setting still answers, at its default speed.
-    if (res.status === 400 && thinking) res = await gateway(env).generate(model, body, budget.call);
-    const actual = res.data?.usageMetadata?.totalTokenCount;
-    if (actual) ctx.waitUntil(limiter.settle(slot.t, actual));
-    if (res.status >= 200 && res.status < 300) return { ok: true, data: res.data, model };
-    console.error('gemini', model, res.status, res.data?.error?.message);
-    lastStatus = res.status || 599; // 0 = network error
-    const bench = benchFor(res.status);
-    if (bench) aiBenched.set(model, Date.now() + bench);
-  }
-  if (lastStatus === 400) return { ok: false, response: json({ error: 'AI không xử lí được yêu cầu này (tệp hoặc nội dung không hợp lệ).' }, 400) };
+async function callModels(env, ctx, body, tokens, think, onCall) {
+  const limiter = (model) => env.LIMITER.get(env.LIMITER.idFromName(`model:${model}`)), kind = think || 'full';
+  const got = await askModels(modelList(env.GEMINI_MODELS, AI_MODELS), {
+    kind, budget: budgetFor(think),
+    acquire: (model, force) => limiter(model).acquire(tokens, { kind, force }),
+    // Kept with the model's counter, not in this isolate: on a quiet site almost every question meets a fresh isolate.
+    bench: (model, what, ms) => { console.error('gemini-bench', model, what, ms); ctx.waitUntil(limiter(model).setBench(what, ms)); },
+    call: async (model, timeout, slot) => {
+      onCall();
+      // The call to Google goes out from a Durable Object pinned to North America: visitors in Vietnam are often
+      // served from Cloudflare's Hong Kong edge, and Gemini rejects requests from there ("User location is not supported").
+      const thinking = thinkingFor(model, think);
+      let res = await gateway(env).generate(model, thinking ? { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: thinking } } : body, timeout);
+      // A model that rejects the thinking setting still answers, at its default speed.
+      if (res.status === 400 && thinking) res = await gateway(env).generate(model, body, timeout);
+      const actual = res.data?.usageMetadata?.totalTokenCount;
+      if (actual) ctx.waitUntil(limiter(model).settle(slot.t, actual));
+      if (res.status !== 200) console.error('gemini', model, res.status, res.data?.error?.message);
+      return res;
+    },
+  });
+  if (got.ok) return got;
+  const { wait, lastStatus } = got;
+  if (lastStatus === 400) return { ok: false, response: json({ error: 'AI không xử lí được yêu cầu này (tệp hoặc nội dung không hợp lệ).' }, 400, timing(got.tried)) };
   if (Number.isFinite(wait) && !lastStatus) {
     return { ok: false, response: json({ error: `Hệ thống đang nhiều người dùng. Vui lòng thử lại sau ${wait} giây.`, retryAfter: wait, reason: 'busy' }, 429, { 'retry-after': String(wait) }) };
   }
-  return { ok: false, response: json({ error: 'AI tạm thời không phản hồi được. Vui lòng thử lại sau ít phút.', retryAfter: 30, reason: 'upstream' }, 503) };
+  return { ok: false, response: json({ error: 'AI tạm thời không phản hồi được. Vui lòng thử lại sau ít phút.', retryAfter: 30, reason: 'upstream' }, 503, timing(got.tried)) };
 }
-const aiBenched = new Map(); // model → time it may be tried again (per Worker isolate; best effort)
 
 /** One global instance: every request across all visitors passes through it, so RPM/TPM/RPD are exact. */
 export class Limiter extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.ips = new Map();
+    this.visitors = new Map();
     ctx.blockConcurrencyWhile(async () => {
       this.s = (await ctx.storage.get('s')) ?? { window: [], day: '', dayCount: 0 };
+      this.bench = (await ctx.storage.get('bench')) ?? {};
+      this.days = (await ctx.storage.get('days')) ?? { day: '', n: {} };
     });
   }
 
-  /** limits overrides { perIp, rpm, tpm, rpd } (the TTS counter uses its own, smaller quota). */
-  async acquire(ip, tokens, retry = false, limits = {}) {
-    const now = Date.now();
-    const perIp = Number(limits.perIp ?? this.env.LIMIT_PER_IP_RPM ?? 6);
-    const mine = (this.ips.get(ip) || []).filter((t) => now - t < 60_000);
-    if (!retry && mine.length >= perIp) return { ok: false, reason: 'ip', retryAfter: Math.ceil((mine[0] + 60_000 - now) / 1000) };
+  /** Per-visitor limits. who: { ip, id }; limits: { perPerson, perNetwork, perNetworkDay } (see admitVisitor). */
+  async visit(who, limits) {
+    const n = Object.fromEntries(Object.entries(limits).map(([k, v]) => [k, Number(v)]));
+    const dayKey = await this.dayKey(who.ip);
+    const r = admitVisitor(this.visitors, { ...who, now: Date.now(), ...n, days: this.days, dayKey });
+    if (r.ok) await this.ctx.storage.put('days', this.days);
+    return r;
+  }
 
+  /** One more model call for a question visit() already let in. */
+  async charge(ip) {
+    chargeDay(this.days, await this.dayKey(ip), Date.now());
+    await this.ctx.storage.put('days', this.days);
+  }
+
+  /** The day counts are stored until the day ends, so under a keyed hash: the IP itself is never written down. */
+  async dayKey(ip) { return (await sha(`${this.env.GEMINI_API_KEY}:${network(ip)}`)).slice(0, 16); }
+
+  /** A place in this counter's quota. limits: { rpm, tpm, rpd } overrides (TTS has its own, smaller quota);
+   *  kind + force: the benches of this model (setBench), and whether to ignore them. */
+  async acquire(tokens, { kind, force, ...limits } = {}) {
+    const now = Date.now();
+    if (!force && Math.max(this.bench.all || 0, this.bench[kind] || 0) > now) return { ok: false, reason: 'bench' };
     const r = admit(this.s, {
       now, tokens,
       rpm: Number(limits.rpm ?? this.env.LIMIT_RPM ?? 15), tpm: Number(limits.tpm ?? this.env.LIMIT_TPM ?? 250000), rpd: Number(limits.rpd ?? this.env.LIMIT_RPD ?? 1000),
     });
     this.s = r.state;
     if (!r.ok) return { ok: false, reason: r.reason, retryAfter: r.retryAfter };
-
-    if (this.ips.size > 5000) this.ips.clear(); // bound memory; per-IP windows are only 60s anyway
-    this.ips.set(ip, [...mine, now]);
     await this.ctx.storage.put('s', this.s);
     return { ok: true, t: now };
+  }
+
+  /** Skip this model for a while: kind 'all', or one kind of task ('low' | 'full') it was too slow for. */
+  async setBench(kind, ms) {
+    this.bench = { ...this.bench, [kind]: Date.now() + ms };
+    await this.ctx.storage.put('bench', this.bench);
   }
 
   async settle(t, actual) {
@@ -183,18 +220,23 @@ export class Limiter extends DurableObject {
   async fetch(request) {
     const url = new URL(request.url);
     if (url.pathname !== '/api/live' || request.headers.get('upgrade')?.toLowerCase() !== 'websocket') return new Response('Not found', { status: 404 });
-    const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-    this.liveIps ??= new Map();
-    const mine = this.liveIps.get(ip) || 0, total = [...this.liveIps.values()].reduce((a, b) => a + b, 0);
+    const { ip, id } = visitor(request), net = network(ip), me = visitorKey(ip, id);
+    this.live ??= new Set(); // open conversations: { net, me }
+    const today = await this.visit({ ip, id }, { perPerson: 6, perNetwork: 30, perNetworkDay: this.env.LIVE_PER_IP_RPD ?? 150 });
+    const count = (test) => [...this.live].filter(test).length;
     const [client, server] = Object.values(new WebSocketPair());
     server.accept();
-    // Too many open conversations: tell the page (it falls back to the ordinary voice mode) instead of failing.
-    if (mine >= Number(this.env.LIVE_PER_IP ?? 2) || total >= Number(this.env.LIVE_MAX_SESSIONS ?? 30)) {
+    // Too many open conversations (or too many today from one network): tell the page, which falls back to the
+    // ordinary voice mode, instead of failing.
+    if (count((s) => s.me === me) >= Number(this.env.LIVE_PER_PERSON ?? 2) || count((s) => s.net === net) >= Number(this.env.LIVE_PER_IP ?? 15)
+      || this.live.size >= Number(this.env.LIVE_MAX_SESSIONS ?? 30)
+      || !today.ok) {
       server.send(JSON.stringify({ t: 'unavailable', reason: 'busy' }));
       server.close(1013, 'busy');
       return new Response(null, { status: 101, webSocket: client });
     }
-    this.liveIps.set(ip, mine + 1);
+    const session = { net, me };
+    this.live.add(session);
     const q = url.searchParams;
     const relay = new LiveRelay(server, {
       models: await this.liveModels(),
@@ -203,7 +245,8 @@ export class Limiter extends DurableObject {
       mode: q.get('mode') === 'formula' ? 'formula' : 'voice',
       gender: q.get('gender') === 'male' ? 'male' : 'female',
       lang: q.get('lang') === 'en' ? 'en' : 'vi',
-      onEnd: () => { const n = (this.liveIps.get(ip) || 1) - 1; if (n > 0) this.liveIps.set(ip, n); else this.liveIps.delete(ip); },
+      maxMs: Number(this.env.LIVE_MAX_MINUTES ?? 20) * 60_000,
+      onEnd: () => this.live.delete(session),
     });
     relay.start();
     return new Response(null, { status: 101, webSocket: client });
@@ -266,10 +309,10 @@ async function tts(request, env) {
   try { body = buildTts(await request.json()); } catch (e) { return json({ error: e.message }, 400); }
 
   const counter = env.LIMITER.get(env.LIMITER.idFromName('tts'));
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-  const slot = await counter.acquire(ip, 1, false, {
-    perIp: env.LIMIT_TTS_PER_IP_RPM ?? 6, rpm: env.LIMIT_TTS_RPM ?? 10, rpd: env.LIMIT_TTS_RPD ?? 100, tpm: 1e9,
+  const mine = await counter.visit(visitor(request), {
+    perPerson: env.LIMIT_TTS_PER_PERSON_RPM ?? 6, perNetwork: env.LIMIT_TTS_PER_IP_RPM ?? 25, perNetworkDay: env.LIMIT_TTS_PER_IP_RPD ?? 200,
   });
+  const slot = mine.ok ? await counter.acquire(1, { rpm: env.LIMIT_TTS_RPM ?? 10, rpd: env.LIMIT_TTS_RPD ?? 100, tpm: 1e9 }) : mine;
   if (!slot.ok) return json({ error: 'Hết lượt đọc giọng AI, dùng giọng của máy.', retryAfter: slot.retryAfter }, 429);
 
   // Newest model first; each has its own Google quota. A model that is out of quota (429) or unavailable
@@ -306,7 +349,7 @@ const ttsBenched = new Map(); // model → time it may be tried again (per Worke
  *  POST /api/forum/dismiss {id,mod}                  moderator: close a report without deleting the post */
 async function forum(request, env, url) {
   const db = env.FORUM.get(env.FORUM.idFromName('global'));
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  const who = visitor(request), { ip } = who;
   const [, , , id, action] = url.pathname.split('/');
   try {
     if (request.method === 'GET') {
@@ -324,7 +367,7 @@ async function forum(request, env, url) {
       const exp = Date.now() + MOD_TTL;
       return json({ token: await signMod(env.MODERATOR_PASSWORD, exp), exp });
     }
-    if (id === 'report') return json(await db.report(body, ip));
+    if (id === 'report') return json(await db.report(body, who));
     if (id === 'reports' || id === 'dismiss') {
       if (!(await verifyMod(env.MODERATOR_PASSWORD, body.mod))) return json({ error: 'Phiên giảng viên đã hết hạn. Hãy nhập lại mật khẩu.', modExpired: true }, 403);
       return json(id === 'reports' ? { reports: await db.reports() } : await db.dismiss(body.id));
@@ -334,8 +377,8 @@ async function forum(request, env, url) {
       if (body.mod && !mod) return json({ error: 'Phiên giảng viên đã hết hạn. Hãy nhập lại mật khẩu.', modExpired: true }, 403);
       return json(await db.remove(body.kind, body.id, body.token, mod));
     }
-    if (id && action === 'reply') return json(await db.reply(id, body, ip));
-    if (!id) return json(await db.create(body, ip));
+    if (id && action === 'reply') return json(await db.reply(id, body, who));
+    if (!id) return json(await db.create(body, who));
     return json({ error: 'Không tìm thấy.' }, 404);
   } catch (e) {
     // Errors thrown inside the Durable Object arrive here with their Vietnamese message intact.
@@ -348,18 +391,17 @@ export class Forum extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
-    this.ips = new Map();
+    this.posters = new Map();
+    this.reporters = new Map(); // own budget: having just posted must not block a report
     this.sql.exec(`CREATE TABLE IF NOT EXISTS threads (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, body TEXT, author TEXT, topic TEXT, created INTEGER, last INTEGER, replies INTEGER DEFAULT 0, token TEXT);
       CREATE TABLE IF NOT EXISTS replies (id INTEGER PRIMARY KEY AUTOINCREMENT, thread INTEGER, body TEXT, author TEXT, created INTEGER, token TEXT);
       CREATE INDEX IF NOT EXISTS replies_thread ON replies(thread);
       CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, target INTEGER, thread INTEGER, reason TEXT, note TEXT, created INTEGER, who TEXT);`);
   }
 
-  throttle(ip) {
-    const now = Date.now(), mine = (this.ips.get(ip) || []).filter((t) => now - t < 60_000);
-    if (mine.length >= Number(this.env.FORUM_PER_IP_RPM || 5)) throw new Error('Bạn đăng quá nhanh. Đợi một phút rồi thử lại.');
-    if (this.ips.size > 5000) this.ips.clear();
-    this.ips.set(ip, [...mine, now]);
+  throttle(who, book = this.posters) {
+    const r = admitVisitor(book, { ...who, now: Date.now(), perPerson: Number(this.env.FORUM_PER_PERSON_RPM ?? 5), perNetwork: Number(this.env.FORUM_PER_IP_RPM ?? 30) });
+    if (!r.ok) throw new Error('Bạn đăng quá nhanh. Đợi một phút rồi thử lại.');
   }
 
   list({ topic, before } = {}) {
@@ -376,19 +418,19 @@ export class Forum extends DurableObject {
     return { thread, replies: this.sql.exec('SELECT id, body, author, created FROM replies WHERE thread = ? ORDER BY id LIMIT 500', thread.id).toArray() };
   }
 
-  async create(p, ip) {
+  async create(p, who) {
     const v = validatePost(p);
-    this.throttle(ip);
+    this.throttle(who);
     const token = crypto.randomUUID(), now = Date.now();
     const [{ id }] = this.sql.exec('INSERT INTO threads (title, body, author, topic, created, last, token) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id',
       v.title, v.body, v.author, v.topic, now, now, await sha(token)).toArray();
     return { id, token };
   }
 
-  async reply(id, p, ip) {
+  async reply(id, p, who) {
     const v = validatePost(p, { reply: true });
     this.get(id);
-    this.throttle(ip);
+    this.throttle(who);
     const token = crypto.randomUUID(), now = Date.now();
     const [{ id: rid }] = this.sql.exec('INSERT INTO replies (thread, body, author, created, token) VALUES (?, ?, ?, ?, ?) RETURNING id', Number(id), v.body, v.author, now, await sha(token)).toArray();
     this.sql.exec('UPDATE threads SET replies = replies + 1, last = ? WHERE id = ?', now, Number(id));
@@ -396,15 +438,15 @@ export class Forum extends DurableObject {
   }
 
   /** A report on a thread or reply, kept until a moderator deletes the post or dismisses it. One per person per post. */
-  async report(p, ip) {
+  async report(p, from) {
     const v = validateReport(p);
     const [row] = v.kind === 'reply'
       ? this.sql.exec('SELECT thread FROM replies WHERE id = ?', v.id).toArray()
       : this.sql.exec('SELECT id AS thread FROM threads WHERE id = ?', v.id).toArray();
     if (!row) throw new Error('Bài viết không còn tồn tại.');
-    const who = await sha(`report:${ip}`);
+    const who = await sha(`report:${from.ip}`);
     if (this.sql.exec('SELECT 1 FROM reports WHERE kind = ? AND target = ? AND who = ?', v.kind, v.id, who).toArray().length) return { ok: true };
-    this.throttle(`report:${ip}`); // own budget: having just posted must not block a report
+    this.throttle(from, this.reporters);
     this.sql.exec('INSERT INTO reports (kind, target, thread, reason, note, created, who) VALUES (?, ?, ?, ?, ?, ?, ?)', v.kind, v.id, row.thread, v.reason, v.note, Date.now(), who);
     return { ok: true };
   }

@@ -1,5 +1,6 @@
 // Speech in and out (Web Speech API). Recognition: Chrome, Edge, Safari 14.5+ (Firefox has none → typed fallback).
 import { getLang } from './i18n.js';
+import { VISIT } from './api.js';
 import { speakText } from './mathspeech.js';
 
 const VI = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i;
@@ -180,7 +181,7 @@ const ttsCache = new Map(); // "gender|lang|text" → object URL, so "Nghe lại
 async function ttsUrl(text) {
   const key = `${getGender()}|${getLang()}|${text}`;
   if (ttsCache.has(key)) return ttsCache.get(key);
-  const res = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, gender: getGender(), lang: getLang() }) });
+  const res = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json', 'x-visit': VISIT }, body: JSON.stringify({ text, gender: getGender(), lang: getLang() }) });
   if (!res.ok) throw new Error('tts');
   const { mime, data } = await res.json();
   const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));

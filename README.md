@@ -40,6 +40,13 @@ Mọi ô nhập văn bản đều có nút **Nhập công thức**: mở bàn ph
 6. Trang chạy tại `https://xstk-ai.<subdomain>.workers.dev`.
 7. **Mật khẩu giảng viên kiểm duyệt diễn đàn**: Cloudflare → *Workers & Pages → xstk-ai → Settings → Variables and Secrets → Add* → loại **Secret**, tên `MODERATOR_PASSWORD`, giá trị là mật khẩu bạn chọn. Chưa đặt thì nút đổi vai trò báo "Máy chủ chưa đặt mật khẩu giảng viên". Đổi mật khẩu là mọi giảng viên đang đăng nhập bị đăng xuất; phiên giảng viên tự hết hạn sau 12 giờ; nhập sai 5 lần thì khoá 15 phút.
 
+### Quay về bản trước khi site hỏng (rollback)
+1. **Quay lại ngay, khoảng 1 phút:** Cloudflare → *Workers & Pages → xstk-ai → Deployments*, chọn bản chạy tốt gần nhất → *Rollback*. Cả mã worker, giao diện và các biến trong `wrangler.toml` trở về bản đó.
+2. **Sửa cả trên GitHub**, nếu không lần push kế tiếp (kể cả của workflow podcast) sẽ đưa bản lỗi trở lại: `git revert <mã commit lỗi>` rồi `git push`. Test chạy lại và deploy bản đã lùi.
+3. **Kiểm tra:** mở trang, hỏi AI một câu, mở Diễn đàn.
+
+Rollback không đụng tới dữ liệu diễn đàn và các bộ đếm (Durable Object). Cloudflare không cho rollback qua một bản có `[[migrations]]` mới trong `wrangler.toml`; khi đó dùng bước 2.
+
 ### Đổi tên miền
 - **Tên miền riêng**: Cloudflare → *Workers & Pages → xstk-ai → Settings → Domains & Routes → Add → Custom domain*. Tên miền phải dùng DNS của Cloudflare (thêm site miễn phí, đổi nameserver ở nhà đăng kí).
 - **Đổi đuôi workers.dev**: sửa `name = "xstk-ai"` trong `wrangler.toml` rồi push.
@@ -53,12 +60,15 @@ Mọi yêu cầu đi qua **một Durable Object toàn cục**, nên các giới 
 | `LIMIT_RPM` | 14 | Yêu cầu/phút cho toàn hệ thống |
 | `LIMIT_TPM` | 225000 | Token/phút (ước tính trước, hiệu chỉnh theo số token thật Gemini trả về) |
 | `LIMIT_RPD` | 900 | Yêu cầu/ngày (đặt lại lúc 0h giờ Thái Bình Dương, giống Google) |
-| `LIMIT_PER_IP_RPM` | 6 | Yêu cầu/phút cho mỗi người (IP), để một người không chiếm hết lượt |
-| `FORUM_PER_IP_RPM` | 5 | Số bài/trả lời mỗi người được đăng mỗi phút trên diễn đàn |
+| `LIMIT_PER_PERSON_RPM` | 6 | Yêu cầu/phút cho mỗi người (mỗi trang đang mở có một mã ngẫu nhiên) |
+| `LIMIT_PER_IP_RPM` / `LIMIT_PER_IP_RPD` | 50 / 1200 | Yêu cầu/phút và số lần gọi model/ngày cho cả một mạng (IP). Một lớp dùng chung Wi-Fi có chung một IP; mã của trang có thể giả được nên đây mới là mức trần thật |
+| `FORUM_PER_PERSON_RPM` / `FORUM_PER_IP_RPM` | 5 / 30 | Số bài/trả lời mỗi phút trên diễn đàn, cho mỗi người / cả mạng |
+| `LIVE_PER_PERSON` / `LIVE_PER_IP` / `LIVE_PER_IP_RPD` | 2 / 15 / 150 | Cuộc trò chuyện giọng nói mở cùng lúc cho mỗi người / cả mạng, và số cuộc mỗi ngày cho cả mạng |
+| `LIVE_MAX_MINUTES` | 20 | Độ dài tối đa của một cuộc trò chuyện giọng nói |
 | `GEMINI_TTS_MODELS` | 3.8 → 3.1 → 2.5 | Các mô hình đọc giọng (giọng nam/nữ thật), thử từ mới đến cũ: mô hình nào hết lượt thì dùng mô hình kế tiếp; hết cả thì dùng giọng của máy |
 | `LIMIT_TTS_RPM` / `LIMIT_TTS_RPD` | 30 / 400 | Giới hạn riêng cho đọc giọng (tính chung các mô hình TTS), không ăn vào lượt AI trả lời |
 
-Khi vượt giới hạn, người dùng thấy thông báo tiếng Việt và nút tự đếm ngược tới lúc thử lại. Đặt các số này thấp hơn khoảng 10% so với hạn mức của dự án trong Google AI Studio (*Usage & limits*), vì hạn mức free tier thay đổi theo model và theo thời gian. Danh sách model (mạnh → yếu) nằm ở biến `GEMINI_MODELS`; giới hạn được đếm riêng cho từng model.
+Khi vượt giới hạn, người dùng thấy thông báo tiếng Việt và nút tự đếm ngược tới lúc thử lại. Đặt các số này thấp hơn khoảng 10% so với hạn mức của dự án trong Google AI Studio (*Usage & limits*), vì hạn mức free tier thay đổi theo model và theo thời gian. Danh sách model (mạnh → yếu) nằm ở biến `GEMINI_MODELS`; giới hạn được đếm riêng cho từng model. Model trả lời chậm quá 12 giây (bài dài: 60 giây) thì model kế tiếp được hỏi song song, ai xong trước dùng câu của người đó, và model chậm bị bỏ qua 10 phút. Thời gian của từng model nằm trong header `Server-Timing` của `/api/ai`.
 
 ## Bảo mật
 

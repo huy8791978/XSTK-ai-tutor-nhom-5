@@ -1,6 +1,12 @@
 // Browser → Worker proxy. The Gemini key never exists in the browser.
 import { getLang } from './i18n.js';
 import { ensureConsent } from './consent.js';
+/**
+ * This visit: a random id kept in memory only (gone on reload, tied to nothing). A class on one Wi-Fi shares one IP;
+ * with it the Worker's speed limits count each open page instead of the whole room.
+ */
+export const VISIT = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
+
 export class AIError extends Error {
   constructor(message, retryAfter) { super(message); this.retryAfter = retryAfter; }
 }
@@ -14,7 +20,7 @@ export async function ai(task, payload = {}) {
   try {
     res = await fetch('/api/ai', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', 'x-visit': VISIT },
       body: JSON.stringify({ task, payload: { ...payload, lang: getLang() } }),
       signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     });
