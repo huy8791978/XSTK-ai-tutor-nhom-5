@@ -63,24 +63,17 @@ test('v2: a light/dark pick holds in every mode; before one, each mode keeps its
   for (const f of ['index', 'chinh-sach', 'dieu-khoan']) assert.ok(readFileSync(new URL(`${f}.html`, root), 'utf8').includes("getItem('xstk.v2.theme')"), f);
 });
 
-test('Plants: every kind grows at every stage, stays in its frame, and one seed gives one plant', async () => {
-  const { KINDS, TOP, grow } = await import('../public/v2/js/plants.js');
+test('Plants: every kind has an English name, a picture and a small one, light enough to load', async () => {
+  const { KINDS } = await import('../public/v2/js/plants.js');
   const { t } = await import('../public/v2/js/en.js');
   assert.equal(KINDS.length, 12);
+  for (const file of ['hat', 'mam']) assert.equal(readFileSync(new URL(`img/cay/${file}.webp`, root)).toString('latin1', 8, 12), 'WEBP', file);
   for (const [kind, name] of KINDS) {
     assert.notEqual(t(name), name, `English name of ${name}`);
-    let before = 0;
-    for (let stage = 0; stage <= TOP; stage++) for (const seed of ['XS', 'XS-123456', 'a']) {
-      const { ops } = grow(kind, stage, { seed, detail: 0.3 });
-      for (const o of ops) for (const [x, y, r] of o.pts || [[o.x, o.y, o.s]]) {
-        assert.ok([x, y, r, o.t0, o.t1].every(Number.isFinite) && r > 0, `${kind} ${stage}`);
-        assert.ok(x > -8 && x < 208 && y > -2 && y < 204, `${kind} ${stage} ${seed}: ${x}, ${y} is outside the frame`);
-        assert.ok(o.t0 >= 0 && o.t1 <= 1 + 1e-9, 'all of it has appeared at the end');
-      }
-      if (seed === 'XS') { assert.ok(ops.length >= before * 0.9, `${kind}: stage ${stage} has less than the one before`); before = ops.length; }
+    for (const [file, most] of [[kind, 300], [`${kind}-nho`, 15]]) {
+      const pic = readFileSync(new URL(`img/cay/${file}.webp`, root));
+      assert.equal(pic.toString('latin1', 8, 12), 'WEBP', file); assert.ok(pic.length < most * 1024, `${file}: ${pic.length} bytes`);
     }
-    assert.deepEqual(grow(kind, 6), grow(kind, 6));
-    assert.notDeepEqual(grow(kind, 6, { seed: 'a' }), grow(kind, 6, { seed: 'b' }));
   }
 });
 

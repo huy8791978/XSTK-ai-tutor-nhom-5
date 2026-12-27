@@ -100,7 +100,7 @@ async function garden(s) {
   const { TOP, getKind, plantPicker, show } = await import('./plants.js');
   if (!s.isConnected) return;
   const plant = s.querySelector('.dh-plant');
-  const set = (kind) => { plant.dataset.kind = kind; show(plant, kind, TOP, { animate: true }); };
+  const set = (kind) => { plant.dataset.kind = kind; show(plant, kind, TOP, { animate: true, windy: true }); };
   const chosen = (e) => { if (s.isConnected) set(e.detail); else removeEventListener('treekind', chosen); };
   addEventListener('treekind', chosen);
   s.append(plantPicker());

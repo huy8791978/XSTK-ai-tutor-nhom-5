@@ -288,7 +288,7 @@ The same four inks on a dark ground, for studying at night. `index.html` sets `d
 
 - **Shared by all eight:** page titles are sentence case at 700, not uppercase; the header keeps its hairline frame but no fill and no picture; the focus halo is a tint of the mode's primary. Only Vận động keeps a ridge (4px) under the primary button. Each lesson keeps one colour in every mode.
 - **Theme:** a mode opens in the theme above until the student picks light or dark. That pick (`xstk.v2.theme`) then holds in all eight modes.
-- **Hero:** each mode opens with one scene that shows its way of learning. Thiên nhiên grows a plant with the student's progress, chosen from twelve kinds and drawn on canvas (`public/v2/js/plants.js`).
+- **Hero:** each mode opens with one scene that shows its way of learning. Thiên nhiên grows a plant with the student's progress, chosen from twelve kinds. Each is one ink-and-watercolour picture (`public/v2/img/cay`) that `public/v2/js/plants.js` cuts into stems, leaves and flowers: they unfold in one unbroken growth, and a stage is that growth held part of the way. With reduced motion the plant stands still.
 
 ## Typography
 

@@ -1,6 +1,7 @@
-// The plants of the Thiên nhiên mode, drawn on a canvas. Every branch, leaf and petal is placed by a seeded random
-// draw, so one seed always gives the same plant and each stage (0 = a seed … 9 = fully grown) has more of it.
-// grow() is plain arithmetic (tested without a browser); show() paints it; plantPicker() lets the student choose.
+// The plants of the Thiên nhiên mode: one watercolour picture each (img/cay), brought to life by the graphics card.
+// The picture is cut into its parts (stems, leaves, flowers). show() lets every part unfold from the point where it is
+// attached, one after the other and overlapping, so the plant grows in one unbroken movement; a stage is that same growth
+// held still part of the way. Then the wind moves it and it casts its shadow. plantPicker() lets the student choose. Without WebGL, or with reduced motion, it stands still.
 import { h } from './ui.js';
 
 /** [id, name] of every plant the student can choose: trees, then flowers. */
@@ -16,335 +17,336 @@ export function setKind(k) {
   dispatchEvent(new CustomEvent('treekind', { detail: k }));
 }
 
-// ---- Arithmetic
-const GOLD = Math.PI * (3 - Math.sqrt(5)), { sin, cos, max, min, hypot, atan2, PI } = Math;
-function seeded(str) { let s = 7; for (const c of str) s = (s * 31 + c.charCodeAt(0)) >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32); }
-const unit = (v) => { const l = hypot(...v) || 1; return v.map((x) => x / l); };
-/** v turned by `angle` away from itself, towards `roll` around it. */
-function tilt(v, angle, roll) {
-  const u = unit(Math.abs(v[1]) < 0.95 ? [v[2], 0, -v[0]] : [1, 0, 0]), w = [v[1] * u[2] - v[2] * u[1], v[2] * u[0] - v[0] * u[2], v[0] * u[1] - v[1] * u[0]];
-  return unit(v.map((x, i) => x * cos(angle) + (u[i] * cos(roll) + w[i] * sin(roll)) * sin(angle)));
-}
-const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-const mix = (a, b, t) => { const [x, y] = [hex(a), hex(b)]; return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('')}`; };
-/** Six shades from shadow through the plant's own colour to sunlight; pick one with a light value 0…1. */
-const ramp = (dark, mid, light) => [0, 0.5, 1].flatMap((t) => [mix(dark, mid, t)]).concat([0.35, 0.7, 1].map((t) => mix(mid, light, t)));
-const shade = (r, l) => r[max(0, min(5, Math.floor(l * 6)))];
-
-// ---- Woody plants. Lengths are in arbitrary units (the result is fitted to the frame), y points up, z to the viewer.
-const WOOD = {
-  xanh: { depth: 5, kids: 2.5, spread: 0.55, shrink: 0.78, lift: 0.05, wob: 0.2, trunk: 40, r: 6.5, bark: ['#4B3524', '#9A7452'], shape: 'leaf', leaf: 6, n: 2800, puff: 12, wide: 1.05, cols: ramp('#1E4A26', '#3F8A3A', '#B9D86A') },
-  phuong: { depth: 5, kids: 2.6, spread: 0.62, shrink: 0.8, lift: 0.03, wob: 0.24, trunk: 46, r: 7.5, bark: ['#55473C', '#A8968A'], shape: 'fern', leaf: 14, n: 850, puff: 10, wide: 1.3, cols: ramp('#1F5130', '#46924A', '#A6D06C'), bloom: 'flame', size: 7, blooms: 1900, petals: ramp('#8E1412', '#DB2B1E', '#FF8A4C') },
-  'anh-dao': { depth: 5, kids: 2.5, spread: 0.6, shrink: 0.8, lift: 0.02, wob: 0.3, trunk: 32, r: 6, bark: ['#3B2A2C', '#8A6A66'], shape: 'leaf', leaf: 5, n: 90, puff: 8.5, wide: 1.2, cols: ramp('#7A4A3A', '#A8694C', '#D9A06B'), bloom: 'cherry', size: 5.6, blooms: 1700, petals: ramp('#C96A8C', '#F2A9C1', '#FFF0F4') },
-  mai: { depth: 5, kids: 2.2, spread: 0.62, shrink: 0.8, lift: 0.04, wob: 0.55, trunk: 30, r: 4.8, bark: ['#3E3026', '#8D7159'], shape: 'leaf', leaf: 6, n: 200, puff: 6, wide: 1.1, cols: ramp('#4F7A2A', '#86B23E', '#CFE08A'), bloom: 'apricot', size: 6.6, blooms: 520, petals: ramp('#C98A00', '#F6C416', '#FFF0A0') },
+const { sin, cos, max, min, PI } = Math;
+const src = (kind, small = '') => new URL(`../img/cay/${kind}${small}.webp`, import.meta.url).href;
+/** How each plant moves, in thousandths of its picture: [bend of the whole plant, swing of its branch ends, flutter of its leaves], and where its foot is. */
+const AIR = {
+  xanh: [7, 5, 1.5, 0.93], phuong: [6, 6, 1.6, 0.85], 'anh-dao': [6, 5, 1.5, 0.93], mai: [7, 6, 1.5, 0.935], lieu: [4, 15, 1.3, 0.93], thong: [9, 5, 1.1, 0.93], dua: [11, 12, 1.5, 0.93],
+  'huong-duong': [13, 6, 0.8, 0.92], sen: [9, 5, 0.4, 0.88], hong: [8, 5, 1.1, 0.9], tulip: [13, 6, 0.6, 0.91], cuc: [14, 6, 0.8, 0.9],
 };
-function woody(add, kind, stage, rnd, detail) {
-  const o = WOOD[kind], depth = min(o.depth, 1 + Math.ceil(stage / 2)), tips = [];
-  const branch = (p, dir, len, r, d, t) => {
-    const pts = [[...p, r]], N = 5, end = r * (d ? 0.72 : 0.35);
-    let q = p, v = dir;
-    for (let i = 1; i <= N; i++) {
-      v = unit([v[0] + (rnd() - 0.5) * o.wob, v[1] + (rnd() - 0.5) * o.wob + o.lift, v[2] + (rnd() - 0.5) * o.wob]);
-      q = q.map((x, k) => x + (v[k] * len) / N);
-      pts.push([...q, r + ((end - r) * i) / N]);
-      if (d <= 1 && i > 2) tips.push([q, v, t + (i / N) * 0.8]);
-    }
-    if (!t) pts[0][3] *= 1.45; // the foot of the trunk
-    add.limb(pts, t, t + 0.9, o.bark);
-    if (!d) return;
-    const k = Math.floor(o.kids + rnd()), roll = rnd() * 2 * PI;
-    for (let j = 0; j < k; j++) branch(q, tilt(v, o.spread * (0.6 + rnd() * 0.7), roll + (j * 2 * PI) / k + rnd() * 0.6), len * o.shrink * (0.8 + rnd() * 0.35), end * (k > 2 ? 0.74 : 0.82), d - 1, t + 0.85);
-    if (d >= 3 && rnd() < 0.7) { const m = pts[3]; branch(m.slice(0, 3), tilt(v, 0.9, rnd() * 2 * PI), len * 0.7, m[3] * 0.5, d - 2, t + 0.6); } // a side shoot
-  };
-  branch([0, 0, 0], unit([(rnd() - 0.5) * 0.25, 1, 0]), o.trunk, o.r, depth, 0);
-  // The crown: leaves scattered round the twigs, lit from the upper left.
-  const mid = [0, 1, 2].map((i) => tips.reduce((a, [p]) => a + p[i], 0) / tips.length), size = max(...tips.map(([p]) => hypot(...p.map((x, i) => x - mid[i])))) + 1;
-  const scatter = (n, shape, cols, big, puff, up) => {
-    for (let i = 0; i < n; i++) {
-      const [p, v, t] = tips[Math.floor(rnd() * tips.length)], a = rnd() * 2 * PI, e = rnd() * 2 - 1, s = Math.cbrt(rnd()) * puff, c = Math.sqrt(1 - e * e);
-      const off = [cos(a) * c * s, e * s * 0.8 + up * puff, sin(a) * c * s], at = p.map((x, k) => x + off[k]);
-      const far = at.map((x, k) => (x - mid[k]) / size), near = off.map((x) => x / puff);
-      const l = 0.44 + 0.3 * (0.8 * far[1] - 0.5 * far[0] + 0.45 * far[2]) + 0.2 * (0.8 * near[1] - 0.5 * near[0] + 0.3 * near[2]) + (rnd() - 0.5) * 0.24;
-      add.put(shape, at, big * (0.7 + rnd() * 0.6), { a: shape === 'fern' ? atan2(v[0] + near[0] * 1.4, -0.15 + near[1] * 0.5) : rnd() * 2 * PI, w: 0.7 + rnd() * 0.3, col: shade(cols, l), t: t + 0.7 + rnd() * 1.2 });
-    }
-  };
-  const full = detail * (0.12 + 0.88 * (stage / TOP) ** 1.3), k = detail < 1 ? 1.6 : 1; // small pictures: fewer, larger leaves
-  scatter(Math.ceil(o.n * full), o.shape, o.cols, o.leaf * k, o.puff, 0);
-  if (o.bloom && stage >= 3) scatter(Math.ceil(o.blooms * full), o.bloom, o.petals, o.size * k, o.puff, kind === 'phuong' ? 0.45 : 0);
-}
+/** What comes loose and drifts down: [how many, colours]. */
+const FALL = { 'anh-dao': [9, ['#F7B6CB', '#FBD3DE', '#EE95AE']], phuong: [6, ['#DE3A26', '#F0653F']], mai: [7, ['#F6C62F', '#FBDD6E']], xanh: [2, ['#86AC45', '#BFCB57']], lieu: [3, ['#A9BC4E', '#D2D36D']] };
 
-function willow(add, stage, rnd, detail) {
-  const bark = ['#4A3D2C', '#97815F'], cols = ramp('#3C6424', '#7DA83A', '#DCE88A'), arms = 5 + stage, H = 80;
-  add.limb([[0, 0, 0, 7.5], [2, 14, 0, 5], [-2, 42, 0, 4.4], [2, H * 0.85, 0, 3.4]], 0, 1, bark);
-  for (let i = 0; i < arms; i++) {
-    const a = i * GOLD, out = 26 + rnd() * 26, y0 = H * (0.55 + 0.3 * rnd()), top = H + 14 + rnd() * 26, z = sin(a) * out;
-    const arch = [0, 0.3, 0.65, 1].map((u) => [cos(a) * out * u, y0 + (top - y0) * sin((u * PI) / 1.7), z * u, 3 * (1 - u * 0.75)]);
-    add.limb(arch, 1, 2, bark);
-    for (let j = 0; j < 26 * detail + 8; j++) { const q = 0.2 + rnd() * 0.85, m = min(2, Math.floor(q * 3)), p = arch[m].map((x, k) => x + (arch[m + 1][k] - x) * (q * 3 - m)); add.put('blade', [p[0] + (rnd() - 0.5) * 7, p[1] + rnd() * 5, p[2] + 2], 10, { a: (rnd() - 0.5) * 4.4, w: 0.6, col: shade(cols, 0.6 + rnd() * 0.4 - cos(a) * 0.15), t: 1.6 + q }); }
-    const strands = Math.ceil((4 + stage) * (detail < 1 ? 0.7 : 1));
-    for (let j = 0; j < strands; j++) {
-      const u = 0.35 + (0.65 * (j + rnd())) / strands, s = min(2, Math.floor(u * 3)), f = u * 3 - s, at = arch[s].map((x, k) => x + (arch[min(3, s + 1)][k] - x) * f);
-      const len = (at[1] - 8) * (0.55 + 0.4 * rnd()) * (0.45 + (0.55 * stage) / TOP), dx = (rnd() - 0.3) * 16 * Math.sign(cos(a)), dz = (rnd() - 0.5) * 14, line = [];
-      for (let k = 0; k <= 6; k++) { const q = k / 6; line.push([at[0] + dx * Math.sqrt(q) + sin(q * 5 + j) * 1.2, at[1] - len * q ** 1.25 + 5 * sin(q * PI * 0.4), at[2] + dz * q, 0.7 * (1 - q * 0.6)]); }
-      add.limb(line, 1.8, 3.2, ['#6B7F33', '#8FA64A']);
-      const n = Math.ceil((len / 3.4) * (detail < 1 ? 0.45 : 1)), front = at[2] / 50;
-      for (let k = 1; k < n; k++) {
-        const q = (k / n) * 6, m = Math.floor(q), g = q - m, p = [0, 1, 2].map((d) => line[m][d] + (line[m + 1][d] - line[m][d]) * g), side = k % 2 ? 1 : -1;
-        add.put('blade', p, (detail < 1 ? 13 : 8.5) * (0.8 + rnd() * 0.5), { a: PI + side * (0.35 + rnd() * 0.35), w: 0.55, col: shade(cols, 0.5 + front * 0.3 - (at[0] / 60) * 0.18 + (rnd() - 0.5) * 0.35 - 0.12 * (q / 6)), t: 2 + (q / 6) * 1.4 });
-      }
-    }
+/** The parts of the flowers, in the 1024 × 1024 picture. stems: lines from the ground up. heads: [stem, x, y, radius]; they hang on the
+ *  end of their stem. leaves: [stem (-1: the ground), the point it hangs on, outline]. Trees have none: chart() cuts their crown into clumps.
+ *  clumps: from which height down the foliage is cut the same way. spare: foliage to show where a flower has yet to open. */
+const PARTS = {
+  'huong-duong': { wide: 17, stems: [[505, 935, 500, 700, 485, 480, 478, 385], [452, 945, 410, 745, 375, 645, 335, 570], [592, 935, 600, 770, 640, 510, 662, 445], [540, 960, 548, 900, 572, 775]],
+    heads: [[0, 437, 228, 200], [2, 757, 335, 184], [1, 248, 502, 178], [3, 606, 628, 168]],
+    leaves: [[0, 430, 380, 200, 270, 330, 270, 330, 345, 200, 345], [0, 482, 390, 580, 165, 672, 165, 672, 258, 580, 258], [0, 486, 450, 500, 355, 665, 355, 665, 500, 500, 500], [0, 485, 482, 322, 378, 470, 378, 470, 475, 322, 475], [2, 640, 545, 725, 472, 902, 472, 902, 562, 690, 562], [1, 390, 690, 138, 625, 330, 625, 330, 738, 138, 738], [0, 485, 495, 378, 470, 522, 470, 522, 628, 378, 628], [1, 378, 650, 330, 612, 482, 612, 482, 757, 330, 757], [2, 618, 680, 700, 615, 876, 615, 876, 778, 700, 778], [1, 416, 782, 238, 725, 400, 725, 400, 915, 238, 915], [3, 565, 790, 408, 725, 545, 725, 545, 880, 408, 880], [3, 553, 852, 598, 762, 745, 762, 745, 928, 598, 928]] },
+  sen: { wide: 15, stems: [[487, 895, 483, 700, 479, 500, 489, 328], [545, 890, 600, 700, 625, 620, 656, 506], [412, 890, 385, 665, 345, 520, 297, 368], [455, 910, 428, 830], [575, 912, 640, 835], [512, 870, 508, 660], [622, 885, 690, 720, 745, 618]],
+    heads: [[0, 495, 208, 192], [1, 690, 440, 184], [2, 272, 305, 80]],
+    leaves: [[5, 508, 660, 378, 508, 690, 508, 690, 636, 500, 665, 378, 625], [6, 745, 618, 712, 492, 938, 492, 938, 672, 712, 640], [2, 350, 600, 98, 408, 468, 408, 468, 600, 330, 645, 98, 678], [3, 428, 832, 243, 650, 517, 650, 517, 848, 243, 848], [4, 640, 838, 505, 622, 822, 622, 822, 848, 505, 848]] },
+  tulip: { wide: 15, stems: [[410, 915, 365, 750, 345, 690, 264, 526], [470, 930, 445, 600, 415, 400, 385, 324], [550, 920, 555, 520, 565, 380, 586, 264], [610, 915, 665, 705, 700, 590, 766, 424], [580, 935, 582, 700, 600, 580, 626, 492], [488, 945, 490, 800, 479, 584]],
+    heads: [[1, 338, 230, 124], [2, 613, 170, 118], [3, 820, 332, 120], [0, 207, 430, 120], [4, 662, 400, 106], [5, 445, 482, 130]],
+    leaves: [[-1, 440, 900, 295, 335, 375, 420, 425, 540, 440, 660, 455, 900, 425, 900, 340, 545], [-1, 540, 900, 465, 195, 560, 230, 605, 420, 600, 660, 555, 900, 525, 900, 500, 660, 480, 380], [-1, 415, 925, 105, 545, 365, 640, 375, 840, 340, 805, 105, 615], [-1, 620, 915, 895, 462, 895, 545, 725, 745, 640, 800, 635, 680], [-1, 400, 930, 105, 742, 428, 742, 428, 935, 330, 835, 105, 925], [-1, 630, 925, 608, 708, 842, 708, 908, 892, 880, 890, 780, 795, 655, 935, 600, 935], [-1, 485, 945, 308, 518, 402, 558, 502, 700, 502, 955, 440, 955, 400, 765], [-1, 495, 940, 694, 515, 694, 625, 565, 835, 502, 955, 478, 850, 498, 680]] },
+  hong: { clumps: 0, spare: [430, 690], heads: [[-1, 318, 243, 90], [-1, 530, 307, 96], [-1, 318, 512, 96], [-1, 622, 473, 90], [-1, 722, 642, 94]] },
+  cuc: { clumps: 560, wide: 8, stems: [[466, 905, 420, 720, 300, 412, 246, 304], [566, 905, 620, 720, 730, 395, 783, 288], [481, 905, 450, 720, 380, 440, 352, 332], [491, 905, 470, 720, 440, 420, 428, 290, 409, 212], [531, 905, 550, 720, 585, 400, 621, 178], [536, 905, 560, 720, 590, 560, 609, 424], [514, 905, 515, 720, 525, 385, 525, 296], [546, 905, 580, 720, 612, 500, 659, 374], [456, 905, 400, 780, 285, 640, 173, 448], [566, 905, 620, 780, 735, 640, 851, 442], [496, 905, 480, 720, 440, 510, 420, 406], [476, 905, 440, 800, 372, 690, 318, 543], [541, 905, 570, 800, 640, 690, 702, 538], [431, 905, 350, 810, 245, 700, 192, 643], [596, 905, 680, 810, 780, 700, 829, 618], [509, 905, 505, 800, 512, 650, 515, 543], [501, 905, 490, 850, 470, 750, 439, 643], [521, 905, 530, 860, 560, 750, 593, 653]],
+    heads: [[222, 270, 90], [810, 245, 88], [335, 302, 70], [395, 172, 92], [640, 138, 94], [622, 400, 64], [527, 243, 92], [685, 335, 86], [148, 425, 84], [873, 405, 92], [403, 348, 94], [295, 482, 90], [730, 480, 90], [158, 605, 60], [862, 570, 66], [527, 465, 92], [420, 580, 90], [618, 595, 90]].map((q, i) => [i, ...q]) },
+};
+const pairs = (flat) => flat.reduce((out, v, i) => (i % 2 ? out[out.length - 1].push(v) : out.push([v]), out), []);
+const BLOSSOM = ['phuong', 'anh-dao', 'mai']; // trees whose clumps open green and then come into flower
+
+/** One part of the plant, placed by the matrix (X, Y), into the picture of the plant as it now stands. */
+const PART_AT = `attribute vec2 a; varying vec2 u, m; uniform vec4 box, cell; uniform vec3 X, Y; uniform vec2 shift;
+void main() { vec2 q = mix(box.xy, box.zw, a); u = q + shift; m = mix(cell.xy, cell.zw, a); gl_Position = vec4(dot(X, vec3(q, 1.)) * 2. - 1., dot(Y, vec3(q, 1.)) * 2. - 1., 0., 1.); }`;
+const PART = `precision highp float; varying vec2 u, m; uniform sampler2D pic, map, cut; uniform float front, bloom, all, stem;
+void main() {
+  vec4 c = texture2D(pic, u), k = texture2D(map, u); float wood = k.a;
+  if (all > .5) { gl_FragColor = c; return; }
+  if (front >= 0.) { gl_FragColor = c * smoothstep(0., .4, wood) * smoothstep(0., .05, front - k.r); return; } // stems and wood, as far as they have grown
+  if (bloom < 1.) { // still green
+    vec3 x = c.rgb / max(c.a, .01); float L = pow(dot(x, vec3(.3, .59, .11)), 1.5);
+    vec3 green = L < .4 ? mix(vec3(.13, .24, .12), vec3(.42, .6, .22), L / .4) : mix(vec3(.42, .6, .22), vec3(.86, .92, .6), (L - .4) / .6);
+    c.rgb = mix(c.rgb, green * c.a, (1. - bloom) * smoothstep(.02, .14, (x.r - x.g) / max(x.r, .01)) * smoothstep(.12, .3, x.r));
   }
+  gl_FragColor = c * texture2D(cut, m).a * (stem > .5 ? 1. : 1. - smoothstep(.6, 1., wood));
+}`;
+const SHADER = `precision highp float;
+varying vec2 p; uniform sampler2D pic, map; uniform float t, on, foot, water, look, up; uniform vec2 size; uniform vec3 air;
+float noise(vec2 q) { return .5 + .25 * (sin(q.x * 31. + sin(q.y * 23.) * 1.7) + sin(q.y * 37. + sin(q.x * 19.) * 2.1)); }
+// Like a real plant: the trunk leads, branches follow later and swing wider, leaves shiver on top of it (GPU Gems 3, ch. 16).
+vec2 sway(vec2 u, vec3 m) {
+  float high = foot - u.y, h = clamp(high / .85, 0., 1.), late = t - m.r * 1.1, beat = sin(u.x * 7. + 1.) * 1.4 + sin(u.y * 6.) * 1.2;
+  float gust = .62 + .38 * sin(t * .41 + 1.) * sin(t * .23 + u.x);
+  vec2 d = vec2(pow(h, 1.6) * air.x * (sin(t * .95 - h * .6) + .35 * sin(t * 1.73 + 1.)), 0.);
+  d += m.r * m.r * air.y * vec2(sin(late * 1.45 + beat), .55 * sin(late * 1.2 + beat * 1.6));
+  d += m.g * air.z * vec2(sin(u.x * 58. + u.y * 41. + late * 4.1), .8 * sin(u.x * 43. - u.y * 67. - late * 3.6));
+  return (d * gust * (.7 + .6 * m.b) + vec2((m.b - .45) * look * h, 0.)) * smoothstep(0., .1, high) * on;
 }
-
-function pine(add, stage, rnd, detail) {
-  const H = 150, bark = ['#4A3222', '#94694A'], cols = ramp('#12382A', '#2C6B47', '#9CC98A'), rows = 7 + stage;
-  add.limb([[0, 0, 0, 6], [1, H * 0.35, 0, 4.4], [-1, H * 0.7, 0, 2.4], [0, H, 0, 0.6]], 0, 1.6, bark);
-  for (let i = 0; i < rows; i++) {
-    const u = i / rows, y = H * (0.14 + 0.83 * u), reach = 50 * (1 - u) ** 0.9 + 3, n = detail < 1 ? 7 : 11;
-    for (let j = 0; j < n; j++) {
-      const a = (j / n) * 2 * PI + i * GOLD + rnd() * 0.3, len = reach * (0.82 + rnd() * 0.3), dir = [cos(a), sin(a)], t = 0.6 + u * 1.4;
-      const at = (q) => [dir[0] * len * q, y - len * 0.42 * q + len * 0.22 * q * q, dir[1] * len * q];
-      add.limb([[0, 1.2], [0.5, 0.8], [0.9, 0.3]].map(([q, r]) => { const p = at(q); return [p[0], p[1], p[2] - 14, r]; }), t, t + 0.6, bark); // behind its own needles
-      const tufts = Math.ceil((len / 4.2) * (detail < 1 ? 0.6 : 1));
-      for (let k = 1; k <= tufts; k++) {
-        const q = k / tufts, p = at(q), l = 0.42 + dir[1] * 0.16 - dir[0] * 0.14 + q * 0.22 + (rnd() - 0.5) * 0.22;
-        for (const s of [-1, 0, 1]) add.put('needles', [p[0], p[1] + rnd() * 1.5, p[2]], 11 * (1 - 0.4 * u) * (0.85 + rnd() * 0.35), { a: atan2(dir[0] * 0.9, -0.42 + 0.3 * q) + s * 0.75, w: 0.8, col: shade(cols, l - (s ? 0.1 : -0.04) - 0.2 * (1 - q)), t: t + q * 0.7 });
-      }
-    }
+void main() {
+  vec2 u = (p - vec2(.5, .92)) / size + vec2(.5, foot);
+  vec2 v = u - sway(u, texture2D(map, u).rgb);
+  if (water > 0.) v += water * smoothstep(foot - .06, foot, u.y) * on * vec2(.003 * sin(u.y * 190. - t * 2.1), .0016 * sin(u.x * 45. + t * 1.6));
+  vec4 c = texture2D(pic, v); vec3 m = texture2D(map, v).rgb;
+  float inside = step(0., v.x) * step(v.x, 1.) * step(0., v.y) * step(v.y, 1.);
+  // Depth: what stands nearer the light (up and to the left) shades what lies behind it, more or less as the wind moves it.
+  vec2 lit = vec2(-.022, -.03) * (1. + .35 * on * sin(t * .9 + u.x * 5.));
+  float hid = max(texture2D(map, v + lit).b - m.b, 0.) + max(texture2D(map, v + lit * .5).b - m.b, 0.);
+  float leaf = smoothstep(.02, .1, foot - v.y);
+  c.rgb *= mix(vec3(1.), vec3(.62, .71, .84), clamp(hid * 1.5, 0., .8) * leaf);
+  c.rgb *= 1. + (.07 * (m.b - .5) + .035 * on * m.g * sin(t * .7 + u.x * 9. - u.y * 7.)) * leaf; // the near side catches the light; sun and cloud pass over the leaves
+  if (water > 0. && c.b > c.g * .98 && u.y > foot - .06) { // rings of light on the open water
+    float r = length((u - vec2(.5, foot + .015)) / vec2(1., .2));
+    c.rgb += smoothstep(.75, 1., sin(r * 75. - t * 1.6)) * on * .16 * c.a * (1. - smoothstep(.2, .33, r));
   }
-  for (let k = 0; k < 3; k++) add.put('needles', [0, H - 9 + k * 4, 1], 10, { a: (k - 1) * 0.35, w: 0.7, col: cols[3], t: 2.4 });
-}
-
-function palm(add, stage, rnd, detail) {
-  const H = 105 + stage * 3, cols = ramp('#1D4F2B', '#4B9440', '#CBE07A'), top = [22, H, 0], line = [];
-  for (let i = 0; i <= 8; i++) { const q = i / 8; line.push([22 * q * q + sin(q * 3) * 2, H * q, 0, 5.4 - 2.4 * q + (i ? 0 : 2)]); }
-  add.limb(line, 0, 1.4, ['#5B4A38', '#B79F80'], 26);
-  const fronds = 9 + stage;
-  for (let i = 0; i < fronds; i++) {
-    const a = i * GOLD, rise = 0.95 - (i / fronds) * 1.25, len = 62 + rnd() * 14, x = cos(a), z = sin(a), t = 1.4 + (i / fronds) * 0.8;
-    const at = (q) => [top[0] + x * len * q * (0.95 - 0.12 * q), top[1] + len * (rise * q - (0.75 + rise * 0.35) * q * q), z * len * q * 0.8];
-    add.limb([0, 0.25, 0.5, 0.75, 1].map((q) => [...at(q), 1.3 * (1 - q * 0.8)]), t, t + 0.8, ['#5E7A2C', '#A9B95A']);
-    const n = detail < 1 ? 13 : 30;
-    for (let k = 2; k <= n; k++) {
-      const q = k / n, p = at(q), b = at(q - 0.03), dir = atan2(p[0] - b[0], p[1] - b[1]);
-      for (const s of [-1, 1]) add.put('blade', p, (detail < 1 ? 25 : 21) * sin(PI * (0.14 + 0.78 * q)) * (0.85 + rnd() * 0.25), { a: dir + s * (0.95 - q * 0.45), w: detail < 1 ? 0.5 : 0.34, col: shade(cols, 0.45 + z * 0.16 + (s * Math.sign(x) < 0 ? 0.16 : -0.1) + rise * 0.12 + (rnd() - 0.5) * 0.2), t: t + q * 0.8 });
-    }
+  c *= inside;
+  // The shadow on the ground: the plant's own outline, laid down to the right, softer and paler with distance, moving with it.
+  float back = (foot + .012 - u.y) / .1;
+  if (water < 1. && back > -.12) {
+    float H = max(back, 0.) * .8; vec2 q = vec2(u.x - H * .3, foot - .02 - H);
+    q -= sway(q, vec3(.3, 0., .5));
+    float soft = 3. + H * 3.5, s = texture2D(pic, q, soft).a * step(.02, q.y) * smoothstep(1., .2, back) * smoothstep(-.12, .12, back) * exp(-pow((u.x - .6) / .27, 2.));
+    s = max(s * .62, .5 * exp(-pow((u.x - .53) / .16, 2.) - pow((u.y - foot - .004) / .013, 2.))); // and the dark touch where it stands
+    s *= up * (1. - c.a);
+    c += vec4(vec3(.09, .15, .2) * s, s);
   }
-  if (stage >= 5) for (let i = 0; i < 6; i++) add.put('ball', [top[0] + cos(i * GOLD) * 6, top[1] - 5 - (i % 2) * 4, 9 + i], 10.5, { col: i % 2 ? '#8A9A3A' : '#6F7F2C', t: 2.6 });
-}
+  gl_FragColor = c;
+}`;
 
-// ---- Flowers. A head is drawn on a disc that is turned (rot) and seen at a slant (flat).
-const turned = (rot, flat) => [cos(rot), sin(rot), -sin(rot) * flat, cos(rot) * flat];
-function stalk(add, x0, x1, h, r, t, cols, z = 0) {
-  const bend = (x1 - x0) * 0.5, at = (q) => [x0 + (x1 - x0) * q * q + sin(q * PI) * bend * 0.25, h * q, z];
-  add.limb([0, 0.25, 0.5, 0.75, 1].map((q) => [...at(q), r * (1 - 0.35 * q)]), t, t + 1, cols);
-  return at;
-}
-const GREEN = ['#2F6A2C', '#8CBF4E'], LEAVES = ramp('#22542A', '#4A9240', '#BDDB72');
-/** Places the flowers of a bed: the tallest in the middle, others round it, those in front lower. */
-const bed = (n, gap, rnd) => Array.from({ length: n }, (_, i) => { const s = i ? (i % 2 ? 1 : -1) * Math.ceil(i / 2) : 0; return { x: s * gap + (rnd() - 0.5) * gap * 0.35, s, z: -Math.abs(s) * 2 + (i % 3) * 5, up: 1 - 0.13 * Math.abs(s) - (i % 3) * 0.09 + rnd() * 0.06, t: i * 0.22 }; });
-
-function sunflower(add, stage, rnd, detail) {
-  const cols = ramp('#C46A00', '#F4B51B', '#FFE672');
-  for (const f of bed(1 + Math.floor(stage / 3), 37, rnd)) {
-    const h = 132 * f.up, r = (13 + stage * 0.7) * (0.85 + 0.2 * f.up), x1 = f.x * 1.22, at = stalk(add, f.x * 0.55, x1, h, 2.6, f.t, GREEN, f.z);
-    for (let i = 0; i < 6; i++) { const q = 0.16 + i * 0.115, s = i % 2 ? 1 : -1; add.put('heart', at(q), 34 * (1 - q * 0.45), { a: s * (1.15 + rnd() * 0.3), w: 0.85, z: f.z + (i % 3) - 1, col: shade(LEAVES, 0.42 - s * 0.14 + rnd() * 0.25), t: f.t + q + 0.25 }); }
-    const q = turned(f.s * 0.16, 0.9), c = [x1, h, f.z + 8];
-    for (const [ring, n, len] of [[0, 21, 1.42], [1, 21, 1.22]]) for (let i = 0; i < n; i++) { const a = ((i + ring / 2) / n) * 2 * PI + (rnd() - 0.5) * 0.09; add.put('ray', c, r * len * (0.92 + rnd() * 0.18), { a, q, off: r * 0.72, w: 0.95, z: c[2] + ring * 0.1, col: shade(cols, 0.36 + ring * 0.2 + 0.22 * cos(a + 0.6) + rnd() * 0.18), t: f.t + 1 + i / n * 0.35 }); }
-    add.put('seeds', c, r * 2.05, { q, z: c[2] + 1, col: '#5A3216', t: f.t + 1 });
+const pictures = new Map(); // kind → promise of { img, map, parts, cut }, kept while the page is open
+const picture = (kind) => {
+  if (!pictures.has(kind)) {
+    const img = new Image(); img.src = src(kind);
+    pictures.set(kind, img.decode().then(() => ({ img, ...chart(img, kind) })));
+    pictures.get(kind).catch(() => pictures.delete(kind)); // offline: try again next time
   }
-}
-function daisy(add, stage, rnd, detail) {
-  const n = 3 + stage, cols = ramp('#B9C3DA', '#F3F5FB', '#FFFFFF');
-  for (let i = 0; i < n * 7; i++) add.put('fern', [(rnd() - 0.5) * 90, 0, rnd() * 12 - 8], 24 + rnd() * 26, { a: (rnd() - 0.5) * 1.5, w: 0.7, col: shade(LEAVES, rnd() * 0.9), t: rnd() * 0.9 });
+  return pictures.get(kind);
+};
+
+/** Read the picture once, small: red = how far along the plant from its root, green = leaf or petal (not wood), blue = how near,
+ *  alpha = stem or wood; and cut it into its parts. */
+function chart(img, kind) {
+  const N = 256, foot = AIR[kind][3], known = PARTS[kind] || {}, c = Object.assign(document.createElement('canvas'), { width: N, height: N }).getContext('2d', { willReadFrequently: true });
+  c.drawImage(img, 0, 0, N, N);
+  const d = c.getImageData(0, 0, N, N).data, n = N * N;
+  const far = new Float32Array(n).fill(Infinity), leaf = new Float32Array(n), near = new Float32Array(n), solid = new Float32Array(n), lum = new Float32Array(n);
   for (let i = 0; i < n; i++) {
-    const s = i / max(1, n - 1) - 0.5, h = (70 + 45 * cos(s * 2.4)) * (0.72 + 0.36 * ((i * 0.618) % 1)), x = s * 118, z = 12 - h / 12, t = 0.2 + rnd() * 0.7, r = 11.5 + rnd() * 4;
-    stalk(add, x * 0.35, x, h, 1.3, t, GREEN, z - 1);
-    const q = turned(s * 0.7, 0.72 + rnd() * 0.24), m = 21;
-    for (let k = 0; k < m; k++) { const a = (k / m) * 2 * PI + (rnd() - 0.5) * 0.12; add.put('ray', [x, h, z], r * (0.95 + rnd() * 0.14), { a, q, off: r * 0.25, w: 0.8, z, col: shade(cols, 0.42 + 0.3 * cos(a + 0.6) + rnd() * 0.3), t: t + 1 + (k / m) * 0.3 }); }
-    add.put('ball', [x, h, z], r * 0.82, { q, z: z + 0.2, col: '#F0AE13', t: t + 0.95 });
+    const [r, g, b] = [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]], hi = max(r, g, b), lo = min(r, g, b);
+    solid[i] = d[i * 4 + 3] / 255; lum[i] = (r * 0.3 + g * 0.59 + b * 0.11) / 255;
+    leaf[i] = solid[i] * (r > g && g > b && hi < 175 && hi - lo < 105 ? 0 : 1); // brown is wood
   }
-}
-function tulip(add, stage, rnd, detail) {
-  const tones = [ramp('#8E1230', '#DC2F4C', '#FF9AA0'), ramp('#B65A00', '#F6A21E', '#FFE08A'), ramp('#7A2F86', '#B65CC4', '#EBC1F0'), ramp('#C24A7C', '#F48FB4', '#FFDCE7')];
-  bed(2 + Math.floor(stage * 0.6), 17, rnd).forEach((f, i) => {
-    const h = 104 * f.up, x1 = f.x * 1.3, lean = f.s * 0.09, cols = tones[i % 4], S = 33, q = turned(lean, 1), c = [x1, h - 3, f.z + 6];
-    stalk(add, f.x * 0.7, x1, h, 1.9, f.t, GREEN, f.z);
-    for (const s of [-1, 1]) add.put('strap', [f.x * 0.7, 0, f.z + s], 66 + rnd() * 22, { a: s * (0.2 + rnd() * 0.22) + lean, w: 0.9, col: shade(LEAVES, 0.5 - s * 0.16 + rnd() * 0.15), t: f.t + 0.3 });
-    for (const [a, len, w, l] of [[-0.2, 1, 0.9, 0.1], [0.2, 1, 0.9, 0.2], [0, 1.04, 0.9, 0.28], [-0.27, 0.95, 0.95, 0.68], [0.27, 0.95, 0.95, 0.42], [0, 0.9, 1.05, 0.58]]) add.put('cup', c, S * len, { a, q, w, z: c[2] + l / 10 + (l > 0.4 ? 1 : 0) + (a ? 0 : 0.2), col: shade(cols, l), t: f.t + 1 });
-  });
-}
-function rose(add, stage, rnd, detail) {
-  const cols = ramp('#5E0A1E', '#C41F3C', '#FF8E97'), n = 1 + Math.floor(stage / 2);
-  for (const f of bed(n, 28, rnd)) {
-    const h = 118 * f.up, x1 = f.x * 1.25, at = stalk(add, f.x * 0.25, x1, h, 2, f.t, ['#3C5A28', '#84A84C'], f.z), c = [x1, h, f.z + 8], R = 17 + stage * 0.5, q = turned(f.s * 0.18, 0.9);
-    for (let i = 0; i < 7; i++) { // leaves of five leaflets
-      const u = 0.12 + i * 0.11, s = i % 2 ? 1 : -1, p = at(u), a = s * (1.05 + rnd() * 0.35), L = 26 * (1 - u * 0.35);
-      add.limb([[...p, 0.6], [p[0] + sin(a) * L, p[1] + cos(a) * L, p[2], 0.4]], f.t + u, f.t + u + 0.3, GREEN);
-      for (const [k, b] of [[1, 0], [0.75, 0.95], [0.75, -0.95], [0.4, 1.05], [0.4, -1.05]]) add.put('heart', [p[0] + sin(a) * L * k * 0.8, p[1] + cos(a) * L * k * 0.8, p[2] + 1], 13.5, { a: a + b, w: 0.75, col: shade(LEAVES, 0.38 - s * 0.16 + rnd() * 0.3), t: f.t + u + 0.35 });
+  // How far from the root, walking through the plant (through empty paper much slower): Dijkstra with buckets.
+  const steps = [[]], reach = (i, at) => { if (at < far[i]) { far[i] = at; (steps[at] ||= []).push(i); } };
+  for (let y = Math.round(foot * N); y < N; y++) for (let x = 0; x < N; x++) if (y > foot * N + 2 || Math.abs(x - N / 2) < N * 0.09) reach(y * N + x, 0);
+  let end = 1;
+  for (let at = 0; at < steps.length; at++) for (const i of steps[at] || []) {
+    if (far[i] !== at) continue;
+    if (solid[i] > 0.4) end = at;
+    const x = i % N, y = (i / N) | 0;
+    for (const [a, b, w] of [[1, 0, 5], [-1, 0, 5], [0, 1, 5], [0, -1, 5], [1, 1, 7], [1, -1, 7], [-1, 1, 7], [-1, -1, 7]]) if (x + a >= 0 && x + a < N && y + b >= 0 && y + b < N) { const j = (y + b) * N + x + a; reach(j, at + (solid[j] > 0.4 ? w : w * 14)); }
+  }
+  // Near things are drawn with ink and strong light and dark; the washes behind them are pale and plain.
+  const wide = blur(lum, N, 3), ink = new Float32Array(n);
+  for (let i = 0; i < n; i++) ink[i] = Math.abs(lum[i] - wide[i]) * solid[i];
+  const drawn = blur(ink, N, 5), light = blur(lum, N, 4), body = blur(solid, N, 4);
+  for (let i = 0; i < n; i++) near[i] = body[i] > 0.05 ? min(1, (drawn[i] * 7 + (light[i] / body[i]) * 0.55) * min(1, body[i] * 1.4)) : 0;
+  const R = blur(far.map((v) => min(1, v / end)), N, 4), G = blur(leaf, N, 3), B = blur(near, N, 2);
+
+  // The parts. Each: its outline, the point it hangs on, when it opens (0-1 of the growth) and how near it is.
+  const at = (x, y) => min(N - 1, max(0, Math.round(y / 4))) * N + min(N - 1, max(0, Math.round(x / 4))), rnd = lot(kind), late = (a, b, x) => a + (b - a) * min(1, max(0, x));
+  const stems = (known.stems || []).map((l, i, all) => { const line = pairs(l), W = known.wide * 0.9 + 4; return { line: [...line.map(([x, y]) => [x - W, y]), ...line.map(([x, y]) => [x + W, y]).reverse()], stem: true, tip: line.at(-1), px: line[0][0], py: line[0][1], t: -0.06 + (0.14 * i) / all.length, long: 0.5, z: 0.05 + i / 1000 }; });
+  const heads = (known.heads || []).map(([i, x, y, r], k, all) => ({ line: ring(x, y, r, 0, rnd), mother: stems[i], px: stems[i]?.tip[0] ?? x, py: stems[i]?.tip[1] ?? y, t: late(0.3, 0.5, k / all.length), z: 2 + y / 1024, x, y, r }));
+  const leaves = (known.leaves || []).map(([i, px, py, ...l], k, all) => ({ line: pairs(l), mother: stems[i], px, py, t: late(0.04, 0.3, (stems[i] ? 1 - (py - 300) / 650 : k / all.length)), z: 1 + k / 100, green: true }));
+  if (kind === 'dua') for (let i = 0; i < 13; i++) { // the fronds, out of the heart of the palm; the young ones stand upright
+    const a = (112 + (i * 316) / 12) * PI / 180, edge = (d, r) => [515 + cos(a + d) * r, 392 + sin(a + d) * r], old = Math.abs(a - 1.5 * PI) / 2.8;
+    leaves.push({ line: [edge(PI, 26), edge(-0.36, 60), edge(-0.31, 560), edge(0.31, 560), edge(0.36, 60)], px: 515, py: 392, t: 0.06 + 0.42 * old, z: 1 + old });
+  }
+  if (kind === 'thong') for (let y = 862, i = 0; y > 60; y -= 72, i++) for (const side of [-1, 1]) leaves.push({ mother: leaves[2 * i - 2 + (side > 0 ? 1 : 0)], line: [[512 - side * 34, y - 62], [512 + side * 430, y - 25], [512 + side * 430, y + 118], [512 - side * 34, y + 62]], px: 512, py: y - 6, t: 0.02 + 0.45 * (1 - (y - 70) / 800), z: 1 + (y + side) / 1024 }); // each tier is carried up by the one below it
+  if (known.spare) for (const o of heads) { const [x, y, r] = [o.px, o.py, 82]; leaves.push({ line: ring(x, y, r, 0.05, rnd), px: x, py: y, t: 0.02 + 0.3 * R[at(x, y)], z: 0.1, green: true, shift: [(known.spare[0] - x) / 1024, (known.spare[1] - y) / 1024] }); }
+  const taken = shapes(known.leaves ? [...heads, ...leaves] : heads, N), brown = blur(leaf.map((v, i) => solid[i] - v), N, 1), trunk = new Uint8Array(n), grass = (i) => i > (foot - 0.1) * n && Math.abs(i % N - N / 2) < 60;
+  for (const q = [Math.round(foot * N - 6) * N + N / 2, Math.round(foot * N - 14) * N + N / 2 - 4]; q.length;) { const i = q.pop(); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const j = i + a + b * N; if (j > 0 && j < n && !trunk[j] && brown[j] > 0.45) { trunk[j] = 1; q.push(j); } } } // brown and joined to the foot: a loose brown spot is a dry leaf
+  const wood = (i) => trunk[i] === 1;
+  let start = kind === 'dua' ? R[at(515, 400)] : 0.12; const woody = !known.leaves, free = (i) => solid[i] > 0.4 && !wood(i) && !taken[i] && (known.heads || !grass(i)) && i < (foot - 0.03) * n && i >= ((known.clumps || 0) / 4) * N;
+  if (kind !== 'dua' && kind !== 'thong' && woody) { // foliage: clumps that together cover every leaf
+    const all = []; for (let i = 0; i < n; i++) if (free(i)) all.push(i);
+    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+    let mid, r = 13; do { mid = []; r += 1; for (const i of all) if (!mid.some((j) => (i % N - j % N) ** 2 + (((i / N) | 0) - ((j / N) | 0)) ** 2 < r * r)) mid.push(i); } while (mid.length + heads.length + stems.length + leaves.length > 100);
+    mid.sort((a, b) => R[a] - R[b]);
+    const fork = R[mid[Math.floor(mid.length * 0.08)]], clumps = [], close = (x, y) => clumps.reduce((best, o) => (!best || (o.x - x) ** 2 + (o.y - y) ** 2 < (best.x - x) ** 2 + (best.y - y) ** 2 ? o : best), null);
+    for (const i of mid) { // each hangs on the wood it comes from, or else on the clump before it, which carries it along
+      let p = i; const x = i % N, y = (i / N) | 0;
+      for (let k = 0; k < 200 && !(wood(p) && k > 3) && Math.hypot(p % N - x, ((p / N) | 0) - y) < r * 1.1; k++) { let q = p; for (const o of [1, -1, N, -N, N + 1, N - 1, 1 - N, -1 - N]) if (far[p + o] < far[q]) q = p + o; if (q === p) break; p = q; }
+      const hangs = [(p % N) * 4, ((p / N) | 0) * 4], mother = wood(p) ? null : close(...hangs);
+      clumps.push({ line: ring(x * 4, y * 4, r * 4 * 1.3, 0.1, rnd), x: x * 4, y: y * 4, px: hangs[0], py: hangs[1], mother, t: max(0.06 + 0.38 * max(0, R[i] - fork) / (1 - fork) + 0.05 * rnd(), mother ? mother.t + 0.03 : 0), z: near[i], green: Boolean(known.heads) });
     }
-    for (let i = 0; i < 5; i++) add.put('leaf', c, R * 1.25, { a: i * 1.2566 + 0.3, q, off: R * 0.35, w: 0.6, z: c[2] - 0.5, col: LEAVES[2], t: f.t + 1 });
-    // rings of petals from the open outside to the rolled heart
-    [[8, 0.42, 1.0, 0.62], [7, 0.28, 0.88, 0.5], [6, 0.17, 0.72, 0.4], [5, 0.09, 0.55, 0.3], [4, 0.03, 0.4, 0.2]].forEach(([m, off, len, l], ring) => { for (let i = 0; i < m; i++) { const a = (i / m) * 2 * PI + ring * GOLD; add.put('round', c, R * len, { a, q, off: R * off, w: 1.15, z: c[2] + ring * 0.2 + i * 0.01, col: shade(cols, l + 0.2 * cos(a + 0.7) + rnd() * 0.08), t: f.t + 1.35 - ring * 0.08 }); } });
-    add.put('swirl', c, R * 0.62, { q, z: c[2] + 2, col: '#7A0F28', t: f.t + 1 });
+    leaves.push(...clumps);
+    for (const o of leaves) if (o.shift) o.mother = close(o.px, o.py);
+    for (const o of heads) if (!o.mother) o.mother = close(o.px, o.py);
+    start = known.heads ? 0.1 : fork * 0.9;
   }
+  const parts = [...stems, ...leaves, ...heads].sort((a, b) => a.z - b.z), sheet = Object.assign(document.createElement('canvas'), { width: 1024, height: 1024 }).getContext('2d'), C = 102;
+  parts.forEach((o, i) => { // their outlines, side by side on one sheet
+    const xs = o.line.map((q) => q[0]), ys = o.line.map((q) => q[1]), box = [max(0, min(...xs) - 12), max(0, min(...ys) - 12), min(1024, max(...xs) + 12), min(1024, max(...ys) + 12)], cx = (i % 10) * C, cy = ((i / 10) | 0) * C;
+    sheet.save(); sheet.beginPath(); sheet.rect(cx, cy, C, C); sheet.clip(); sheet.translate(cx + 1, cy + 1); sheet.scale((C - 2) / (box[2] - box[0]), (C - 2) / (box[3] - box[1])); sheet.translate(-box[0], -box[1]);
+    trace(sheet, o.line); sheet.fillStyle = '#fff'; sheet.fill(); if (o.green && !o.shift) { sheet.globalCompositeOperation = 'destination-out'; for (const q of heads) { trace(sheet, ring(q.x, q.y, q.r * (known.leaves ? 0.86 : 0.7), 0, () => 0)); sheet.fill(); } } sheet.restore();
+    o.box = box.map((v) => v / 1024); o.cell = [cx + 1, cy + 1, cx + C - 1, cy + C - 1].map((v) => v / 1024); o.at = [o.px / 1024, o.py / 1024]; o.turn = o.stem ? 0 : (rnd() - 0.5) * 0.5;
+  });
+  const W = new Float32Array(n);
+  for (let i = 0; i < n; i++) W[i] = i > (foot - 0.025) * n || (woody && (wood(i) || (!known.heads && grass(i))) && !(known.heads && taken[i])) ? 1 : 0;
+  const A = blur(W, N, 1), map = new Uint8Array(n * 4);
+  for (let i = 0; i < n; i++) { map[i * 4] = R[i] * 255; map[i * 4 + 1] = G[i] * 255; map[i * 4 + 2] = B[i] * 255; map[i * 4 + 3] = A[i] * 255; }
+  return { map, parts, start, cut: sheet.canvas, stalks: known.stems && stalks(known) };
 }
-function lotus(add, stage, rnd, detail) {
-  const cols = ramp('#C2477E', '#F29BBD', '#FFF1F5'), pads = ramp('#1F5A3A', '#3F8F58', '#A9D68B');
-  const pad = (x, y, z, s, t) => add.put('pad', [x, y, z], s, { q: turned(rnd() * 0.16 - 0.08, 0.34), col: shade(pads, 0.35 + rnd() * 0.45), t });
-  for (let i = 0; i < 4 + stage; i++) pad((((i * 0.618) % 1) - 0.5) * 168, 3 - (i % 4) * 3.4, i % 4 + 14, 36 + rnd() * 16, 0.1 + rnd() * 0.5); // floating
-  for (let i = 0; i < Math.floor(stage / 2); i++) { const s = i % 2 ? 1 : -1, x = s * (40 + i * 9), h = 40 + ((i * 17) % 34); stalk(add, x * 0.5, x, h, 1.6, 0.3, GREEN, -4 - i); pad(x, h, -3 - i, 56, 1); } // raised
-  const bloom = (x, h, S, open, t, z) => {
-    stalk(add, x * 0.35, x, h, 2, t, GREEN, z - 1);
-    const fan = (n, span, len, l, dz) => { for (let i = 0; i < n; i++) { const u = n > 1 ? (i / (n - 1)) * 2 - 1 : 0, a = u * span * open; add.put('lotus', [x, h - 3, z], S * len * (1 - 0.1 * Math.abs(u)), { a, w: 0.95, z: z + dz + (1 - Math.abs(u)) * 0.3, col: shade(cols, l - u * 0.16), t: t + 1 + dz * 0.08 }); } };
-    fan(8, 1.12, 1, 0.24, 0); fan(7, 0.86, 0.98, 0.46, 1);
-    if (open > 0.5) { fan(2, 1.62, 0.84, 0.55, 1.4); fan(4, 1.36, 0.8, 0.68, 2); }
-    fan(5, 0.72, 0.74, 0.74, 3); fan(2, 0.24, 0.66, 0.9, 4);
+/** The stems on their own, whole: painted in full, since in the picture flowers and leaves stand before them. */
+function stalks({ stems, wide }) {
+  const c = Object.assign(document.createElement('canvas'), { width: 1024, height: 1024 }).getContext('2d');
+  c.lineCap = 'round';
+  for (const l of stems) {
+    const [first, ...rest] = pairs(l);
+    for (const [w, col, dx] of [[wide, '#39452A', 0], [wide - 3, '#6E8A45', 0], [wide * 0.35, '#A3B868', -wide * 0.16]]) { // ink, colour, light from the left
+      c.beginPath(); c.moveTo(first[0] + dx, first[1]); rest.forEach(([x, y], i) => { const to = rest[i + 1]; if (to) c.quadraticCurveTo(x + dx, y, (x + to[0]) / 2 + dx, (y + to[1]) / 2); else c.lineTo(x + dx, y); }); c.lineWidth = w; c.strokeStyle = col; c.stroke();
+    }
+  }
+  return c.canvas;
+}
+/** The same numbers every time for the same plant. */
+function lot(word) { let s = 7; for (const c of word) s = (s * 31 + c.charCodeAt(0)) >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32); }
+const ring = (x, y, r, rough, rnd) => { const a = rnd() * 6, b = rnd() * 6; return Array.from({ length: 28 }, (_, i) => { const t = (i / 28) * 2 * PI, q = r * (1 + rough * (sin(t * 5 + a) + 0.6 * sin(t * 9 + b))); return [x + q * cos(t), y + q * sin(t)]; }); };
+const trace = (c, line) => { c.beginPath(); line.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); };
+/** Which of the N × N points lie inside the parts. */
+function shapes(parts, N) {
+  const c = Object.assign(document.createElement('canvas'), { width: N, height: N }).getContext('2d', { willReadFrequently: true });
+  c.scale(N / 1024, N / 1024); for (const o of parts) { trace(c, o.line); c.fill(); }
+  const d = c.getImageData(0, 0, N, N).data; return Uint8Array.from({ length: N * N }, (_, i) => (d[i * 4 + 3] > 127 ? 1 : 0));
+}
+/** Two box blurs of radius r. */
+function blur(a, N, r) {
+  let from = a;
+  for (let pass = 0; pass < 4; pass++) {
+    const out = new Float32Array(a.length), [along, across] = pass % 2 ? [N, 1] : [1, N];
+    for (let row = 0; row < N; row++) {
+      let sum = 0; const at = (k) => from[row * across + min(N - 1, max(0, k)) * along];
+      for (let k = -r; k <= r; k++) sum += at(k);
+      for (let k = 0; k < N; k++) { out[row * across + k * along] = sum / (2 * r + 1); sum += at(k + r + 1) - at(k - r); }
+    }
+    from = out;
+  }
+  return from;
+}
+
+function painter(n) {
+  const gl = Object.assign(document.createElement('canvas'), { width: n, height: n }).getContext('webgl', { antialias: false });
+  if (!gl) return null;
+  const program = (...code) => {
+    const prog = gl.createProgram();
+    code.forEach((src, i) => { const s = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s); });
+    gl.bindAttribLocation(prog, 0, 'a'); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    const at = {}; for (let i = 0; i < gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS); i++) { const { name } = gl.getActiveUniform(prog, i); at[name] = gl.getUniformLocation(prog, name); }
+    const set = (all) => { for (const [k, v] of Object.entries(all)) if (at[k]) { if (v.length) gl[`uniform${v.length}fv`](at[k], v); else gl.uniform1f(at[k], v); } };
+    gl.useProgram(prog); gl.uniform1i(at.pic, 0); gl.uniform1i(at.map, 1); if (at.cut) gl.uniform1i(at.cut, 2);
+    return { use: () => gl.useProgram(prog), set, at };
   };
-  bloom(4, 92, 46, 1, 0.3, 6);
-  if (stage >= 4) bloom(-56, 66, 34, 0.9, 0.7, 8);
-  if (stage >= 6) bloom(52, 104, 27, 0.22, 0.9, 3); // a bud
-}
-
-const DRAW = { lieu: willow, thong: pine, dua: palm, 'huong-duong': sunflower, cuc: daisy, tulip, hong: rose, sen: lotus };
-
-/**
- * Everything to paint, back to front, in a 200 × 200 frame with the ground at y = 184. t: when it appears, 0…1.
- * detail < 1 draws a lighter version for small pictures. sprouted: a seed that has begun to grow (stage 0).
- */
-export function grow(kind, stage, { seed = 'XS', detail = 1, sprouted = false } = {}) {
-  const ops = [], rnd = seeded(`${seed}${kind}`);
-  const add = {
-    limb: (pts, t0, t1, cols, rings = 0) => ops.push({ pts, t0, t1, cols, rings, z: pts.reduce((a, p) => a + p[2], 0) / pts.length }),
-    put: (shape, [x, y, z], s, { a = 0, w = 1, q = [1, 0, 0, 1], off = 0, col, t, z: zz = z }) => {
-      const px = off * sin(a), py = -off * cos(a); // on the head, before it is turned
-      ops.push({ shape, x: x + q[0] * px + q[2] * py, y: y - q[1] * px - q[3] * py, s, a, w, q, col, t0: t, t1: t + 0.35, z: zz });
+  const whole = program('attribute vec2 a; varying vec2 p; void main() { p = vec2(a.x, 1. - a.y); gl_Position = vec4(a * 2. - 1., 0., 1.); }', SHADER), part = program(PART_AT, PART);
+  if (!whole || !part) return null;
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  // 0: the painting · 1: its map · 2: the outlines of its parts · 3: the plant as far as it has grown · 4: its stems
+  const sheets = [0, 1, 2, 4, 3].map((i) => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, i % 3 ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR); return x; });
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1024, 1024, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  const frame = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sheets[4], 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  let parts = [], blossom = false, start = 0.35, shown = -1;
+  const ease = (x) => { const v = max(0, min(1, x)); return v * v * (3 - 2 * v); };
+  const quad = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  /** Put the plant together as it stands at `g` (0-1) of its growth. */
+  const grow = (g) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, 1024, 1024); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); part.use();
+    const full = { box: [0, 0, 1, 1], cell: [0, 0, 1, 1], X: [1, 0, 0], Y: [0, 1, 0], shift: [0, 0], bloom: 1, stem: 0 }, from = (i) => gl.uniform1i(part.at.pic, i);
+    from(0); part.set({ ...full, all: 0, front: 0.02 + (g < 0.1 ? (start * g) / 0.1 : start + ((1 - start) * (g - 0.1)) / 0.4) }); quad(); // the trunk first, then the branches
+    part.set({ front: -1 });
+    for (const o of parts) o.now = null;
+    const place = (o) => { // where the part stands now: carried by the one it hangs on, then unfolded around that point
+      if (o.now) return o.now;
+      const [a, b, c, d, e, f] = o.mother ? place(o.mother) : [1, 0, 0, 0, 1, 0], s = ease((g - o.t) / (o.long || 0.3)), t = o.turn * (1 - s), C = cos(t) * s, S = sin(t) * s, [x, y] = o.at, X = x - x * C + y * S, Y = y - x * S - y * C;
+      return (o.now = [a * C + b * S, b * C - a * S, a * X + b * Y + c, d * C + e * S, e * C - d * S, d * X + e * Y + f]);
+    };
+    for (const o of parts) {
+      if (g - o.t < 0.02) continue;
+      const m = place(o); from(o.stem ? 4 : 0);
+      part.set({ box: o.box, cell: o.cell, X: m.slice(0, 3), Y: m.slice(3), shift: o.shift || [0, 0], stem: o.stem ? 1 : 0, bloom: o.green ? 0 : blossom ? ease((g - o.t - 0.15) / 0.2) : 1 }); quad();
+    }
+    from(0);
+    if (g > 0.8) { gl.blendColor(0, 0, 0, ease((g - 0.8) / 0.18)); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); part.set({ ...full, all: 1 }); quad(); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } // every part is in its place: the last gaps close into the painting itself
+    gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, n, n);
+    gl.activeTexture(gl.TEXTURE0 + 3); gl.generateMipmap(gl.TEXTURE_2D); shown = g;
+  };
+  return {
+    canvas: gl.canvas,
+    load(kind, { img, map, cut, stalks, parts: list, start: low }) {
+      if (parts === list) return;
+      parts = list; start = low; blossom = BLOSSOM.includes(kind); shown = -1;
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      for (const [i, from] of [[0, img], [2, cut], ...(stalks ? [[4, stalks]] : [])]) { gl.activeTexture(gl.TEXTURE0 + i); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, from); if (!i) gl.generateMipmap(gl.TEXTURE_2D); }
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, map);
+      const [bend, swing, shiver, foot] = AIR[kind];
+      whole.use(); whole.set({ air: [bend / 1000, swing / 1000, shiver / 1000], foot, water: kind === 'sen' ? 1 : 0 });
+    },
+    draw(g, now) {
+      if (g < 1 && g !== shown) grow(g);
+      whole.use(); gl.uniform1i(whole.at.pic, g < 1 ? 3 : 0);
+      const tall = sized(g); whole.set({ ...now, up: ease(g / 0.3), size: [tall * (0.74 + 0.26 * g), tall] }); // a young plant is slender
+      gl.clear(gl.COLOR_BUFFER_BIT); quad();
     },
   };
-  if (!stage) {
-    if (sprouted) { add.limb([[0, 0, 0, 2], [1, 14, 0, 1.6], [0, 30, 0, 1.2]], 0, 1, GREEN); for (const s of [-1, 1]) add.put('heart', [0, 29, 1], 22, { a: s * 1.05, col: LEAVES[s < 0 ? 4 : 3], t: 0.8 }); }
-    add.put('ball', [0, 1, 2], 13, { q: turned(0.3, 0.7), col: '#8A5A33', t: 0 });
-  } else if (WOOD[kind]) woody(add, kind, stage, rnd, detail);
-  else DRAW[kind](add, stage, rnd, detail);
-  const foot = max(...ops.filter((o) => o.pts && !o.t0).map((o) => o.pts[0][3]), 2), front = max(...ops.map((o) => o.z));
-  if (stage && kind !== 'sen') for (let i = 0; i < 34 * detail; i++) { const x = (rnd() + rnd() - 1) * foot * 5; add.put('strap', [x, -foot * 0.1 - rnd() * foot * 0.4, front + rnd()], foot * (0.6 + rnd() * 1.1), { a: (rnd() - 0.5) * 1.1, w: 0.6, col: shade(LEAVES, 0.2 + rnd() * 0.7), t: rnd() * 0.4 }); } // grass
+}
+/** How tall the plant is (1 = the whole frame) at `g` of its growth, and the growth of each stage. */
+const sized = (g) => 0.95 * (0.36 + 0.64 * g ** 0.8), grown = (stage) => 0.16 + (0.84 * stage) / TOP;
 
-  // Fit: the plant's own proportions, as tall as its stage and never wider than the frame.
-  let [x0, x1, y1] = [0, 0, 1];
-  for (const o of ops) for (const [x, y, r] of o.pts ? o.pts.map((p) => [p[0], p[1], p[3]]) : [MID[o.shape] ? [o.x, o.y, o.s / 2] : [o.x + (o.q[0] * sin(o.a) - o.q[2] * cos(o.a)) * o.s * 0.5, o.y - (o.q[1] * sin(o.a) - o.q[3] * cos(o.a)) * o.s * 0.5, o.s * 0.5]]) { x0 = min(x0, x - r); x1 = max(x1, x + r); y1 = max(y1, y + r); }
-  const tall = stage ? 80 + (94 * stage) / TOP : sprouted ? 40 : 13, wide = WOOD[kind]?.wide || 1, k = min(tall / y1, 192 / ((x1 - x0) * wide)), kx = k * wide, ky = k, mid = stage ? ((x0 + x1) / 2) * kx : 0;
-  const end = max(...ops.map((o) => o.t1)), last = max(...ops.map((o) => o.z)) - min(...ops.map((o) => o.z)) || 1;
-  for (const o of ops) {
-    if (o.pts) o.pts = o.pts.map(([x, y, , r]) => [100 + x * kx - mid, 184 - y * ky, r * k]);
-    else { o.x = 100 + o.x * kx - mid; o.y = 184 - o.y * ky; o.s *= k; }
-    o.t0 /= end; o.t1 /= end; o.z /= last;
+/** Show a plant on `canvas` (its width and height attributes set the sharpness). animate: watch it grow. windy: it then moves in the wind. */
+export async function show(canvas, kind, stage, { animate = false, windy = false, sprouted = false } = {}) {
+  const c = canvas.getContext('2d'), run = (canvas.run = {}), current = () => canvas.run === run, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pic;
+  try { if (!stage) { pic = new Image(); pic.src = src(sprouted ? 'mam' : 'hat'); await pic.decode(); } else pic = await picture(kind); } catch { return; } // offline and never seen: the frame stays empty
+  if (!current()) return;
+  if (!stage) { // a seed on the ground, or its first two leaves
+    const w = canvas.width; canvas.grown = null; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, w); c.drawImage(pic, w * 0.05, w * 0.92 - w * 0.9 * 0.9, w * 0.9, w * 0.9); return;
   }
-  return { kind, ops: ops.sort((a, b) => a.z - b.z) };
-}
+  const n = canvas.width, art = (canvas.painter ??= painter(n)), foot = AIR[kind][3], goal = grown(stage), size = sized(goal);
+  const from = !animate ? goal : canvas.grown?.kind === kind ? canvas.grown.g : 0.03, long = 1 + 4 * Math.abs(goal - from); // a new stage grows on from the last one
+  canvas.grown = { kind, g: goal };
+  const plain = () => { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; };
+  if (!art) { plain(); c.clearRect(0, 0, n, n); c.drawImage(pic.img, n * (0.5 - size / 2), n * (0.92 - foot * size), n * size, n * size); return; }
+  art.load(kind, pic);
+  const put = (g, now) => { art.draw(g, now); plain(); c.globalCompositeOperation = 'copy'; c.drawImage(art.canvas, 0, 0); c.globalCompositeOperation = 'source-over'; };
+  if (still || (!animate && !windy)) { put(goal, { t: 0, on: 0, look: 0 }); return; }
 
-// ---- Painting. Leaves and petals are small pictures drawn once per shape and colour, then stamped.
-const drop = (c, w, low = 0.3, high = 0.75) => { c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(w, -low, w * 0.9, -high, 0, -1); c.bezierCurveTo(-w * 0.9, -high, -w, -low, 0, 0); };
-const fill = (c, col, dark = 0.28, light = 0.22) => { const g = c.createLinearGradient(0, 0, 0, -1); g.addColorStop(0, mix(col, '#10210F', dark)); g.addColorStop(0.55, col); g.addColorStop(1, mix(col, '#FFFFFF', light)); c.fillStyle = g; c.fill(); };
-const line = (c, col, w, ...pts) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); };
-const veins = (c, col, w, n, span) => { line(c, mix(col, '#FFFFFF', 0.35), w, [0, 0], [0, -0.92]); for (let i = 1; i <= n; i++) for (const s of [-1, 1]) { const y = -i / (n + 1.6); line(c, mix(col, '#FFFFFF', 0.22), w * 0.6, [0, y], [s * span * sin(PI * (0.2 + 0.7 * (i / n))), y - 0.13]); } };
-/** Five petals round a centre, on a disc of diameter 1. */
-const five = (c, col, w, notch, eye, dots) => {
-  for (let i = 0; i < 5; i++) {
-    c.save(); c.rotate((i * 2 * PI) / 5); c.scale(0.5, 0.5); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(w, -0.25, w * 0.95, -1, 0.12, -1); c.lineTo(0, -1 + notch); c.lineTo(-0.12, -1); c.bezierCurveTo(-w * 0.95, -1, -w, -0.25, 0, 0);
-    const g = c.createLinearGradient(0, 0, 0, -1); g.addColorStop(0, mix(col, eye, 0.45)); g.addColorStop(0.5, col); g.addColorStop(1, mix(col, '#FFFFFF', 0.28)); c.fillStyle = g; c.fill(); c.strokeStyle = mix(col, '#40101A', 0.22); c.lineWidth = 0.025; c.stroke(); c.restore();
-  }
-  for (let i = 0; i < 9; i++) { const a = i * 0.7, r = 0.13 + (i % 3) * 0.025; line(c, eye, 0.012, [0, 0], [cos(a) * r, sin(a) * r]); c.fillStyle = dots; c.beginPath(); c.arc(cos(a) * r, sin(a) * r, 0.02, 0, 7); c.fill(); }
-};
-const SHAPES = { // unit size: the base at (0, 0) and the tip at (0, -1); MID shapes are centred on (0, 0)
-  leaf: (c, col) => { drop(c, 0.5); fill(c, col); line(c, mix(col, '#FFFFFF', 0.3), 0.03, [0, -0.05], [0, -0.85]); },
-  blade: (c, col) => { drop(c, 0.3, 0.25, 0.6); fill(c, col); line(c, mix(col, '#FFFFFF', 0.25), 0.025, [0, 0], [0, -0.9]); },
-  strap: (c, col) => { drop(c, 0.2, 0.3, 0.7); fill(c, col); for (const x of [-0.05, 0, 0.05]) line(c, mix(col, '#FFFFFF', 0.22), 0.008, [x * 0.5, -0.04], [x, -0.5], [0, -0.95]); },
-  heart: (c, col) => { c.beginPath(); c.moveTo(0, -0.1); c.bezierCurveTo(0.2, 0.06, 0.52, -0.12, 0.42, -0.42); c.bezierCurveTo(0.36, -0.66, 0.12, -0.82, 0, -1); c.bezierCurveTo(-0.12, -0.82, -0.36, -0.66, -0.42, -0.42); c.bezierCurveTo(-0.52, -0.12, -0.2, 0.06, 0, -0.1); fill(c, col); veins(c, col, 0.018, 5, 0.32); },
-  fern: (c, col) => { line(c, mix(col, '#10210F', 0.25), 0.025, [0, 0], [0, -0.97]); for (let i = 1; i <= 11; i++) for (const s of [-1, 1]) { c.save(); c.translate(0, -i / 11.8); c.rotate(s * 1.05); c.scale(0.3 * sin(PI * (0.18 + 0.72 * (i / 11))), 0.3 * sin(PI * (0.18 + 0.72 * (i / 11)))); drop(c, 0.42); fill(c, col, 0.15, 0.2); c.restore(); } },
-  needles: (c, col) => { for (let i = -5; i <= 5; i++) { const a = i * 0.1, l = 1 - Math.abs(i) * 0.05; line(c, mix(col, i % 2 ? '#10210F' : '#FFFFFF', 0.16), 0.05, [0, 0], [sin(a) * l * 0.9, -cos(a) * l * 0.96]); } },
-  ray: (c, col) => { drop(c, 0.27, 0.35, 0.8); fill(c, col, 0.12, 0.18); for (const x of [-0.05, 0.05]) line(c, mix(col, '#5A2A00', 0.16), 0.014, [x * 0.6, -0.1], [x, -0.75]); },
-  cup: (c, col) => { drop(c, 0.62, 0.22, 0.72); fill(c, col, 0.18, 0.16); for (const x of [-0.16, -0.06, 0.06, 0.16]) line(c, mix(col, '#FFFFFF', 0.2), 0.012, [x * 0.5, -0.1], [x, -0.55], [x * 0.4, -0.88]); },
-  lotus: (c, col) => { drop(c, 0.46, 0.35, 0.72); const g = c.createLinearGradient(0, 0, 0, -1); g.addColorStop(0, '#FFF8E4'); g.addColorStop(0.3, mix(col, '#FFFFFF', 0.4)); g.addColorStop(0.75, col); g.addColorStop(1, mix(col, '#D42A72', 0.45)); c.fillStyle = g; c.fill(); c.strokeStyle = mix(col, '#A3235C', 0.35); c.lineWidth = 0.012; c.stroke(); for (const x of [-0.2, -0.1, 0, 0.1, 0.2]) line(c, mix(col, '#C2477E', 0.22), 0.006, [x * 0.3, -0.08], [x, -0.5], [x * 0.35, -0.9]); },
-  round: (c, col) => { c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(0.3, -0.08, 0.62, -0.5, 0.43, -0.86); c.bezierCurveTo(0.28, -1.02, -0.28, -1.02, -0.43, -0.86); c.bezierCurveTo(-0.62, -0.5, -0.3, -0.08, 0, 0); const g = c.createLinearGradient(0, 0, 0, -1); g.addColorStop(0, mix(col, '#2A0510', 0.55)); g.addColorStop(0.7, col); g.addColorStop(1, mix(col, '#FFFFFF', 0.32)); c.fillStyle = g; c.fill(); c.strokeStyle = mix(col, '#2A0510', 0.3); c.lineWidth = 0.02; c.stroke(); },
-};
-const MID = {
-  cherry: (c, col) => five(c, col, 0.66, 0.16, '#B03A62', '#F7D774'),
-  apricot: (c, col) => five(c, col, 0.74, 0.03, '#C05A10', '#8E3B0C'),
-  flame: (c, col) => five(c, col, 0.52, 0.02, '#7A0E0C', '#FFD76A'),
-  ball: (c, col) => { const g = c.createRadialGradient(-0.16, -0.18, 0.02, 0, 0, 0.5); g.addColorStop(0, mix(col, '#FFFFFF', 0.5)); g.addColorStop(0.5, col); g.addColorStop(1, mix(col, '#1A1206', 0.45)); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 0.48, 0, 7); c.fill(); },
-  seeds: (c, col) => { const g = c.createRadialGradient(0, 0, 0.05, 0, 0, 0.5); g.addColorStop(0, '#7C8A2E'); g.addColorStop(0.35, col); g.addColorStop(1, mix(col, '#1A0B02', 0.45)); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 0.49, 0, 7); c.fill(); for (let i = 0; i < 320; i++) { const r = 0.026 * Math.sqrt(i), a = i * GOLD; c.fillStyle = i < 90 ? '#A9B24A' : i > 240 ? '#E0952A' : '#8F5A26'; c.beginPath(); c.arc(cos(a) * r, sin(a) * r, 0.0095, 0, 7); c.fill(); } }, // the real sunflower spiral
-  swirl: (c, col) => { c.strokeStyle = col; c.lineWidth = 0.05; c.beginPath(); for (let i = 0; i < 46; i++) { const a = i * 0.32, r = 0.02 + i * 0.0085; c.lineTo(cos(a) * r, sin(a) * r * 0.92); } c.stroke(); },
-  pad: (c, col) => { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 0.49, 0.62, 2 * PI + 0.44); c.closePath(); const g = c.createRadialGradient(0, 0, 0.02, 0, 0, 0.5); g.addColorStop(0, mix(col, '#FFFFFF', 0.3)); g.addColorStop(0.3, col); g.addColorStop(1, mix(col, '#10210F', 0.22)); c.fillStyle = g; c.fill(); for (let i = 0; i < 15; i++) { const a = 0.8 + i * 0.385; line(c, mix(col, '#FFFFFF', 0.25), 0.008, [0, 0], [cos(a) * 0.45, sin(a) * 0.45]); } },
-};
-const stamps = new Map();
-function stamp(shape, col, px) {
-  const n = px > 90 ? 256 : px > 36 ? 128 : 64, key = shape + col + n;
-  if (!stamps.has(key)) {
-    const cv = Object.assign(document.createElement('canvas'), { width: n, height: n }), c = cv.getContext('2d');
-    c.scale(n / 1.1, n / 1.1); c.translate(0.55, MID[shape] ? 0.55 : 1.03);
-    (MID[shape] || SHAPES[shape])(c, col);
-    stamps.set(key, cv);
-  }
-  return stamps.get(key);
-}
-/** Outline of a limb: down its left side and back up the right, `wide` × its radius, moved `side` radii to the left. */
-function outline(c, pts, wide, side) {
-  const L = [], R = [];
-  pts.forEach(([x, y, r], i) => { const a = pts[max(0, i - 1)], b = pts[min(pts.length - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l, cx = x - side * r, w = r * wide; L.push([cx + nx * w, y + ny * w]); R.unshift([cx - nx * w, y - ny * w]); });
-  c.beginPath(); c.moveTo(...L[0]);
-  for (const S of [L, R]) { c.lineTo(...S[0]); for (let i = 1; i < S.length - 1; i++) c.quadraticCurveTo(...S[i], (S[i][0] + S[i + 1][0]) / 2, (S[i][1] + S[i + 1][1]) / 2); c.lineTo(...S.at(-1)); }
-  c.closePath();
-}
-function limb(c, o, g) {
-  let pts = o.pts;
-  if (g < 1) { const n = g * (pts.length - 1), i = Math.floor(n), f = n - i; pts = [...pts.slice(0, i + 1), pts[i].map((x, k) => x + (pts[i + 1][k] - x) * f)].map(([x, y, r]) => [x, y, r * (0.4 + 0.6 * g)]); }
-  if (pts[0][2] < 0.7) { line(c, mix(...o.cols, 0.35), max(0.35, pts[0][2] * 1.8), ...pts); return; }
-  c.fillStyle = o.cols[0]; outline(c, pts, 1, 0); c.fill();
-  c.fillStyle = mix(...o.cols, 0.55); outline(c, pts, 0.66, 0.24); c.fill();
-  c.fillStyle = o.cols[1]; outline(c, pts, 0.26, 0.48); c.fill();
-  if (o.rings) for (let i = 1; i < o.rings * g; i++) { const n = (i / o.rings) * (o.pts.length - 1), k = Math.floor(n), [x, y, r] = o.pts[k].map((v, j) => v + (o.pts[k + 1][j] - v) * (n - k)); line(c, mix(...o.cols, 0.12), 0.45, [x - r * 0.95, y - 0.3], [x, y + 0.7], [x + r * 0.95, y - 0.3]); }
-  else if (pts[0][2] > 2.6) for (let i = 0; i < 9; i++) { const s = ((i * 0.618) % 1) * 1.3 - 0.65; line(c, mix(...o.cols, i % 2 ? 0.1 : 0.8), 0.3, ...pts.slice(i % 2, 3 + (i % 3)).map(([x, y, r], k) => [x + s * r + sin(i * 9 + k * 2) * r * 0.1, y])); } // bark
-}
-function paint(c, plant, g) {
-  const k = c.canvas.width / 200, back = 1.70158;
-  c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 200, 200);
-  // the ground: water for the lotus, a soft shadow for the others
-  const water = plant.kind === 'sen';
-  c.save(); c.translate(100, water ? 187 : 185); c.scale(1, water ? 0.13 : 0.085);
-  const gr = c.createRadialGradient(0, 0, 5, 0, 0, water ? 98 : 64); gr.addColorStop(0, water ? '#5FA8B4' : 'rgba(24, 42, 22, .55)'); gr.addColorStop(water ? 0.75 : 0.5, water ? '#7FBDC4' : 'rgba(24, 42, 22, .28)'); gr.addColorStop(1, water ? 'rgba(127, 189, 196, 0)' : 'rgba(24, 42, 22, 0)');
-  c.fillStyle = gr; c.beginPath(); c.arc(0, 0, water ? 98 : 64, 0, 7); c.fill(); c.restore();
-  for (const o of plant.ops) {
-    let u = min(1, (g - o.t0) / (o.t1 - o.t0));
-    if (u <= 0) continue;
-    if (o.pts) { c.setTransform(k, 0, 0, k, 0, 0); limb(c, o, u); continue; }
-    if (u < 1) u = 1 + (back + 1) * (u - 1) ** 3 + back * (u - 1) ** 2; // opens a little past its size, then settles
-    const s = o.s * u, [q0, q1, q2, q3] = o.q, ca = cos(o.a), sa = sin(o.a), sx = s * o.w * k, sy = s * k;
-    c.setTransform((q0 * ca + q2 * sa) * sx, (q1 * ca + q3 * sa) * sx, (q2 * ca - q0 * sa) * sy, (q3 * ca - q1 * sa) * sy, o.x * k, o.y * k);
-    c.drawImage(stamp(o.shape, o.col, sy), -0.55, MID[o.shape] ? -0.55 : -1.03, 1.1, 1.1);
-  }
-}
-
-/** Paint a plant on `canvas` (its width and height attributes set the sharpness). animate: watch it grow. */
-export function show(canvas, kind, stage, { animate = false, ...how } = {}) {
-  const c = canvas.getContext('2d'), plant = grow(kind, stage, how), run = (canvas.run = {});
-  if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(c, plant, 1); return; }
-  const t0 = performance.now(), MS = 2200;
+  const [count = 0, cols] = FALL[kind] || [];
+  const loose = (first) => ({ x: 0.5 + (Math.random() - 0.5) * 0.7 * size, y: 0.92 - (0.42 + Math.random() * 0.3) * size, ground: 0.915 + Math.random() * 0.04, a: Math.random() * 6, turn: 1 + Math.random() * 1.6, v: 0.045 + Math.random() * 0.035, col: cols[Math.floor(Math.random() * cols.length)], s: (0.012 + Math.random() * 0.005) * size, wait: first ? Math.random() * 9 : 1 + Math.random() * 5, life: 0 });
+  const bits = windy && stage > 5 ? Array.from({ length: count }, () => loose(true)) : [];
+  let t = 0, last = 0, seen = true, aim = 0, look = 0;
+  const eye = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }); eye.observe(canvas);
+  const point = (e) => { const r = canvas.getBoundingClientRect(); aim = max(-1, min(1, (e.clientX - r.x - r.width / 2) / innerWidth)) * 0.03; }; // the near leaves slide past the far ones as the pointer moves
+  if (windy) addEventListener('pointermove', point, { passive: true });
+  const stop = () => { eye.disconnect(); removeEventListener('pointermove', point); };
   const next = (now) => {
-    if (canvas.run !== run) return; // another plant was chosen
-    const g = min(1, max(0, now - t0) / MS);
-    paint(c, plant, g);
-    if (g < 1) requestAnimationFrame(next);
+    if (!current() || !canvas.isConnected) { stop(); return; }
+    requestAnimationFrame(next);
+    const done = from === goal || t > long;
+    if (!seen || now - last < (done ? 30 : 14)) return; // off screen: nothing to draw; 30 pictures a second are enough for a breeze
+    const dt = min(0.06, (now - last) / 1000); last = now; t += dt; look += (aim - look) * min(1, dt * 4);
+    const x = min(1, t / long), g = done ? goal : from + (goal - from) * (0.6 * x + 0.4 * x * x * (3 - 2 * x)); // one even movement, with no stop on the way
+    put(g, { t, look, on: windy ? min(1, t / 3) : 0 });
+    if (done && !windy) { canvas.run = {}; return; }
+    if (done) bits.forEach((b, i) => {
+      if ((b.wait -= dt) > 0) return;
+      const down = b.y >= b.ground;
+      if (!down) { b.y += b.v * dt; b.a += b.turn * dt; b.x += (0.025 + 0.045 * sin(b.a * 1.3)) * dt; } else if ((b.life += dt) > 4) { bits[i] = loose(); return; } // lies on the ground a while
+      const s = b.s * n, flat = down ? 0.4 : 0.35 + 0.65 * Math.abs(cos(b.a));
+      plain(); c.globalAlpha = min(1, -b.wait * 2) * min(1, 4 - b.life);
+      c.translate(b.x * n, b.y * n); c.scale(1, down ? 0.45 : 1); c.rotate(b.a); c.scale(s, s * flat);
+      c.beginPath(); c.moveTo(-0.6, 0); c.bezierCurveTo(-0.3, -0.62, 0.45, -0.6, 0.6, -0.12); c.lineTo(0.5, 0.02); c.lineTo(0.6, 0.16); c.bezierCurveTo(0.4, 0.6, -0.3, 0.55, -0.6, 0);
+      c.fillStyle = b.col; c.fill(); c.lineWidth = 0.09; c.strokeStyle = 'rgba(50, 40, 30, .75)'; c.stroke();
+    });
   };
-  next(t0);
+  requestAnimationFrame(next);
 }
 
-/** A small picture per plant; choosing one tells every plant on the page ('treekind'). */
+/** The picker: every plant as a small button. */
 export function plantPicker() {
-  const buttons = KINDS.map(([k, name]) => {
-    const pic = h('canvas', { width: 128, height: 128, 'aria-hidden': 'true' });
-    show(pic, k, TOP, { detail: 0.3 });
-    return h('button.plant-opt', { type: 'button', 'data-k': k, onclick: () => setKind(k) }, pic, h('span', {}, name));
-  });
+  const buttons = KINDS.map(([k, name]) => h('button.plant-opt', { type: 'button', 'data-k': k, onclick: () => setKind(k) }, h('img', { src: src(k, '-nho'), width: 56, height: 56, alt: '' }), h('span', {}, name)));
   const box = h('div.plant-pick', { role: 'group', 'aria-label': 'Chọn cây hoặc hoa của bạn' }, buttons);
   const mark = (kind) => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === kind)));
   const changed = (e) => { if (box.isConnected) mark(e.detail); else removeEventListener('treekind', changed); };

@@ -1,7 +1,6 @@
 // Chế độ Thiên nhiên – Thực tiễn: a virtual tree that grows with every part learned (XP), a pattern-sorting game
 // (which distribution fits a real situation) and cards linking each idea to nature and to economic and social life.
 import { h, rich } from '../ui.js';
-import { load } from '../profile.js';
 import { award, growTree, getProgress, STAGES } from '../progress.js';
 import { getKind, plantPicker, show } from '../plants.js';
 import { tool, dragDrop, chime } from './kit.js';
@@ -14,7 +13,7 @@ function tree(id = 'cay', compact = false) {
     if (!art.isConnected && last) { removeEventListener('progresschange', paint); removeEventListener('treekind', chosen); return; }
     const p = getProgress(), sprouted = p.stage === 0 && p.tree > 0; // the sprout counts as its own look
     const look = `${kind} ${p.stage} ${sprouted}`;
-    if (look !== last) { show(art, kind, p.stage, { seed: load().id, sprouted, animate: Boolean(last) }); art.toggleAttribute('data-seed', !p.stage); art.setAttribute('aria-label', `Cây ảo cấp ${p.stage}`); last = look; }
+    if (look !== last) { show(art, kind, p.stage, { sprouted, animate: Boolean(last), windy: !compact }); art.toggleAttribute('data-seed', !p.stage); art.setAttribute('aria-label', `Cây ảo cấp ${p.stage}`); last = look; }
     const next = STAGES[p.stage + 1];
     read.textContent = `Cấp ${p.stage}/${STAGES.length - 1} · ${p.tree} điểm${next ? ` · còn ${next - p.tree} điểm để lớn thêm` : ' · cây đã trưởng thành'}`;
   };

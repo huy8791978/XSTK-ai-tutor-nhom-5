@@ -565,7 +565,7 @@ canvas.tree[data-seed] { aspect-ratio: 5 / 2; object-fit: cover; object-position
 /* The plant picker: a drawn plant over its name. */
 .plant-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
 .plant-opt { display: grid; justify-items: center; gap: 2px; padding: 4px 2px 7px; border: 1px solid var(--rule-2); border-radius: var(--r); background: var(--sheet); color: var(--ink-2); font: 600 12px/1.25 var(--body); cursor: pointer; transition: border-color .2s, background .2s; }
-.plant-opt canvas { width: 56px; height: 56px; }
+.plant-opt img { width: 56px; height: 56px; }
 .plant-opt:hover { border-color: var(--ultra); }
 .plant-opt:active { transform: scale(.97); }
 .plant-opt[aria-pressed="true"] { border-color: var(--ultra); box-shadow: inset 0 0 0 1px var(--ultra); background: var(--ultra-wash); color: var(--ultra); }
@@ -756,9 +756,7 @@ body.side-resizing { cursor: col-resize; user-select: none; }
 /* Thiên nhiên: hills and a tree */
 .dh-tu-nhien { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 26px 32px; min-height: 480px; }
 .dh-tu-nhien .plant-pick { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.dh-plant { grid-column: 2; grid-row: 1 / 3; justify-self: center; align-self: end; width: min(500px, 100%); aspect-ratio: 1; transform-origin: 50% 92%; animation: dh-sway 6s ease-in-out infinite alternate; }
-.dh-plant[data-kind="sen"] { animation: none; } /* it stands in still water */
-@keyframes dh-sway { from { transform: rotate(-.5deg); } to { transform: rotate(.5deg); } }
+.dh-plant { grid-column: 2; grid-row: 1 / 3; justify-self: center; align-self: end; width: min(500px, 100%); aspect-ratio: 1; }
 .dh-hills { position: absolute; inset: auto 0 0 0; width: 100%; height: 62%; z-index: -1; }
 .dh-hills path { fill: color-mix(in srgb, var(--ultra-fill) 16%, var(--sheet)); }
 .dh-hills path.b { fill: color-mix(in srgb, var(--ultra-fill) 30%, var(--sheet)); }
@@ -862,7 +860,6 @@ blockquote { hanging-punctuation: first last; } /* opening quote mark sits in th
   .dh-plant { grid-column: 1; grid-row: auto; width: min(360px, 100%); }
 }
 @media (max-width: 560px) { .dh-tu-nhien .plant-pick { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (prefers-reduced-motion: reduce) { .dh-plant { animation: none; } }
 
 /* «Câu này sai» under a solution; the note while a page is being fetched, or could not be */
 .wrong-q { margin-top: 14px; } .wrong-q .btn { min-height: 44px; font-size: 13.5px; } .wrong-q .field { margin-top: 10px; }

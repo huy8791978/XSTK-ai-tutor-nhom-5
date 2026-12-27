@@ -17,7 +17,7 @@ export async function until(fn, what, ms = 10_000) {
 }
 
 const ROOT = fileURLToPath(new URL('../../public', import.meta.url));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp' };
 
 /** api(task, payload) → { status?, body }. down: paths that fail, to play a lost connection. */
 export async function serve(api) {
