@@ -65,14 +65,13 @@ flow('Thiên nhiên: the plant stays when the browser takes its WebGL away, as p
   const lose = () => p.eval(() => gls.at(-1).getExtension('WEBGL_lose_context').loseContext());
   await p.open();
   await p.eval(() => document.querySelector('.dh-plant').scrollIntoView({ block: 'center' }));
-  await until(async () => await painted() > 2000, 'a grown plant');
-  await lose(); await sleep(400);
-  assert.ok(await painted() > 2000, 'the plant is still there');
+  const whole = (what) => until(async () => await painted() > 2000, what);
+  await until(() => p.eval(() => gls.length === 1), 'the plant drawn with WebGL'); // not until it is grown: without a graphics card that takes long
+  await lose(); await whole('the still painting');
   await until(() => p.eval(() => gls.length === 2 && !gls[1].isContextLost()), 'a new context, so that it moves again');
-  await sleep(400);
-  assert.ok(await painted() > 2000, 'and is drawn with it');
+  await sleep(400); await whole('the plant drawn with it');
   await p.eval(() => { window.refuse = true; });
-  await lose(); await sleep(400);
+  await lose(); await whole('the still painting again');
   await p.click('.plant-opt[data-k="sen"]');
   await until(async () => await painted() > 1000, 'another plant without WebGL');
 });
