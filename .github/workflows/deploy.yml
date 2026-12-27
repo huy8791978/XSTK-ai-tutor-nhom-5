@@ -32,6 +32,8 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Pinned: the action's own default is too old to apply public/_headers.
+          wranglerVersion: "4.162.0"
           # Uploads GEMINI_API_KEY as an encrypted Worker secret; it never reaches the browser.
           secrets: |
             GEMINI_API_KEY
