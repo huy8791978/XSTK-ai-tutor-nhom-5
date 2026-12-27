@@ -52,7 +52,7 @@ export async function launch() {
   const send = (method, params = {}, sessionId) => new Promise((ok, no) => { wait.set(++id, [ok, no]); ws.send(JSON.stringify({ id, method, params, sessionId })); });
 
   /** A fresh profile (nothing stored but `store`) at one screen size. */
-  async function page(url, { w = 1280, h = 800, store = {} } = {}) {
+  async function page(url, { w = 1280, h = 800, store = {}, cdn } = {}) {
     const { browserContextId } = await send('Target.createBrowserContext'), { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true }), s = (m, p) => send(m, p, sessionId), errors = [];
     heard.add((m) => {
@@ -63,7 +63,16 @@ export async function launch() {
     await Promise.all([s('Page.enable'), s('Runtime.enable'), s('Log.enable'), s('Network.enable'), s('Emulation.setFocusEmulationEnabled', { enabled: true }),
       s('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 }), s('Emulation.setTouchEmulationEnabled', { enabled: w < 700 }),
       s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }),
-      s('Network.setBlockedURLs', { urls: ['*://fonts.googleapis.com/*', '*://fonts.gstatic.com/*', '*://cdn.jsdelivr.net/*'] })]); // the result must not hang on another site
+      s('Network.setBlockedURLs', { urls: ['*://fonts.googleapis.com/*', '*://fonts.gstatic.com/*', ...(cdn ? [] : ['*://cdn.jsdelivr.net/*'])] })]); // the result must not hang on another site
+    if (cdn) { // cdn(url) → the source of a stand-in library, or nothing: refused
+      heard.add(async (m) => {
+        if (m.sessionId !== sessionId || m.method !== 'Fetch.requestPaused') return;
+        const { requestId, request } = m.params, code = await cdn(request.url);
+        await (code ? s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'text/javascript' }, { name: 'access-control-allow-origin', value: '*' }], body: Buffer.from(code).toString('base64') })
+          : s('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' })).catch(() => { /* the page is gone */ });
+      });
+      await s('Fetch.enable', { patterns: [{ urlPattern: '*://cdn.jsdelivr.net/*' }] });
+    }
     await s('Page.addScriptToEvaluateOnNewDocument', { source: `if(!sessionStorage.seeded){sessionStorage.seeded=1;for(const [k,v] of Object.entries(${JSON.stringify(store)}))localStorage.setItem(k,v)}` });
     const p = {
       errors, s,

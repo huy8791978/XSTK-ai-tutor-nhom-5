@@ -46,33 +46,40 @@ export function render(root) {
     b3d.setAttribute('aria-pressed', String(in3d));
     svgEl.style.visibility = in3d ? 'hidden' : ''; // keep its size: markmap cannot lay out a hidden svg
     m3.el.hidden = !in3d;
-    if (in3d) { sync3d(); m3.wake(); } else mm?.fit();
+    if (in3d) { sync3d(); m3.wake(); } else fit();
   };
+
+  // markmap cannot lay out a hidden map (it measures 0: NaN everywhere). Off this page, drawing waits for the way back.
+  const pane = root.closest('.pane') || root;
+  let pending = false;
+  const away = () => pane.hidden && (pending = true);
+  const fit = () => away() || mm?.fit();
 
   async function show(markdown) {
     lastMd = markdown;
     sync3d();
     const [{ Transformer }, { Markmap, deriveOptions }] = await loadLib();
+    if (away()) return;
     transformer ??= new Transformer();
     const { root: tree } = transformer.transform(forMap(markdown));
     const opts = deriveOptions({ colorFreezeLevel: 2, initialExpandLevel: 2, maxWidth: 460, spacingVertical: 12, spacingHorizontal: 90, duration: 450, maxInitialScale: 1 });
     // Branch inks from the theme (ultra, red, green, gold-ink), so the map stays readable in dark mode too.
     const css = getComputedStyle(document.documentElement), inks = ['--ultra', '--red', '--green', '--gold-ink'].map((v, i) => css.getPropertyValue(v).trim() || ['#1B2A8C', '#D7263D', '#0E9F6E', '#7A5A00'][i]);
     opts.color = (node) => inks[(node.state?.path?.split('.')[1] ?? 0) % 4];
-    // Markmap.create fits the map itself once it is laid out; fitting earlier measures nothing (NaN transform).
-    if (!mm) mm = Markmap.create(svgEl, opts, tree);
-    else { mm.setOptions(opts); mm.setData(tree).then(() => mm.fit()); } // d3 transitions wait on frames; do not block the caller
+    if (!mm) mm = Markmap.create(svgEl, opts); else mm.setOptions(opts);
+    mm.setData(tree).then(fit); // fitting before it is laid out measures nothing
+    // d3 transitions wait on frames; do not block the caller
   }
 
   const showSafe = (markdown) => { if (!mm) status.replaceChildren(loading('Đang tải bản đồ tư duy…')); return show(markdown).then(() => status.replaceChildren()).catch(() => status.replaceChildren(h('div.error', { role: 'alert' }, 'Không tải được thư viện bản đồ tư duy. Kiểm tra kết nối mạng rồi tải lại trang.'))); };
   addEventListener('themechange', () => { if (mm && lastMd) show(lastMd); }); // branch inks are read from the theme
   bCourse.onclick = () => { map = COURSE_MAP; status.replaceChildren(); showSafe(map[getLang()]); };
-  bFit.onclick = () => (in3d ? m3.fit() : mm?.fit());
+  bFit.onclick = () => (in3d ? m3.fit() : fit());
   bWide.onclick = async () => {
     if (in3d) { m3.expandAll(); return; }
     const [{ Transformer }] = await loadLib();
     const { root: tree } = new Transformer().transform(forMap(lastMd));
-    mm?.setOptions({ initialExpandLevel: -1 }); await mm?.setData(tree); mm?.fit();
+    mm?.setOptions({ initialExpandLevel: -1 }); await mm?.setData(tree); fit();
   };
   bMake.onclick = () => {
     const t = input.value.trim();
@@ -92,12 +99,9 @@ export function render(root) {
     status, stage);
   setTimeout(() => showSafe(lastMd)); // not rAF: a background tab would never paint the map
 
-  // EN/VI switch: show the map in the new language. markmap cannot lay out a hidden map, so while the student is on
-  // another page the switch waits until the map page is shown again.
-  const pane = root.closest('.pane') || root;
-  let pending = false;
+  // EN/VI switch: show the map in the new language; on another page the switch waits for the way back.
   const relang = () => {
-    if (pane.hidden) { pending = true; return; }
+    if (away()) return;
     pending = false;
     const to = getLang(), shown = map;
     if (shown[to]) { status.replaceChildren(); showSafe(shown[to]); return; }

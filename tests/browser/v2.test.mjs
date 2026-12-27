@@ -124,6 +124,30 @@ flow('quick clicks: the last page picked is the one shown', { store: as('logic')
   assert.equal(await p.eval(() => document.body.dataset.page), 'uoc-luong');
 });
 
+// A stand-in for markmap: it only notes how wide its frame is each time it lays the map out (0 = hidden: NaN in the real one).
+const MARKMAP = `export class Transformer { transform() { return { root: {} }; } }
+export const deriveOptions = (o) => o;
+export class Markmap {
+  constructor(svg) { this.svg = svg; }
+  static create(svg, o, data) { const m = new Markmap(svg); if (data) m.setData(data).then(() => m.fit()); return m; }
+  setOptions() {} note() { (window.widths ??= []).push(this.svg.clientWidth); }
+  async setData() { this.note(); await new Promise((r) => setTimeout(r, 100)); } fit() { this.note(); }
+}`;
+flow('mind map: never laid out while its page is hidden, drawn on the way back', { store: as('logic'), cdn: async (url) => { await sleep(400); return url.includes('/markmap-') ? MARKMAP : null; } }, async (p) => {
+  const widths = () => p.eval(() => window.widths || []);
+  await p.open(); await p.go('ban-do'); await p.go('ho-so'); // left before the library is here
+  await sleep(1200);
+  assert.deepEqual((await widths()).filter((w) => !w), [], 'library arrived on another page');
+  await p.go('ban-do');
+  await until(async () => (await widths()).length >= 2, 'the map drawn');
+  await p.go('ho-so'); await p.click('[data-theme-toggle]'); await sleep(400); // the theme changes the branch colours
+  const n = (await widths()).length;
+  await p.go('ban-do'); await until(async () => (await widths()).length > n, 'the map in the new colours');
+  await p.eval(() => { [...document.querySelectorAll('.btn')].find((b) => b.textContent === 'Bản đồ toàn môn').click(); location.hash = 'ho-so'; }); // left while it is being laid out
+  await sleep(400);
+  assert.deepEqual((await widths()).filter((w) => !w), []);
+});
+
 // ---- Nothing may sit on top of a control once it is scrolled to. On a phone the voice controls never float over the
 // page at all, wherever it is scrolled (Nội tâm has no bottom bar: there they do).
 const PAGES = ['trang-chu', 'lo-trinh', 'trac-nghiem', 'cham-bai', 'mo-phong', 'kiem-dinh', 'ho-so'];
