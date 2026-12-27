@@ -227,7 +227,7 @@ function blur(a, N, r) {
 
 function painter(n) {
   const gl = Object.assign(document.createElement('canvas'), { width: n, height: n }).getContext('webgl', { antialias: false });
-  if (!gl) return null;
+  if (!gl || gl.isContextLost()) return null; // an iPhone can hand over a context that is already lost
   const program = (...code) => {
     const prog = gl.createProgram();
     code.forEach((src, i) => { const s = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s); });
@@ -274,6 +274,7 @@ function painter(n) {
   };
   return {
     canvas: gl.canvas,
+    lost: () => gl.isContextLost(),
     load(kind, { img, map, cut, stalks, parts: list, start: low }) {
       if (parts === list) return;
       parts = list; start = low; blossom = BLOSSOM.includes(kind); shown = -1;
@@ -304,13 +305,15 @@ export async function show(canvas, kind, stage, { animate = false, windy = false
   if (!stage) { // a seed on the ground, or its first two leaves
     const w = canvas.width; canvas.grown = null; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, w); c.drawImage(pic, w * 0.05, w * 0.92 - w * 0.9 * 0.9, w * 0.9, w * 0.9); return;
   }
+  if (canvas.painter?.lost()) canvas.painter = null;
   const n = canvas.width, art = (canvas.painter ??= painter(n)), foot = AIR[kind][3], goal = grown(stage), size = sized(goal);
   const from = !animate ? goal : canvas.grown?.kind === kind ? canvas.grown.g : 0.03, long = 1 + 4 * Math.abs(goal - from); // a new stage grows on from the last one
   canvas.grown = { kind, g: goal };
   const plain = () => { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; };
-  if (!art) { plain(); c.clearRect(0, 0, n, n); c.drawImage(pic.img, n * (0.5 - size / 2), n * (0.92 - foot * size), n * size, n * size); return; }
+  const flat = () => { plain(); c.clearRect(0, 0, n, n); c.drawImage(pic.img, n * (0.5 - size / 2), n * (0.92 - foot * size), n * size, n * size); }; // the painting itself, without WebGL
+  if (!art) { flat(); return; }
   art.load(kind, pic);
-  const put = (g, now) => { art.draw(g, now); plain(); c.globalCompositeOperation = 'copy'; c.drawImage(art.canvas, 0, 0); c.globalCompositeOperation = 'source-over'; };
+  const put = (g, now) => { art.draw(g, now); if (art.lost()) { flat(); return; } plain(); c.globalCompositeOperation = 'copy'; c.drawImage(art.canvas, 0, 0); c.globalCompositeOperation = 'source-over'; };
   if (still || (!animate && !windy)) { put(goal, { t: 0, on: 0, look: 0 }); return; }
 
   const [count = 0, cols] = FALL[kind] || [];
@@ -326,6 +329,11 @@ export async function show(canvas, kind, stage, { animate = false, windy = false
     requestAnimationFrame(next);
     const done = from === goal || t > long;
     if (!seen || now - last < (done ? 30 : 14)) return; // off screen: nothing to draw; 30 pictures a second are enough for a breeze
+    if (art.lost()) { // the browser took WebGL away (phones do, to save memory): the still painting, and a new start a moment later
+      flat(); stop(); canvas.lost = (canvas.lost || 0) + 1;
+      if (canvas.lost < 4) setTimeout(() => { if (current() && canvas.isConnected) show(canvas, kind, stage, { windy }); }, 1000);
+      return;
+    }
     const dt = min(0.06, (now - last) / 1000); last = now; t += dt; look += (aim - look) * min(1, dt * 4);
     const x = min(1, t / long), g = done ? goal : from + (goal - from) * (0.6 * x + 0.4 * x * x * (3 - 2 * x)); // one even movement, with no stop on the way
     put(g, { t, look, on: windy ? min(1, t / 3) : 0 });

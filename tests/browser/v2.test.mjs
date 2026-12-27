@@ -57,6 +57,26 @@ flow('multiple choice: consent first, graded, solution, «Câu này sai» copies
   assert.match(await until(() => p.eval(() => window.copied), 'the copied text'), /Câu thử số 1[\s\S]*A\. 0,1[\s\S]*Đáp án của AI: B[\s\S]*Tôi chọn: A[\s\S]*Lời giải số 1/);
 });
 
+flow('Thiên nhiên: the plant stays when the browser takes its WebGL away, as phones do', { store: as('tu-nhien', { 'xstk.v2.tree.kind': 'xanh' }) }, async (p) => {
+  await p.s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  await p.s('Page.addScriptToEvaluateOnNewDocument', { source: `const get = HTMLCanvasElement.prototype.getContext; window.gls = [];
+    HTMLCanvasElement.prototype.getContext = function (type, ...a) { if (type !== 'webgl') return get.call(this, type, ...a); if (window.refuse) return null; const gl = get.call(this, type, ...a); if (gl) gls.push(gl); return gl; };` });
+  const painted = () => p.eval(() => { const c = Object.assign(document.createElement('canvas'), { width: 100, height: 100 }).getContext('2d'); c.drawImage(document.querySelector('.dh-plant'), 0, 0, 100, 100); return c.getImageData(0, 0, 100, 100).data.filter((v, i) => i % 4 === 3 && v > 200).length; });
+  const lose = () => p.eval(() => gls.at(-1).getExtension('WEBGL_lose_context').loseContext());
+  await p.open();
+  await p.eval(() => document.querySelector('.dh-plant').scrollIntoView({ block: 'center' }));
+  await until(async () => await painted() > 2000, 'a grown plant');
+  await lose(); await sleep(400);
+  assert.ok(await painted() > 2000, 'the plant is still there');
+  await until(() => p.eval(() => gls.length === 2 && !gls[1].isContextLost()), 'a new context, so that it moves again');
+  await sleep(400);
+  assert.ok(await painted() > 2000, 'and is drawn with it');
+  await p.eval(() => { window.refuse = true; });
+  await lose(); await sleep(400);
+  await p.click('.plant-opt[data-k="sen"]');
+  await until(async () => await painted() > 1000, 'another plant without WebGL');
+});
+
 flow('lesson check: a failed one lowers the level, unless its question is reported', { store: as('logic', { 'xstk.profile.v1': JSON.stringify({ id: 'XS·1', sessions: [{ serial: 'a', at: 1, score: 10, lesson: 1, feature: 'lesson-check', topic: 'Bài 1', mistakes: [] }] }) }) }, async (p) => {
   await p.open('#lo-trinh');
   const level = () => p.eval(() => document.querySelector('.path .lv').dataset.lv);
