@@ -213,7 +213,7 @@ ol.plan li b { font-variant-numeric: tabular-nums; color: var(--ink-3); }
 .desk-hero h2 { font: 700 clamp(30px, 4.2vw, 52px)/1.05 var(--display); letter-spacing: -.03em; text-wrap: balance; }
 .desk-vibe { font-weight: 600; color: var(--ultra); }
 .studio { display: grid; gap: 20px; margin: 20px 0; }
-.tool { display: grid; gap: 12px; align-content: start; }
+.tool { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .tool > h2, .plan-panel h2, .all-feat h2 { font: 700 21px/1.2 var(--display); letter-spacing: -.01em; }
 .plan-panel { display: grid; gap: 10px; }
 .all-feat { margin: 28px 0; }

@@ -175,3 +175,8 @@ test('v2: sessions are counted per intelligence for the profile analysis', async
   assert.equal(r.find((x) => x.mi === 'khong-ro').n, 1, 'sessions from before a mode was chosen');
   assert.ok(JSON.parse(insightPayload(S)).theoTriTue.length === 3);
 });
+
+test('a wide table inside a tool panel scrolls in its box instead of widening the page on phones', () => {
+  const css = readFileSync(new URL('../public/v2/css/modes.css', import.meta.url), 'utf8');
+  assert.match(css, /^\.tool \{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\)/m);
+});
