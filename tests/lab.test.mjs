@@ -32,7 +32,7 @@ test('Galton board: B(10, p) and one path per ball', () => {
 test('every text of the lab has an English version on both sites', async () => {
   const texts = [...read('lab/lab.jsx').matchAll(/>([^<>{}=]*[à-ỹđ][^<>{}=]*)</gi)].map((m) => m[1].trim());
   assert.ok(texts.length > 12);
-  for (const f of ['../public/js/i18n.js', '../public/v2/js/i18n.js']) {
+  for (const f of ['../public/js/i18n.js', '../public/v2/js/en.js']) {
     const { t } = await import(f);
     assert.deepEqual(texts.filter((s) => t(s) === s), [], f);
   }

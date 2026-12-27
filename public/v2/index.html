@@ -35,6 +35,29 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="../css/lab.css">
 <link rel="stylesheet" href="css/modes.css">
+<!-- What the home page needs, fetched together instead of one import after another (tests/v2.test.mjs keeps the list right) -->
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/i18n.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/md.js">
+<link rel="modulepreload" href="js/profile.js">
+<link rel="modulepreload" href="js/stats.js">
+<link rel="modulepreload" href="js/mi.js">
+<link rel="modulepreload" href="js/modebar.js">
+<link rel="modulepreload" href="js/vibe.js">
+<link rel="modulepreload" href="js/theme.js">
+<link rel="modulepreload" href="js/progress.js">
+<link rel="modulepreload" href="js/api.js">
+<link rel="modulepreload" href="js/consent.js">
+<link rel="modulepreload" href="js/engage.js">
+<link rel="modulepreload" href="js/topics.js">
+<link rel="modulepreload" href="js/views/home.js">
+<link rel="modulepreload" href="js/hero.js">
+<link rel="modulepreload" href="js/lab.js">
+<link rel="modulepreload" href="js/today.js">
+<link rel="modulepreload" href="js/path.js">
+<link rel="modulepreload" href="js/review.js">
+<link rel="modulepreload" href="js/course-map.js">
 <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -92,7 +115,7 @@
       <div class="top-actions">
         <button class="btn btn-ghost sound-btn" type="button" data-sound aria-pressed="false" title="Âm thanh khi xong một bước" aria-label="Âm thanh khi xong một bước"><svg class="ic i-on"><use href="#i-speaker"/></svg><svg class="ic i-off"><use href="#i-mute"/></svg></button>
         <button class="btn btn-ghost theme-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Chuyển sang giao diện tối" title="Chuyển sang giao diện tối"><svg class="ic i-moon"><use href="#i-moon"/></svg><svg class="ic i-sun"><use href="#i-sun"/></svg></button>
-        <button class="btn btn-ghost lang-btn" type="button" data-lang-toggle lang="en" aria-label="Switch to English">EN</button>
+        <button class="btn btn-ghost lang-btn" type="button" data-lang-toggle lang="en" aria-label="EN: Switch to English">EN</button>
         <a class="btn btn-ghost profile-btn" href="#ho-so" aria-label="Hồ sơ của tôi"><svg class="ic"><use href="#i-card"/></svg><span>Hồ sơ của tôi</span></a>
       </div>
     </header>

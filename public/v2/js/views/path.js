@@ -2,12 +2,14 @@
 // A lesson check is 5 questions in one AI call, graded here, with no hints; an unfinished one is kept across reloads.
 import { h, icon, rich, run, casio, toast, smooth } from '../ui.js';
 import { ai } from '../api.js';
-import { load, addSession } from '../profile.js';
+import { load, addSession, reportMistake } from '../profile.js';
+import { reportButton } from '../report.js';
+import { name, meter } from '../today.js';
 import { fmtScore } from '../stats.js';
 import { TOPICS } from '../topics.js';
 import { chart } from '../viz.js';
 import { tr as t0 } from '../i18n.js';
-import { LEVELS, pathOf, nextLesson, scopeOf, validSet } from '../path.js';
+import { pathOf, nextLesson, scopeOf, validSet } from '../path.js';
 
 export const meta = { title: 'Lộ trình 7 bài', lede: 'Đi lần lượt 7 bài của đề cương môn học và xem bạn đã nắm mỗi bài tới mức nào.\nMức chỉ tăng khi bạn đạt bài kiểm tra của bài đó; bài nào cũng mở được ngay.' };
 
@@ -25,8 +27,6 @@ const KEY = 'xstk.path.check.v1';
 const readDraft = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && validSet(d) && Array.isArray(d.picks) && pathOf()[d.lesson - 1] ? d : null; } catch { return null; } };
 const keepDraft = (d) => { try { d ? localStorage.setItem(KEY, JSON.stringify(d)) : localStorage.removeItem(KEY); } catch { /* private mode: this visit only */ } };
 
-export const name = (l) => h('span', {}, h('span', {}, `Bài ${l.n}`), ': ', h('span', {}, l.title));
-export const meter = (level) => h('span.lv', { 'data-lv': level }, h('span.lv-bar', { 'aria-hidden': 'true' }, [1, 2, 3, 4].map((i) => h(`i${i <= level ? '.on' : ''}`))), h('b', {}, LEVELS[level]));
 const go = (route, text, params) => h('a.chip', { href: `#${route}${params ? `?${new URLSearchParams(params)}` : ''}` }, text);
 const group = (title, links) => (links.length ? h('div.path-do', {}, h('b', {}, title), h('div.chips', {}, links)) : null);
 
@@ -86,17 +86,24 @@ export function render(root) {
       submit.remove(); keepDraft(null);
       const ok = d.questions.map((q, i) => +q.answer === d.picks[i]), score = ok.filter(Boolean).length * 2;
       const before = pathOf(load().sessions)[d.lesson - 1].level;
-      addSession({ feature: 'lesson-check', lesson: d.lesson, topic: `Bài ${l.n}: ${l.title}`, score,
+      const serial = addSession({ feature: 'lesson-check', lesson: d.lesson, topic: `Bài ${l.n}: ${l.title}`, score,
         mistakes: d.questions.flatMap((q, i) => (ok[i] ? [] : [{ topic: TOPICS.includes(q.topic) ? q.topic : l.practice, type: 'Chọn sai đáp án trắc nghiệm', detail: String(q.prompt).slice(0, 160) }])) });
-      const after = pathOf(load().sessions)[d.lesson - 1].level;
+      const levelNow = () => pathOf(load().sessions)[d.lesson - 1].level;
+      const verdict = h('p'), advice = h('p.muted');
+      const paintLevel = () => {
+        const after = levelNow();
+        verdict.replaceChildren(h('span', {}, after > before ? 'Bạn đã lên mức' : after < before ? 'Bài này xuống mức' : 'Bài này giữ mức'), ' ', meter(after));
+        advice.replaceChildren(after < before ? 'Xem lại lời giải các câu sai, ôn lại phần đó rồi kiểm tra lại.' : pathOf(load().sessions)[d.lesson - 1].wait ? WAIT : NEED[after]);
+      };
+      paintLevel();
       cards.forEach((card, i) => {
         const q = d.questions[i];
         card.querySelectorAll('.opt').forEach((o, k) => { o.classList.toggle('right', k === +q.answer); o.classList.toggle('wrong', k === d.picks[i] && !ok[i]); o.querySelector('input').disabled = true; });
-        card.append(h(`span.tag${ok[i] ? '.ok' : ''}`, {}, ok[i] ? 'Đúng' : 'Chưa đúng'), h('details.more', { open: !ok[i] }, h('summary', {}, 'Lời giải', icon('down')), rich(q.solution || ''), casio(q.casio), chart(q.viz)));
+        card.append(h(`span.tag${ok[i] ? '.ok' : ''}`, {}, ok[i] ? 'Đúng' : 'Chưa đúng'), h('details.more', { open: !ok[i] }, h('summary', {}, 'Lời giải', icon('down')), rich(q.solution || ''), casio(q.casio), chart(q.viz),
+          reportButton(q, () => d.picks[i], () => { if (!ok[i]) { reportMistake(serial, String(q.prompt).slice(0, 160)); paintLevel(); } })));
       });
       out.replaceChildren(h('div.panel.ticket.path-result', { tabindex: '-1' }, h('h2', {}, h('span', {}, 'Kết quả'), `: ${score}/10`),
-        h('p', {}, h('span', {}, after > before ? 'Bạn đã lên mức' : after < before ? 'Bài này xuống mức' : 'Bài này giữ mức'), ' ', meter(after)),
-        h('p.muted', {}, after < before ? 'Xem lại lời giải các câu sai, ôn lại phần đó rồi kiểm tra lại.' : pathOf(load().sessions)[d.lesson - 1].wait ? WAIT : NEED[after])));
+        verdict, advice));
       out.firstChild.scrollIntoView({ block: 'start', behavior: smooth() }); out.firstChild.focus({ preventScroll: true });
     } }, 'Nộp bài');
     return [h('h2.path-check-t', {}, h('span', {}, 'Bài kiểm tra'), ' · ', name(l)), h('p.muted', {}, '5 câu trộn các phần của bài, không có gợi ý. Nộp bài rồi mới xem đáp án và lời giải.'), out, ...cards, h('div.btn-row', {}, submit)];
@@ -109,6 +116,6 @@ export function render(root) {
   if (draft) stage.replaceChildren(...form(draft));
   root.append(head, list, stage,
     h('details.more.path-rules', {}, h('summary', {}, 'Mức được tính thế nào', icon('down')),
-      h('ul', {}, ['Học lí thuyết hoặc luyện tập trong bài: «Đã thử».', 'Bài kiểm tra đạt từ 8/10: lên một mức. Từ 5 đến dưới 8: giữ mức. Dưới 5: xuống một mức.', '«Vững» cần đạt lại bài kiểm tra vào một ngày khác ngày lên «Thành thạo».', 'AI lỗi, hết lượt hoặc bạn chưa nộp bài thì mức không đổi.'].map((x) => h('li', {}, x)))),
+      h('ul', {}, ['Học lí thuyết hoặc luyện tập trong bài: «Đã thử».', 'Bài kiểm tra đạt từ 8/10: lên một mức. Từ 5 đến dưới 8: giữ mức. Dưới 5: xuống một mức.', '«Vững» cần đạt lại bài kiểm tra vào một ngày khác ngày lên «Thành thạo».', 'AI lỗi, hết lượt hoặc bạn chưa nộp bài thì mức không đổi.', 'Câu bạn báo «Câu này sai» không tính là lỗi, và bài kiểm tra đó không làm xuống mức.'].map((x) => h('li', {}, x)))),
     h('p.muted.path-note', {}, h('span', {}, 'Lộ trình này giống nhau cho mọi người và theo đề cương. Kế hoạch 2 tuần AI viết riêng từ lỗi sai của bạn nằm ở'), ' ', h('a', { href: '#ho-so' }, 'Hồ sơ học tập'), '.'));
 }

@@ -91,7 +91,7 @@ npx wrangler dev
 ```
 Cảnh 3D (lồng cầu, bàn Galton) viết bằng React và three.js trong `lab/`. Sửa xong thì chạy `npm install` rồi `npm run build:lab` và commit cả `public/lab/`; test sẽ báo nếu quên. Phần còn lại của trang không cần build.
 
-Chạy test: `npm test` (Node 20+). Không có Node: phục vụ thư mục gốc bằng bất kì web server tĩnh nào và mở `/tests/browser.html`.
+Chạy test: `npm test` (Node 20+). Kiểm tra `/v2/` trong Chrome thật, AI trả lời giả: `npm ci` rồi `npm run test:browser` (cần Node 22 và Chrome); bài này đỏ thì GitHub Actions không deploy. Không có Node: phục vụ thư mục gốc bằng bất kì web server tĩnh nào và mở `/tests/browser.html`.
 
 ## Cấu trúc
 

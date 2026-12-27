@@ -2,7 +2,6 @@
 // Static markup only; links lead to real pages or to the mode's tools (#trang-chu?cong-cu=…).
 import { getProgress } from './progress.js';
 import { showLab } from './lab.js';
-import { TOP, getKind, plantPicker, show } from './plants.js';
 
 const btn = (href, t, ghost) => `<a class="btn ${ghost ? 'btn-ghost' : 'btn-primary'}" href="${href}">${t}</a>`;
 const LESSONS = ['Xác suất và công thức tính', 'Biến ngẫu nhiên', 'Một số phân phối thông dụng', 'Mẫu ngẫu nhiên', 'Ước lượng khoảng', 'Kiểm định giả thiết', 'So sánh 2 tham số'];
@@ -97,7 +96,9 @@ function play(id, sec) {
 }
 
 // Thiên nhiên: the chosen plant, fully grown, on the hill; choosing another one plants it anew.
-function garden(s) {
+async function garden(s) {
+  const { TOP, getKind, plantPicker, show } = await import('./plants.js');
+  if (!s.isConnected) return;
   const plant = s.querySelector('.dh-plant');
   const set = (kind) => { plant.dataset.kind = kind; show(plant, kind, TOP, { animate: true }); };
   const chosen = (e) => { if (s.isConnected) set(e.detail); else removeEventListener('treekind', chosen); };

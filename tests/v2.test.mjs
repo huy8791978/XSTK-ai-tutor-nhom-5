@@ -21,6 +21,14 @@ test('v2: every browser module parses', () => {
   assert.deepEqual(bad, []);
 });
 
+test('v2: the home page preloads exactly the modules it imports, and nothing it does not', () => {
+  const page = readFileSync(new URL('index.html', root), 'utf8'), seen = new Set();
+  const walk = (f) => { if (seen.has(f)) return; seen.add(f); for (const [, p] of readFileSync(new URL(f, root), 'utf8').matchAll(/^import (?:[^'\n]*? from )?'(\.[^']+)'/gm)) walk(new URL(p, new URL(f, 'http://x/')).pathname.slice(1)); };
+  walk('js/app.js'); walk('js/views/home.js');
+  assert.deepEqual([...page.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]).sort(), [...seen].sort());
+  assert.ok(!seen.has('js/en.js') && !seen.has('js/views/practice.js'));
+});
+
 const { MI } = await import('../public/v2/js/mi.js');
 const html = readFileSync(new URL('index.html', root), 'utf8');
 const navRoutes = [...html.matchAll(/data-route="([a-z-]+)"/g)].map((m) => m[1]);
@@ -57,7 +65,7 @@ test('v2: a light/dark pick holds in every mode; before one, each mode keeps its
 
 test('Plants: every kind grows at every stage, stays in its frame, and one seed gives one plant', async () => {
   const { KINDS, TOP, grow } = await import('../public/v2/js/plants.js');
-  const { t } = await import('../public/v2/js/i18n.js');
+  const { t } = await import('../public/v2/js/en.js');
   assert.equal(KINDS.length, 12);
   for (const [kind, name] of KINDS) {
     assert.notEqual(t(name), name, `English name of ${name}`);

@@ -2,7 +2,6 @@
 // The hero is a lottery ticket being issued: the body prints out, the headline rises word by word, the stub with
 // the 4 steps tears in and its numbers roll like the draw cage. A foil gloss follows the pointer on a computer.
 import { h } from '../ui.js';
-import { rosette } from '../viz.js';
 import { tr } from '../i18n.js';
 import { miOf, getMI } from '../mi.js';
 import { studioOf } from '../modebar.js';
@@ -84,7 +83,7 @@ function classic(root) {
       h('ol', {}, ...STEPS.map((s, i) => h('li', {}, roll(i + 1, i), s))),
       h('p', {}, 'Bấm vào bước nào cũng xem lại được.')));
   root.append(sec);
-  requestAnimationFrame(() => c.isConnected && rosette(c).reseed(3));
+  import('../viz.js').then((m) => c.isConnected && m.rosette(c).reseed(3)).catch(() => { /* only the background print */ });
 
   // The headline is split into words, which the page translator cannot match: rebuild it in the new language.
   addEventListener('langchange', () => sec.querySelector('h2').replaceWith(headline()));

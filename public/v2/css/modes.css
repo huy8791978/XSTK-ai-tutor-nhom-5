@@ -854,6 +854,7 @@ blockquote { hanging-punctuation: first last; } /* opening quote mark sits in th
   :root[data-mode] .tabs :is([aria-current], [data-on]) { background: var(--rail-cur); color: var(--rail-cur-ink); }
   :root[data-mode] .tabs [aria-expanded="true"] { box-shadow: inset 0 0 0 1.5px currentColor; }
   :root[data-mode] .rail .tabs .vc-mic:not(.on) { background: var(--ultra-fill); color: var(--on-fill, #fff); }
+  body:not(.vc-ready) .tabs::after { content: ""; flex: none; width: 50px; } /* the microphone's place until it is loaded */
   :root[data-mode] .rail.more .menu { border-top: 1px solid var(--rule); border-bottom-color: var(--rule); }
 }
 @media (max-width: 960px) {
@@ -862,3 +863,9 @@ blockquote { hanging-punctuation: first last; } /* opening quote mark sits in th
 }
 @media (max-width: 560px) { .dh-tu-nhien .plant-pick { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .dh-plant { animation: none; } }
+
+/* «Câu này sai» under a solution; the note while a page is being fetched, or could not be */
+.wrong-q { margin-top: 14px; } .wrong-q .btn { min-height: 44px; font-size: 13.5px; } .wrong-q .field { margin-top: 10px; }
+.page-note { display: grid; gap: 12px; justify-items: start; margin-bottom: 20px; }
+.view:empty { min-height: 100vh; } /* keeps the footer below the fold until the first page is here */
+.stage:has(> .view:empty) { visibility: hidden; } .page-note { visibility: visible; } /* the empty frame must not be seen moving when the title arrives */

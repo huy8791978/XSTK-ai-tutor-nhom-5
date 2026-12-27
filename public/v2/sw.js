@@ -55,6 +55,8 @@ const SHELL = [
   "js/plants.js",
   "js/path.js",
   "js/today.js",
+  "js/report.js",
+  "js/en.js",
   "js/profile.js",
   "js/quiz.js",
   "js/review.js",

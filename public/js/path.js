@@ -33,6 +33,7 @@ const day = (t) => new Date(t).toDateString();
 /**
  * Level of every lesson, replayed from the profile's sessions so export and import carry it. A finished check moves it:
  * ≥ UP one level up (to «Nắm được» at least; all right on the first one: «Thành thạo»), < DOWN one down, else no change.
+ * A check with a question reported as wrong (/v2/ js/report.js) never lowers the level.
  * «Vững» takes a check passed on a later day than the one that gave «Thành thạo».
  */
 export function pathOf(sessions = []) {
@@ -44,7 +45,7 @@ export function pathOf(sessions = []) {
       const from = Math.max(level, 1);
       let to = from;
       if (s.score >= UP) to = from === 1 ? (s.score === 10 && !checks ? 3 : 2) : from === 3 && day(s.at) === rose ? 3 : Math.min(from + 1, 4);
-      else if (s.score < DOWN) to = Math.max(from - 1, 1);
+      else if (s.score < DOWN && !s.reported) to = Math.max(from - 1, 1);
       if (to > from) rose = day(s.at);
       level = to; checks += 1; last = { score: s.score, at: s.at };
     }

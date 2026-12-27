@@ -39,7 +39,7 @@ test('broken data (an edited or damaged import) never stops the home page', () =
 
 test('both sites share the card and offer every feature in the phone menu', () => {
   const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8').replace(/\r/g, '');
-  for (const f of ['js/today.js', 'js/voicecmd.js']) assert.equal(read(f), read(`v2/${f}`), f);
+  for (const f of ['js/voicecmd.js']) assert.equal(read(f), read(`v2/${f}`), f);
   for (const f of ['', 'v2/']) {
     const html = read(`${f}index.html`), menu = html.slice(html.indexOf('<div class="menu"'), html.indexOf('data-serial'));
     const routes = [...read(`${f}js/app.js`).match(/const ROUTES = \{([\s\S]*?)\};/)[1].matchAll(/'([a-z-]+)':/g)].map((m) => m[1]);

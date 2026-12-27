@@ -33,6 +33,19 @@ export function addSession({ feature, topic, score, lesson, mistakes = [] }) {
   return serial;
 }
 
+/** «Câu này sai» (js/report.js): the question no longer counts as a mistake, and its check cannot lower a level. */
+export function reportMistake(serial, detail) {
+  const s = load().sessions.find((x) => x.serial === serial);
+  if (!s) return;
+  s.reported = true; s.mistakes = s.mistakes.filter((m) => m.detail !== detail);
+  save();
+}
+
+/** The spaced-review schedule (js/review.js), kept next to the profile. */
+const RKEY = 'xstk.review.v1';
+export const reviewState = () => { try { return JSON.parse(localStorage.getItem(RKEY)) || {}; } catch { return {}; } };
+export const saveReviewState = (s) => { try { localStorage.setItem(RKEY, JSON.stringify(s)); } catch { /* private mode: schedule lasts this visit */ } };
+
 export function setInsight(data) { load().insight = { at: Date.now(), data }; save(); }
 
 export function exportFile() {

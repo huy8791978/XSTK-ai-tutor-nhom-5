@@ -15,6 +15,8 @@ export function chooseMode(canCancel = false) {
       h('span.mi-card-ic', { 'aria-hidden': 'true' }, icon(m.icon)), h('b', {}, m.name), h('span', {}, m.about)))),
     canCancel ? h('div.btn-row', {}, h('button.btn.btn-ghost', { type: 'button', onclick: close }, 'Huỷ')) : '');
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); if (canCancel) close(); });
+  // Chrome closes a dialog on Esc in spite of preventDefault while nothing on the page has been pressed yet: open it again.
+  dlg.addEventListener('close', () => { if (dlg.isConnected) canCancel ? dlg.remove() : dlg.showModal(); });
   document.body.append(dlg);
   dlg.showModal();
 }

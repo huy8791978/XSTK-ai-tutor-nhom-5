@@ -26,9 +26,10 @@ export const icon = (id) => { const s = document.createElementNS('http://www.w3.
 export function rich(text, tag = 'div', verbatim = false, fixed = false) {
   // Fixed UI text (formulas, scenarios, rhymes): both languages come from the dictionary, never from the AI.
   if (fixed) {
-    const vi = String(text ?? ''), en = t(vi);
-    const el = h(`${tag}.rich`, { html: md(getLang() === 'en' ? en : vi) });
-    el._tr = { vi, en }; el._shown = getLang();
+    const vi = String(text ?? '');
+    const el = h(`${tag}.rich`, { html: md(getLang() === 'en' ? t(vi) : vi) });
+    el._tr = { vi, get en() { return t(vi); } }; // looked up when shown: English may not be loaded yet
+    el._shown = getLang();
     queueMicrotask(() => typeset(el));
     return el;
   }

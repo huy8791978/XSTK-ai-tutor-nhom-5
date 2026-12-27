@@ -6,7 +6,21 @@ on:
   workflow_dispatch:
 
 jobs:
+  # /v2/ in the runner's own Chrome, AI answered by the test. Red here: nothing is deployed.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run test:browser
+
   deploy:
+    needs: browser
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

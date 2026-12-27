@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { t } from '../public/v2/js/i18n.js';
+import { t } from '../public/v2/js/en.js';
 
 // Every Vietnamese string in the /v2/ adaptive-UI files has an English version, so EN mode is not half Vietnamese.
 // Quoted strings, String.raw formulas and templates are all checked; a template is read with each ${…} set to 7.

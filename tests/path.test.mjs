@@ -63,7 +63,7 @@ test('lesson checks leave the topic stamps of the profile alone', () => {
 
 test('both sites share one set of rules; old lesson checks survive the 400-session cap', () => {
   const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8').replace(/\r/g, '');
-  for (const f of ['js/path.js', 'js/views/path.js', 'js/course-map.js']) assert.equal(read(f), read(`v2/${f}`), f);
+  for (const f of ['js/path.js', 'js/course-map.js']) assert.equal(read(f), read(`v2/${f}`), f);
 });
 
 test('profile: the cap drops ordinary sessions first, and the lesson number is stored', async () => {

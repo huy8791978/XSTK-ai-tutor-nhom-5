@@ -69,13 +69,15 @@ const WKEY = 'xstk.v2.sidew';
 function sideHandle() {
   const handle = document.querySelector('.side-handle'), stage = document.querySelector('.stage');
   if (!handle || !stage) return;
+  const tell = (w) => { handle.setAttribute('aria-valuemin', 280); handle.setAttribute('aria-valuemax', Math.max(w, Math.round(stage.clientWidth * 0.65))); handle.setAttribute('aria-valuenow', w); };
   const set = (px) => {
     const w = Math.round(Math.max(280, Math.min(stage.clientWidth * 0.65, px)));
-    document.documentElement.style.setProperty('--side-w', `${w}px`);
+    document.documentElement.style.setProperty('--side-w', `${w}px`); tell(w);
     try { localStorage.setItem(WKEY, String(w)); } catch { /* private mode */ }
   };
   const saved = Number(localStorage.getItem(WKEY));
   if (saved) document.documentElement.style.setProperty('--side-w', `${saved}px`);
+  tell(saved || parseInt(getComputedStyle(document.documentElement).getPropertyValue('--side-w'), 10) || 380);
   handle.addEventListener('pointerdown', (e) => {
     handle.setPointerCapture(e.pointerId); handle.classList.add('dragging'); document.body.classList.add('side-resizing');
     const move = (ev) => set(stage.getBoundingClientRect().right - ev.clientX - 10);
