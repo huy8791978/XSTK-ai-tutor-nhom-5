@@ -527,7 +527,11 @@ test('a lesson check covers the sections of its lesson, capped in length', () =>
   const text = (x) => buildRequest('practice', { kind: 'mcq', topic: 'Bài 7: So sánh 2 tham số', ...x }).body.contents.at(-1).parts.map((p) => p.text || '').join('');
   assert.ok(text({ scope: ['1. So sánh 2 tỉ lệ'] }).includes('BÀI KIỂM TRA') && text({ scope: ['1. So sánh 2 tỉ lệ'] }).includes('- 1. So sánh 2 tỉ lệ'));
   assert.ok(!text({}).includes('BÀI KIỂM TRA'));
-  assert.ok(text({ scope: Array(99).fill('x'.repeat(500)) }).length - text({}).length < 2000);
+  // No hints are shown in a check: asking for them only makes the student wait. The method must not be named.
+  const check = text({ scope: ['1. So sánh 2 tỉ lệ'] });
+  assert.ok(!check.includes('"understand"') && text({}).includes('"understand"'));
+  assert.ok(check.includes('TỰ NHẬN RA PHƯƠNG PHÁP') && check.includes('KIỂM TRA ĐÁP ÁN'));
+  assert.ok(text({ scope: Array(99).fill('x'.repeat(500)) }).length - check.length < 1500);
 });
 
 test('practice can target the mistakes a student made (spaced review), capped in length', () => {
