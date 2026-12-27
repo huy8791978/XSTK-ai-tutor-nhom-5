@@ -523,6 +523,13 @@ test('profile asks for English values in English mode; proseLeaves skips topics 
   assert.equal(d.mistakes[0].topic, 'Khác');
 });
 
+test('a lesson check covers the sections of its lesson, capped in length', () => {
+  const text = (x) => buildRequest('practice', { kind: 'mcq', topic: 'Bài 7: So sánh 2 tham số', ...x }).body.contents.at(-1).parts.map((p) => p.text || '').join('');
+  assert.ok(text({ scope: ['1. So sánh 2 tỉ lệ'] }).includes('BÀI KIỂM TRA') && text({ scope: ['1. So sánh 2 tỉ lệ'] }).includes('- 1. So sánh 2 tỉ lệ'));
+  assert.ok(!text({}).includes('BÀI KIỂM TRA'));
+  assert.ok(text({ scope: Array(99).fill('x'.repeat(500)) }).length - text({}).length < 2000);
+});
+
 test('practice can target the mistakes a student made (spaced review), capped in length', () => {
   const text = (p) => JSON.stringify(buildRequest('practice', { kind: 'mcq', topic: 'Kiểm định giả thuyết', ...p }));
   assert.ok(text({ focus: ['Nhầm miền bác bỏ một phía', 'Quên chia căn n'] }).includes('Nhầm miền bác bỏ một phía'));

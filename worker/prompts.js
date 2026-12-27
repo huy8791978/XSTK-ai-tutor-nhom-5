@@ -84,7 +84,9 @@ Trả JSON: {"topic": "<chủ đề>", "understand": "<bước 1, markdown>", "p
     text: `Tạo đúng 5 bài ${p.kind === 'mcq' ? 'TRẮC NGHIỆM 4 phương án (chỉ 1 đúng)' : 'TỰ LUẬN'} mới, khác nhau, về chủ đề "${p.topic}", mức độ ${p.level || 'trung bình'}, gắn với tình huống thực tế Việt Nam khi có thể.${p.sample ? `
 Các bài phải TƯƠNG TỰ bài mẫu sau (cùng dạng, đổi số liệu và bối cảnh): ${p.sample}` : ''}${Array.isArray(p.focus) && p.focus.length ? `
 Đây là bài ÔN TẬP NGẮT QUÃNG. Tập trung vào các lỗi sinh viên này từng mắc ở chủ đề trên; mỗi bài nhắm tới ít nhất một lỗi, phương án nhiễu (nếu có) chính là các lỗi đó:
-${p.focus.map((f) => `- ${String(f).slice(0, 300)}`).join('\n').slice(0, 1500)}` : ''}${p.files?.length || p.docs?.length ? `
+${p.focus.map((f) => `- ${String(f).slice(0, 300)}`).join('\n').slice(0, 1500)}` : ''}${Array.isArray(p.scope) && p.scope.length ? `
+Đây là BÀI KIỂM TRA cuối bài học. 5 câu phải thuộc 5 phần hoặc 5 dạng khác nhau trong các mục dưới đây, xếp xen kẽ; ít nhất 1 câu hỏi về bản chất khái niệm, ít nhất 3 câu phải tính. Không ra ngoài các mục này. Đề KHÔNG nêu tên công thức hay phương pháp cần dùng, sinh viên phải tự nhận ra:
+${p.scope.map((s) => `- ${String(s).slice(0, 120)}`).join('\n').slice(0, 1200)}` : ''}${p.files?.length || p.docs?.length ? `
 Bài mẫu nằm trong tệp đính kèm (ảnh/PDF: hãy nhận dạng chữ OCR; Word: văn bản ở cuối). Các bài phải TƯƠNG TỰ bài mẫu đó (cùng dạng, đổi số liệu và bối cảnh); nếu tệp có nhiều bài, lấy đủ các dạng. Chủ đề khi đó theo bài mẫu.` : ''}
 Trả JSON: {"questions": [{"prompt": "...", ${p.kind === 'mcq' ? '"options": ["A","B","C","D"], "answer": <chỉ số 0-3>, ' : ''}"topic": "<chủ đề>", ${POLYA_Q}, "solution": "<lời giải chi tiết 4 bước Polya, markdown>", ${CASIO}, "viz": <viz hoặc null>}]}
 Mỗi câu đi kèm đủ 4 bước giải toán Polya để sinh viên tự củng cố. Bước 1, 2 và 4 là câu hỏi dẫn dắt, TUYỆT ĐỐI không lộ đáp số.${p.kind === 'mcq' ? `

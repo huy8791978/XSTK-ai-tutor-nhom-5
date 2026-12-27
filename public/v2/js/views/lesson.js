@@ -6,6 +6,7 @@ import { chart } from '../viz.js';
 import { addSession } from '../profile.js';
 import { mcq, essay } from './practice.js';
 import { TOPICS } from '../topics.js';
+import { linkParams } from '../path.js';
 
 const KINDS = {
   concept: {
@@ -40,6 +41,9 @@ function make(kind) {
         }, 'AI đang soạn bài học…');
       };
       bStart.onclick = start;
+      // Opened from «Lộ trình 7 bài»: the name and topic are filled in; the student starts the lesson.
+      const fromLink = () => { const p = linkParams(kind === 'theorem' ? 'dinh-li' : 'ly-thuyet'); if (p.hoc) name.value = p.hoc; if (TOPICS.includes(p['chu-de'])) topic.value = p['chu-de']; };
+      fromLink(); addEventListener('hashchange', fromLink);
       name.addEventListener('keydown', (e) => { if (e.key === 'Enter') start(); });
       root.append(
         h('div.toolbar', {},

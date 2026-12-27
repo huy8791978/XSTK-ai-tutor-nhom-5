@@ -7,6 +7,7 @@ Web tĩnh (HTML/CSS/JS, không cần build) chạy trên **Cloudflare Workers (m
 | Mục trên menu | Nội dung |
 |---|---|
 | **Gia sư chấm bài** | Bài làm bằng ảnh, PDF hoặc **viết tay trên bảng (iPad / Apple Pencil)**. Nút **Cập nhật barem điểm** để AI chấm đúng barem của giáo viên. Nút **Chiến lược giải** (không lộ đáp án), **Chấm điểm**, **Lời giải chi tiết**. |
+| **Lộ trình 7 bài** | 7 bài của đề cương theo thứ tự, mỗi bài có mức Chưa học → Đã thử → Nắm được → Thành thạo → Vững. Mức chỉ tăng bằng bài kiểm tra 5 câu trộn dạng, làm kém thì xuống một mức. Khác với kế hoạch 2 tuần trong Hồ sơ (AI viết từ lỗi sai). |
 | **Học lí thuyết** | Một khái niệm qua 4 bước: Trải nghiệm → Hình thành định nghĩa → Củng cố (có chấm) → Vận dụng. |
 | **Học định lí** | Trải nghiệm để dự đoán → Hình thành định lí (giả thiết, kết luận, luận cứ, chứng minh, cấu trúc logic) → Củng cố → Vận dụng. |
 | **Bài tập tự luận** | Tạo ngẫu nhiên 5 bài (hoặc 5 bài tương tự một bài mẫu). Mỗi bài có **4 nút bước giải toán**: Tìm hiểu đề → Chương trình giải → Trình bày (chấm bài, viết bảng) → Kiểm tra & nghiên cứu (lời giải, bài tương tự). |

@@ -18,15 +18,17 @@ function save() {
 }
 
 /** Log a graded activity; returns its serial. */
-export function addSession({ feature, topic, score, mistakes = [] }) {
+export function addSession({ feature, topic, score, lesson, mistakes = [] }) {
   const p = load();
   const serial = newSerial();
   p.sessions.push({
-    serial, at: Date.now(), feature, topic: topic || 'Khác', mi: getMI() || undefined, // the intelligence mode it was done in (bản /v2/)
+    serial, at: Date.now(), feature, topic: topic || 'Khác', lesson, // lesson: number of the lesson a check belongs to (js/path.js)
+    mi: getMI() || undefined, // the intelligence mode it was done in (bản /v2/)
     score: Number.isFinite(+score) ? Math.max(0, Math.min(10, +score)) : null,
     mistakes: (mistakes || []).filter((m) => m && (m.detail || m.type)).slice(0, 12),
   });
-  if (p.sessions.length > 400) p.sessions.splice(0, p.sessions.length - 400);
+  // Lesson checks decide the mastery levels: drop the oldest ordinary session first.
+  while (p.sessions.length > 400) p.sessions.splice(Math.max(0, p.sessions.findIndex((s) => !s.lesson)), 1);
   save();
   return serial;
 }

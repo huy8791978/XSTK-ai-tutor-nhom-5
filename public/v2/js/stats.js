@@ -2,7 +2,7 @@
 import { dec } from './i18n.js';
 
 export const FEATURES = {
-  tutor: 'Chấm bài', concept: 'Lí thuyết', theorem: 'Định lí', 'practice-mcq': 'Trắc nghiệm', 'practice-essay': 'Tự luận', quiz: 'Mini-game', oral: 'Vấn đáp',
+  tutor: 'Chấm bài', concept: 'Lí thuyết', theorem: 'Định lí', 'practice-mcq': 'Trắc nghiệm', 'practice-essay': 'Tự luận', quiz: 'Mini-game', oral: 'Vấn đáp', 'lesson-check': 'Kiểm tra bài',
 };
 
 const round1 = (x) => Math.round(x * 10) / 10;

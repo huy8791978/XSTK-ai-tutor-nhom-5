@@ -10,6 +10,7 @@ import { chart, odometer } from '../viz.js';
 import { addSession } from '../profile.js';
 import { mistakes } from './tutor.js';
 import { TOPICS } from '../topics.js';
+import { linkParams } from '../path.js';
 
 const KINDS = {
   essay: { title: 'Bài tập tự luận', lede: 'AI tạo ngẫu nhiên 5 bài tự luận tương tự để bạn tự luyện.\nMỗi bài đi qua đủ 4 bước giải toán, có chiến lược (không lộ đáp án), chấm bài và lời giải.', button: 'Tạo 5 bài tự luận', feature: 'practice-essay' },
@@ -22,6 +23,8 @@ function make(kind) {
     meta: { title: K.title, lede: K.lede },
     render(root) {
       const topic = h('select', { id: `p-topic-${kind}` }, TOPICS.map((t) => h('option', {}, t)));
+      const fromLink = () => { const p = linkParams(kind === 'mcq' ? 'trac-nghiem' : 'tu-luan'); if (TOPICS.includes(p['chu-de'])) topic.value = p['chu-de']; };
+      fromLink(); addEventListener('hashchange', fromLink);
       const level = h('select', { id: `p-level-${kind}` }, ['Cơ bản', 'Trung bình', 'Nâng cao'].map((t) => h('option', { selected: t === 'Trung bình' }, t)));
       const similar = mathField({ label: 'Bài mẫu để tạo bài tương tự (tuỳ chọn)', name: `seed-${kind}`, rows: 2, placeholder: 'Dán một bài bạn muốn luyện thêm, AI sẽ tạo 5 bài tương tự.' });
       const up = uploader({ compact: true, title: 'Hoặc tải bài mẫu: ảnh, PDF, Word', hint: 'AI đọc chữ trong tệp (kể cả ảnh chụp) rồi tạo bài cùng dạng. Tối đa 3 tệp, mỗi tệp ≤ 10 MB.', scope: () => sampleBox, label: 'Tải ảnh, PDF hoặc Word bài mẫu' });

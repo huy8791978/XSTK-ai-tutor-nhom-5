@@ -26,6 +26,7 @@ import * as tables from './views/tables.js';
 import * as hypothesis from './views/hypothesis.js';
 import * as data from './views/data.js';
 import * as spaced from './views/spaced.js';
+import * as path from './views/path.js';
 import * as estimate from './views/estimate.js';
 import * as dist from './views/dist.js';
 import { initTheme } from './theme.js';
@@ -33,7 +34,7 @@ import { initVoiceCommands } from './voicecmd.js';
 import { initEngage } from './engage.js';
 
 const ROUTES = {
-  'trang-chu': home, 'cham-bai': tutor, 'ly-thuyet': concept, 'dinh-li': theorem, 'mo-phong': sim, 'bang-tra': tables, 'kiem-dinh': hypothesis, 'uoc-luong': estimate, 'phan-phoi': dist, 'so-lieu': data, 'on-tap': spaced, 'tu-luan': essayPage, 'trac-nghiem': mcqPage, 'mini-game': quiz, 'van-dap': oral,
+  'trang-chu': home, 'lo-trinh': path, 'cham-bai': tutor, 'ly-thuyet': concept, 'dinh-li': theorem, 'mo-phong': sim, 'bang-tra': tables, 'kiem-dinh': hypothesis, 'uoc-luong': estimate, 'phan-phoi': dist, 'so-lieu': data, 'on-tap': spaced, 'tu-luan': essayPage, 'trac-nghiem': mcqPage, 'mini-game': quiz, 'van-dap': oral,
   'tom-tat': cheatsheet, 'giong-noi': voice, 'cong-thuc': formula, 'thong-ke': mistakes, 'ban-do': mindmap, 'dien-dan': forum, 'ho-so': profile,
 };
 const routeKey = () => location.hash.slice(1).split('?')[0];
@@ -99,7 +100,7 @@ function go() {
   if (getMI() === 'tu-nhien' && ['so-lieu', 'phan-phoi', 'mo-phong'].includes(key)) growTree(5, key); // the tree grows only with Thiên nhiên features
   dispatchEvent(new CustomEvent('routechange', { detail: key }));
 }
-const LEARN = new Set(['ly-thuyet', 'dinh-li', 'ban-do', 'mo-phong', 'tom-tat', 'tu-luan', 'trac-nghiem', 'mini-game', 'kiem-dinh', 'uoc-luong', 'so-lieu', 'van-dap', 'on-tap']);
+const LEARN = new Set(['lo-trinh', 'ly-thuyet', 'dinh-li', 'ban-do', 'mo-phong', 'tom-tat', 'tu-luan', 'trac-nghiem', 'mini-game', 'kiem-dinh', 'uoc-luong', 'so-lieu', 'van-dap', 'on-tap']);
 const FRESH = new Set(['dien-dan', 'thong-ke', 'ho-so']);
 // Offline: cache the app shell so lessons, the mind map, tables and simulations open without a network.
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
