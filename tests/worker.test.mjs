@@ -524,15 +524,15 @@ test('profile asks for English values in English mode; proseLeaves skips topics 
 });
 
 test('critical values given to lesson checks are the exact ones, and only Bài 5–7 get them', async () => {
-  const { zUpper, tUpper, chiUpper, fUpper } = await import('../public/js/statlib.js');
+  const { tUpper, chiUpper, fUpper } = await import('../public/js/statlib.js');
   const num = (s) => Number(s.replace(',', '.')), near = (got, want, what) => assert.ok(Math.abs(num(got) - want) < 0.0051, `${what}: ${got} ≠ ${want}`);
-  const [z, t05, t025, chi, f] = CRITICAL.split('\n'); let n = 0;
-  assert.match(z, /z\(0,05\)=1,65;/); // as the lecturer's slides round it
-  near(z.match(/0,025\)=([\d,]+)/)[1], zUpper(0.025), 'z');
-  for (const [line, a] of [[t05, 0.05], [t025, 0.025]]) for (const [, k, v] of line.matchAll(/k=(\d+): (\d+,\d+)/g)) { near(v, tUpper(a, +k), `t ${k}`); n++; }
-  for (const [, k, ...v] of chi.matchAll(/k=(\d+): (\S+) \| (\S+) \| (\S+) \| (\d+,\d+)/g)) [0.975, 0.95, 0.05, 0.025].forEach((a, i) => { near(v[i], chiUpper(a, +k), `χ² ${k}`); n++; });
-  for (const [, a, b, x, y] of f.matchAll(/\((\d+);(\d+)\): (\S+) \| (\d+,\d+)/g)) { near(x, fUpper(0.05, +a, +b), `F ${a};${b}`); near(y, fUpper(0.025, +a, +b), `F ${a};${b}`); n += 2; }
-  assert.equal(n, 64);
+  const [z, one, two, chi, f] = CRITICAL.split('\n'); let n = 0;
+  assert.match(z, /MỘT PHÍA 1,65;.*HAI PHÍA .* 1,96$/); // 1,65 as the lecturer's slides round it
+  assert.ok(/MỘT PHÍA/.test(one) && [two, chi, f].every((x) => /HAI PHÍA/.test(x) && !/MỘT/.test(x)));
+  for (const [line, a] of [[one, 0.05], [two, 0.025]]) for (const [, k, v] of line.matchAll(/k=(\d+): (\d+,\d+)/g)) { near(v, tUpper(a, +k), `t ${k}`); n++; }
+  for (const [, k, lo, hi] of chi.matchAll(/k=(\d+): (\S+) \| (\d+,\d+)/g)) { near(lo, chiUpper(0.975, +k), `χ² ${k}`); near(hi, chiUpper(0.025, +k), `χ² ${k}`); n += 2; }
+  for (const [, a, b, v] of f.matchAll(/\((\d+);(\d+)\): (\d+,\d+)/g)) { near(v, fUpper(0.025, +a, +b), `F ${a};${b}`); n++; }
+  assert.equal(n, 38);
   const has = (topic) => buildRequest('practice', { kind: 'mcq', topic, scope: ['x'] }).body.contents.at(-1).parts.map((p) => p.text || '').join('').includes(CRITICAL);
   assert.ok(has('Bài 5: Ước lượng khoảng') && has('Bài 7: So sánh 2 tham số') && !has('Bài 3: Một số phân phối thông dụng'));
 });
