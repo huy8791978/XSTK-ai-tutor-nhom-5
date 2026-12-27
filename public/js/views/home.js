@@ -4,6 +4,7 @@
 import { h } from '../ui.js';
 import { rosette } from '../viz.js';
 import { tr } from '../i18n.js';
+import { showLab } from '../lab.js';
 
 export const meta = { title: 'Trang chủ', lede: '' };
 
@@ -33,7 +34,9 @@ export function render(root) {
     h('div.ha-stub', {}, h('h3', {}, 'Mỗi bài đi qua 4 bước'),
       h('ol', {}, ...STEPS.map((s, i) => h('li', {}, roll(i + 1, i), s))),
       h('p', {}, 'Bấm vào bước nào cũng xem lại được.')));
-  root.append(sec);
+  const lab = h('section.lab', { 'aria-labelledby': 'lab-h' });
+  root.append(sec, lab);
+  showLab(lab, 'cage');
   requestAnimationFrame(() => c.isConnected && rosette(c).reseed(3));
 
   // The headline is split into words, which the page translator cannot match: rebuild it in the new language.

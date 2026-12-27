@@ -1,0 +1,43 @@
+/* 3D lab (public/lab/, built from lab/): the draw cage on the home page and the Galton board of /v2/'s Không gian mode.
+   Heights are fixed here so nothing moves when the scene arrives. */
+.lab-canvas { width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.lab-canvas:active { cursor: grabbing; }
+.lab-canvas canvas { display: block; width: 100%; height: 100%; }
+
+.lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 520px; margin-top: 22px; border: 1px solid var(--rule-2); border-radius: var(--r); overflow: hidden; background: var(--sheet); }
+.lab-stage { position: relative; background: var(--rail); display: grid; }
+.lab-stage .lab-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity .5s var(--ease); }
+.lab-stage[data-state="on"] .lab-canvas { opacity: 1; }
+.lab-flat { place-self: center; width: 1.7em; height: 1.7em; display: grid; place-items: center; border-radius: 50%; background: #FFFDF4; color: #1B2A8C; font: 800 88px/1 var(--display); }
+.lab-side { display: grid; align-content: center; gap: 18px; padding: clamp(22px, 3vw, 40px); }
+.lab-side h2 { font: 800 clamp(28px, 2.6vw, 38px)/1.08 var(--display); text-transform: uppercase; text-wrap: balance; }
+.lab-side p { color: var(--ink-2); max-width: 58ch; }
+.lab-side .btn-row { margin: 0; }
+.lab-side .btn-alt { border-color: var(--ultra); color: var(--ultra); background: transparent; }
+.lab-side .btn-alt:hover:not([disabled]) { background: var(--ultra-wash); }
+.lab-bars { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+/* the line at 0.1: bars are 130px for a frequency of 0.25 */
+.lab-bars::before { content: ""; position: absolute; left: 0; right: 0; top: 78px; border-top: 1.5px dashed var(--red); z-index: 1; }
+.lab-bars li { display: grid; justify-items: center; gap: 4px; }
+.lab-bar { width: 100%; height: 130px; display: grid; align-items: end; border-bottom: 1px solid var(--rule-2); }
+.lab-bar i { height: 100%; background: var(--ultra-fill); transform: scaleY(var(--f)); transform-origin: 0 100%; transition: transform .35s var(--ease); }
+.lab-bars b { font: 800 22px/1 var(--display); color: var(--ink); }
+.lab-bars li[data-last] b { color: var(--red-ink); }
+.lab-bars small { font: 500 12.5px/1 var(--body); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.lab-sum { margin: 0; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 6px 36px; }
+.lab-sum dt { font-size: 13px; color: var(--ink-3); }
+.lab-sum dd { margin: 0; font: 800 28px/1.1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.lab-side .lab-more { font-size: 14px; }
+@media (max-width: 960px) { .lab { grid-template-columns: 1fr; min-height: 0; } .lab-stage { height: 340px; } }
+@media (max-width: 480px) { .lab-bars { gap: 4px; } .lab-bars small { font-size: 11px; } .lab-sum { gap: 6px 20px; } }
+
+.dh-galton { height: 470px; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; }
+.dh-galton:has(.lab-none) { display: none; }
+.lab-galton { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.lab-galton label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.lab-galton input { width: 130px; }
+.lab-galton .lab-sum { flex-basis: 100%; grid-template-columns: repeat(3, minmax(0, max-content)); column-gap: 28px; } /* columns as wide as their labels: counting moves nothing */
+.lab-galton .lab-sum dd { font-size: 20px; white-space: nowrap; }
+.lab-galton output { color: var(--ink); }
+@media (max-width: 960px) { .dh-galton { height: 440px; } }
+@media (prefers-reduced-motion: reduce) { .lab-bar i, .lab-stage .lab-canvas { transition: none; } }

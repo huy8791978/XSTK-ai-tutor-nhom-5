@@ -463,7 +463,15 @@ Object.assign(DICT, {
   "Cây thông": "Pine",
   "Hướng dương": "Sunflower",
   "· cây đã trưởng thành": "· fully grown",
-  "Chọn loại cây": "Choose a plant",
+  "Chọn cây hoặc hoa của bạn": "Choose your tree or flower",
+  "Phượng vĩ": "Flame tree",
+  "Hoa mai": "Yellow apricot",
+  "Cây liễu": "Willow",
+  "Cây dừa": "Coconut palm",
+  "Hoa sen": "Lotus",
+  "Hoa hồng": "Rose",
+  "Hoa tulip": "Tulip",
+  "Hoa cúc": "Daisy",
   "Cây của bạn": "Your tree",
   "Cây chỉ lớn khi bạn dùng các tính năng của chế độ Thiên nhiên. Đổi loại cây hay hoa bất cứ lúc nào, điểm vẫn giữ nguyên.": "The tree grows only when you use Nature mode features. Change the plant any time; your points stay.",
   "Phân loại mẫu xong (mỗi lượt chơi)": "Finish sample sorting (each round)",
@@ -955,7 +963,7 @@ Object.assign(DICT, {
   "Công cụ:": "Tool:",
   "Mở công cụ": "Open the tool",
   "Nhìn thấy xác suất trước khi tính nó": "See probability before you compute it",
-  "Mỗi bài là một mảnh trên bảng vẽ. Nối chúng lại, bạn thấy cả môn học trong một khung hình.": "Each lesson is a piece on the board. Connect them and you see the whole course in one frame.",
+  "Ở mỗi hàng đinh, viên bi rẽ trái hay phải là ngẫu nhiên. Thả đủ nhiều, chúng xếp thành đúng hình của phân phối nhị thức.": "At every row of pins a ball goes left or right at random. Drop enough of them and they pile up in the exact shape of the binomial distribution.",
   "Biến cố": "Events",
   "Mỗi kết luận đều đi qua từng bước": "Every conclusion goes step by step",
   "Giả thiết, miền bác bỏ, tiêu chuẩn, kết luận. Bạn thấy rõ mình đang ở bước nào và vì sao.": "Hypotheses, rejection region, statistic, conclusion. You always see which step you are on and why.",
@@ -1005,4 +1013,14 @@ RULES.push(
 // Âm nhạc: podcast episodes (the scripts themselves are written in both languages in studio/podcast.js).
 Object.assign(DICT, {
   "Mỗi bài một tập ngắn: một tình huống thật, một ví dụ có số, cách bấm máy và lỗi hay gặp.": "One short episode per lesson: a real situation, a worked example with numbers, calculator steps and the usual mistake.",
+});
+
+// 3D lab (lab/lab.jsx, js/lab.js).
+Object.assign(DICT, {
+  'Quay thử lồng cầu': 'Spin the draw cage',
+  'Mười quả cầu, mỗi quả có xác suất 1/10. Quay ít thì tần suất lệch nhiều; quay càng nhiều, các cột càng sát vạch 0,1.': 'Ten balls, each with probability 1/10. With few draws the frequencies are far apart; the more you draw, the closer the bars get to the 0.1 line.',
+  'Quay 1 lần': 'Draw once', 'Quay 100 lần': 'Draw 100 times', 'Quay 1000 lần': 'Draw 1000 times',
+  'Tần suất của từng số': 'Frequency of each number', 'Số vừa ra': 'Last number', 'Số lần quay': 'Draws', 'Lệch xa 0,1 nhất': 'Largest gap from 0.1',
+  'Tự thử luật số lớn ở Phòng mô phỏng': 'Try the law of large numbers in the Simulation lab',
+  'Xác suất rẽ phải': 'Probability of going right', 'Thả lại': 'Drop again', 'Đã rơi': 'Fallen', 'Tiến độ bài nghe': 'Playback position', 'Rẽ phải trung bình': 'Mean right turns', 'Theo lí thuyết': 'In theory',
 });

@@ -55,5 +55,6 @@
         "reason": "Claude triage: app.css L702 is .detents::after, the 6px progress bar under the step rail, not a card side border; pre-existing"
       }
     ]
-  }
+  },
+  "buildPath": "code"
 }

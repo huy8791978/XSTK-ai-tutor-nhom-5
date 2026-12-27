@@ -401,6 +401,16 @@ Object.assign(DICT, {
   'Bỏ ảnh này': 'Remove this photo', 'Không bật được camera này.': "Couldn't turn on this camera.",
 });
 
+// 3D lab (lab/lab.jsx, js/lab.js).
+Object.assign(DICT, {
+  'Quay thử lồng cầu': 'Spin the draw cage',
+  'Mười quả cầu, mỗi quả có xác suất 1/10. Quay ít thì tần suất lệch nhiều; quay càng nhiều, các cột càng sát vạch 0,1.': 'Ten balls, each with probability 1/10. With few draws the frequencies are far apart; the more you draw, the closer the bars get to the 0.1 line.',
+  'Quay 1 lần': 'Draw once', 'Quay 100 lần': 'Draw 100 times', 'Quay 1000 lần': 'Draw 1000 times',
+  'Tần suất của từng số': 'Frequency of each number', 'Số vừa ra': 'Last number', 'Số lần quay': 'Draws', 'Lệch xa 0,1 nhất': 'Largest gap from 0.1',
+  'Tự thử luật số lớn ở Phòng mô phỏng': 'Try the law of large numbers in the Simulation lab',
+  'Xác suất rẽ phải': 'Probability of going right', 'Thả lại': 'Drop again', 'Đã rơi': 'Fallen', 'Rẽ phải trung bình': 'Mean right turns', 'Theo lí thuyết': 'In theory',
+});
+
 const RULES = [
   [/^Dòng (\d+): «(.+)» không phải là số\.$/, 'Row $1: «$2» is not a number.'], [/^Dòng (\d+): chưa có giá trị\.$/, 'Row $1: no value yet.'],
   [/^Dòng (\d+): tần số phải là số nguyên ≥ 0\.$/, 'Row $1: the frequency must be a whole number ≥ 0.'], [/^«(.+)» không phải là số\.$/, '«$1» is not a number.'],

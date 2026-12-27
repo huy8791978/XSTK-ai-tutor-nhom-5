@@ -2,7 +2,7 @@
 // voice (formulas spoken in words), focus sounds made in the browser (rain, lo-fi, 10 Hz binaural beat) and
 // rhymes that hold the formulas.
 import { h, rich, icon } from '../ui.js';
-import { speak, stopSpeaking, playFile } from '../voice.js';
+import { speak, stopSpeaking, playFile, seekTo } from '../voice.js';
 import { getLang } from '../i18n.js';
 import { award } from '../progress.js';
 import { tool, audio } from './kit.js';
@@ -12,8 +12,19 @@ import { PODCAST, partId } from './podcast.js';
 // listed in the manifest) plays the file; any other part is read by the voice, so nothing breaks before the files exist.
 const podLang = () => (getLang() === 'en' ? 'en' : 'vi');
 const eps = () => PODCAST[podLang()];
-let ready = null;
-const loadReady = () => (ready ??= fetch('podcast/audio/manifest.json').then((r) => (r.ok ? r.json() : [])).then((a) => new Set(a)).catch(() => new Set()));
+let ready = null, files = {}; // files: part id → seconds
+const loadReady = () => (ready ??= fetch('podcast/audio/manifest.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((m) => { files = m; }));
+const heard = {}; // seconds of parts read by the voice, known once they play
+/** Seconds of each part of the current episode; a part never heard is estimated from its text. */
+const lengths = () => eps()[state.ep].parts.map((text, j) => { const id = partId(podLang(), state.ep, j, text); return files[id] ?? heard[id] ?? text.length / 15; });
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+/** Which part second `sec` of an episode falls in, and how far into it. */
+export function locate(lens, sec) {
+  let part = 0;
+  while (part < lens.length - 1 && sec >= lens[part]) sec -= lens[part++];
+  return { part, at: Math.max(0, Math.min(sec, lens[part] - 0.5)) };
+}
+export const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 
 export const RHYMES = [
   ['Công thức cộng', 'Cộng hai biến cố chớ quên,\nTrừ phần giao lại mới nên kết quả.', String.raw`$P(A+B)=P(A)+P(B)-P(AB)$`],
@@ -83,7 +94,27 @@ const stopSounds = () => Object.keys(sounds).forEach((k) => { if (sounds[k]) { s
 
 // ---- The floating player
 let player = null;
-const state = { ep: 0, part: 0, playing: false };
+const state = { ep: 0, part: 0, at: 0, playing: false }; // at: seconds into the part
+let dragging = false;
+
+function paintTime() {
+  if (!player) return;
+  const lens = lengths(), total = sum(lens), bar = player.querySelector('.pl-seek');
+  bar.max = Math.round(total);
+  if (!dragging) bar.value = sum(lens.slice(0, state.part)) + state.at;
+  const [now, all] = [clock(+bar.value), clock(+bar.max)], [a, b] = player.querySelectorAll('.pl-time');
+  a.textContent = now; b.textContent = all;
+  bar.setAttribute('aria-valuetext', `${now} / ${all}`);
+}
+/** The student let go of the bar: go there. Paused stays paused. */
+function drop(e) {
+  if (!dragging) return;
+  dragging = false;
+  const to = locate(lengths(), +e.target.value), same = to.part === state.part;
+  Object.assign(state, to);
+  if (state.playing && !(same && seekTo(to.at))) readPart();
+  paintPlayer();
+}
 
 function paintPlayer() {
   if (!player) return;
@@ -97,19 +128,24 @@ function paintPlayer() {
   pb.replaceChildren(icon(playing ? 'pause' : 'play'));
   pb.setAttribute('aria-label', playing ? 'Tạm dừng podcast' : 'Phát podcast');
   player.querySelectorAll('[data-snd]').forEach((b) => b.setAttribute('aria-pressed', String(Boolean(sounds[b.dataset.snd]))));
+  paintTime();
 }
 function readPart() {
   const e = eps()[state.ep];
-  if (state.part >= e.parts.length) { state.playing = false; state.part = 0; award(10, `podcast-${state.ep}`); paintPlayer(); return; }
-  const text = e.parts[state.part], id = partId(podLang(), state.ep, state.part, text), at = { ...state };
-  const next = { onEnd: () => { if (!state.playing) return; state.part++; readPart(); paintPlayer(); } };
-  loadReady().then((files) => {
-    if (!state.playing || state.ep !== at.ep || state.part !== at.part) return; // paused or skipped meanwhile
-    if (files.has(id)) playFile(`podcast/audio/${id}.mp3`, text, next); else speak(text, next);
+  if (state.part >= e.parts.length) { state.playing = false; state.part = 0; state.at = 0; award(10, `podcast-${state.ep}`); paintPlayer(); return; }
+  const text = e.parts[state.part], id = partId(podLang(), state.ep, state.part, text), was = { ...state };
+  loadReady().then(() => {
+    if (!state.playing || state.ep !== was.ep || state.part !== was.part) return; // paused or skipped meanwhile
+    const opts = {
+      at: state.at,
+      onTime: (sec, len) => { state.at = sec; if (len > 0 && len < Infinity) heard[id] = len; paintTime(); },
+      onEnd: () => { if (!state.playing) return; state.part++; state.at = 0; readPart(); paintPlayer(); },
+    };
+    if (files[id]) playFile(`podcast/audio/${id}.mp3`, text, opts); else speak(text, opts);
   });
 }
 export function playLesson(i) {
-  state.ep = i; state.part = 0; state.playing = true;
+  state.ep = i; state.part = 0; state.at = 0; state.playing = true;
   paintPlayer(); readPart();
 }
 function togglePlay() {
@@ -120,13 +156,15 @@ function togglePlay() {
 function makePlayer() {
   const pick = h('select.pl-pick', { 'aria-label': 'Chọn bài để nghe', onchange: (e) => playLesson(+e.target.value) }, eps().map((e, i) => h('option', { value: i }, e.title)));
   const vol = h('input', { type: 'range', min: 0, max: 100, value: 60, 'aria-label': 'Âm lượng âm nền', oninput: (e) => { out().gain.value = e.target.value / 100; } });
+  const seek = h('input.pl-seek', { type: 'range', min: 0, step: 1, value: 0, 'aria-label': 'Tiến độ bài nghe', oninput: () => { dragging = true; paintTime(); }, onchange: drop, onpointerup: drop, onpointercancel: drop, onblur: drop });
   const el = h('section.player', { 'aria-label': 'Máy phát' },
+    h('div.pl-bar', {}, h('span.pl-time'), seek, h('span.pl-time')),
     h('div.pl-now', {},
       h('span.eq', { 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')),
       h('div', {}, h('b.pl-title'), h('small.pl-sub'))),
     h('div.pl-ctrl', {},
       h('button.pl-play', { type: 'button', onclick: togglePlay }),
-      h('button.pl-next', { type: 'button', 'aria-label': 'Phần tiếp theo', onclick: () => { stopSpeaking(); state.part++; state.playing = true; readPart(); paintPlayer(); } }, icon('skip')),
+      h('button.pl-next', { type: 'button', 'aria-label': 'Phần tiếp theo', onclick: () => { stopSpeaking(); state.part++; state.at = 0; state.playing = true; readPart(); paintPlayer(); } }, icon('skip')),
       pick),
     h('div.pl-snd', { role: 'group', 'aria-label': 'Âm nền tập trung' },
       [['rain', 'Mưa'], ['lofi', 'Lo-fi'], ['binaural', 'Binaural']].map(([k, t]) => h('button', { type: 'button', 'data-snd': k, title: k === 'binaural' ? 'Sóng 10 Hz: cần tai nghe. Hiệu quả khác nhau tuỳ người.' : '', onclick: () => { toggleSound(k); paintPlayer(); } }, t)),
@@ -139,8 +177,9 @@ export function global() {
   document.body.append(player);
   document.body.classList.add('has-player');
   paintPlayer();
+  loadReady().then(paintTime); // the real lengths
   // EN/VI switch: stop the episode in the old language and show the titles in the new one.
-  const relang = () => { if (state.playing) { state.playing = false; stopSpeaking(); } paintPlayer(); };
+  const relang = () => { if (state.playing) { state.playing = false; stopSpeaking(); } state.at = 0; paintPlayer(); };
   addEventListener('langchange', relang);
   return () => { removeEventListener('langchange', relang); state.playing = false; stopSpeaking(); stopSounds(); player?.remove(); player = null; document.body.classList.remove('has-player'); };
 }

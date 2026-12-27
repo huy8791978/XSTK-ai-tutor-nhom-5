@@ -1,19 +1,17 @@
 // Hero of each mode's home page (bản A, chosen from docs/hero-v2/): one picture that says how this mode learns.
 // Static markup only; links lead to real pages or to the mode's tools (#trang-chu?cong-cu=…).
 import { getProgress } from './progress.js';
+import { showLab } from './lab.js';
+import { TOP, getKind, plantPicker, show } from './plants.js';
 
 const btn = (href, t, ghost) => `<a class="btn ${ghost ? 'btn-ghost' : 'btn-primary'}" href="${href}">${t}</a>`;
 const LESSONS = ['Xác suất và công thức tính', 'Biến ngẫu nhiên', 'Một số phân phối thông dụng', 'Mẫu ngẫu nhiên', 'Ước lượng khoảng', 'Kiểm định giả thiết', 'So sánh 2 tham số'];
 
 const A = {
   'khong-gian': () => `<div class="dh-text"><h2 id="desk-h">Nhìn thấy xác suất trước khi tính nó</h2>
-    <p>Mỗi bài là một mảnh trên bảng vẽ. Nối chúng lại, bạn thấy cả môn học trong một khung hình.</p>
+    <p>Ở mỗi hàng đinh, viên bi rẽ trái hay phải là ngẫu nhiên. Thả đủ nhiều, chúng xếp thành đúng hình của phân phối nhị thức.</p>
     <div class="btn-row">${btn('#ban-do', 'Mở sơ đồ tư duy')}${btn('#trang-chu?cong-cu=infographic', 'Xem infographic', true)}</div></div>
-    <div class="dh-board" aria-hidden="true"><svg viewBox="0 0 520 320"><path d="M170 60 C260 40 260 110 300 100"/><path d="M90 110 C90 170 120 190 140 205"/><path d="M380 150 C400 210 380 225 380 220"/></svg>
-    <div class="dh-note" style="left:0;top:20px;background:#DDE4FF;--rot:-3deg">Biến cố<small>A, B, Ω, ∅</small></div>
-    <div class="dh-note" style="left:58%;top:70px;background:#FFE1D8;--rot:2deg">Biến ngẫu nhiên<small>E(X), Var(X)</small></div>
-    <div class="dh-note" style="left:12%;top:200px;background:#D2F4E7;--rot:1.5deg">Phân phối<small>B(n,p), P(λ), N(μ;σ²)</small></div>
-    <div class="dh-note" style="left:56%;top:220px;background:#F1E6FF;--rot:-2deg">Ước lượng<small>x̄ ± ε</small></div></div>`,
+    <div class="dh-galton"></div>`,
   logic: () => `<div class="dh-text"><h2 id="desk-h">Mỗi kết luận đều đi qua từng bước</h2>
     <p>Giả thiết, miền bác bỏ, tiêu chuẩn, kết luận. Bạn thấy rõ mình đang ở bước nào và vì sao.</p>
     <div class="btn-row">${btn('#kiem-dinh', 'Giải bài kiểm định')}${btn('#trang-chu?cong-cu=sandbox', 'Mở hộp cát', true)}</div></div>
@@ -26,7 +24,7 @@ const A = {
     <p>Bảy bài, bảy track. Giọng đọc kể lại công thức thành lời, âm nền giữ bạn trong nhịp.</p>
     <ol class="dh-tracks">${LESSONS.slice(0, 4).map((t, i) => `<li>${t}</li>`).join('')}</ol>
     <div class="btn-row">${btn('#trang-chu?cong-cu=podcast', 'Phát podcast')}</div></div>
-    <div class="dh-cover" aria-hidden="true"><b>Phân phối thông dụng</b><svg viewBox="0 0 320 90" preserveAspectRatio="none">${Array.from({ length: 40 }, (_, i) => { const hh = 12 + Math.abs(Math.sin(i * 0.55) * 60); return `<rect x="${i * 8 + 2}" y="${(90 - hh).toFixed(1)}" width="4" height="${hh.toFixed(1)}" rx="2"/>`; }).join('')}</svg></div>`,
+    <div class="dh-cover" aria-hidden="true"><b>Phân phối thông dụng</b><svg viewBox="0 0 320 90" preserveAspectRatio="none">${Array.from({ length: 40 }, (_, i) => { const hh = 8 + 78 * Math.exp(-((i - 19.5) ** 2) / 98); return `<rect x="${i * 8 + 2}" y="${(90 - hh).toFixed(1)}" width="4" height="${hh.toFixed(1)}" rx="2"/>`; }).join('')}</svg></div>`,
   'van-dong': () => `<div class="dh-text"><span class="dh-streak">${getProgress().streak} ngày học liên tiếp</span><h2 id="desk-h">Học từng chặng, bấm là đi tiếp</h2>
     <p>Mỗi vòng tròn là một bài. Vuốt thẻ, kéo ghép cặp, giải tình huống để giữ chuỗi ngày học.</p>
     <div class="btn-row">${btn('#trang-chu?cong-cu=flashcard', 'Chơi flashcard')}</div></div>
@@ -40,10 +38,10 @@ const A = {
     <p>Menu tạm ẩn, thông báo im lặng. Chỉ còn bạn và bài học.</p>
     <div class="btn-row">${btn('#trang-chu?cong-cu=pomodoro', 'Bắt đầu Pomodoro')}</div></div>`,
   'tu-nhien': () => `<svg class="dh-hills" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 170 C200 110 380 150 560 120 S900 60 1200 110 V300 H0Z"/><path class="b" d="M0 220 C260 180 420 230 640 190 S1000 160 1200 200 V300 H0Z"/></svg>
-    <svg class="dh-tree" viewBox="-20 0 140 180" aria-hidden="true"><path class="t" d="M40 170 V70 M40 105 L10 75 M40 92 L72 62"/><circle cx="40" cy="48" r="38"/><circle cx="8" cy="68" r="22"/><circle cx="76" cy="58" r="24"/></svg>
     <div class="dh-text"><h2 id="desk-h">Quy luật có ở khắp nơi quanh bạn</h2>
     <p>Chiều cao cây lúa, số cuộc gọi tổng đài, tỉ lệ hạt nảy mầm. Học xác suất từ những gì bạn nhìn thấy, và chăm cho cây của mình lớn lên.</p>
-    <div class="btn-row">${btn('#trang-chu?cong-cu=phan-loai', 'Chơi phân loại mẫu')}</div></div>`,
+    <div class="btn-row">${btn('#trang-chu?cong-cu=phan-loai', 'Chơi phân loại mẫu')}</div></div>
+    <canvas class="dh-plant" width="920" height="920" aria-hidden="true"></canvas>`,
 };
 
 // Xã hội: a looping scene in #hỏi-đáp-chung. Messages stack from the bottom like a chat (a new one pushes the older
@@ -73,8 +71,6 @@ function chatLoop(sec) {
 // The other modes: a short looping scene that fits each one (ends when the hero leaves the page; none under
 // reduced motion, where the static picture stays).
 const PLAY = {
-  // Không gian: the notes are pinned one by one, then the links between them are drawn.
-  'khong-gian': [(s) => s.querySelector('.dh-board').classList.remove('on', ...[1, 2, 3, 4].map((i) => `n${i}`)), ...[1, 2, 3, 4].map((i) => (s) => s.querySelector('.dh-board').classList.add(`n${i}`)), (s) => s.querySelector('.dh-board').classList.add('on'), 4000],
   // Logic: the highlight walks through the 4 steps of the test.
   logic: [0, 1, 2, 3].map((k) => (s) => s.querySelectorAll('.dh-proof > div').forEach((d, i) => { d.classList.toggle('on', i === k); d.classList.toggle('done', i < k); })),
   // Ngôn ngữ: a phrase is highlighted, then «Kể chuyện giúp mình» appears.
@@ -85,8 +81,6 @@ const PLAY = {
   'van-dong': [...Array.from({ length: 8 }, (_, k) => (s) => s.querySelectorAll('.dh-dot').forEach((d, i) => { d.classList.toggle('done', i < k); d.classList.toggle('now', i === k); }))],
   // Nội tâm: breathe in 4 s, out 4 s (with the circle).
   'noi-tam': [(s) => { s.querySelector('.dh-breath').textContent = 'Hít vào…'; }, 2700, (s) => { s.querySelector('.dh-breath').textContent = 'Thở ra…'; }, 2700], // 1,3 s + 2,7 s = 4 s each, in step with the 8 s circle
-  // Thiên nhiên: the tree grows in three steps, then starts again as a sapling.
-  'tu-nhien': [(s) => s.querySelector('.dh-tree').setAttribute('data-g', '1'), (s) => s.querySelector('.dh-tree').setAttribute('data-g', '2'), (s) => s.querySelector('.dh-tree').setAttribute('data-g', '3'), 3000],
 };
 function play(id, sec) {
   const steps = PLAY[id];
@@ -102,12 +96,22 @@ function play(id, sec) {
   setTimeout(next, 100);
 }
 
+// Thiên nhiên: the chosen plant, fully grown, on the hill; choosing another one plants it anew.
+function garden(s) {
+  const plant = s.querySelector('.dh-plant');
+  const set = (kind) => { plant.dataset.kind = kind; show(plant, kind, TOP, { animate: true }); };
+  const chosen = (e) => { if (s.isConnected) set(e.detail); else removeEventListener('treekind', chosen); };
+  addEventListener('treekind', chosen);
+  s.append(plantPicker());
+  set(getKind());
+}
+
 /** The hero section of a mode's home page. */
 export function heroOf(id) {
   const s = document.createElement('section');
   s.className = `desk-hero dh dh-${id}`;
   s.setAttribute('aria-labelledby', 'desk-h');
   s.innerHTML = A[id]?.() || '';
-  if (id === 'giao-tiep') chatLoop(s); else play(id, s);
+  if (id === 'giao-tiep') chatLoop(s); else if (id === 'khong-gian') showLab(s.querySelector('.dh-galton'), 'galton'); else if (id === 'tu-nhien') garden(s); else play(id, s);
   return s;
 }

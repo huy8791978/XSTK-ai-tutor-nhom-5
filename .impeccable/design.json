@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-15T12:00:00+07:00",
+  "generatedAt": "2026-12-27T00:29:28.160Z",
   "title": "Design System: XSTK·AI",
   "extensions": {
     "colorMeta": {
@@ -438,6 +438,96 @@
           "#BBC9F1",
           "#ECEFF8"
         ]
+      },
+      "preview-empty": {
+        "role": "neutral",
+        "displayName": "Empty Preview Ink",
+        "canonical": "#7A80A0",
+        "tonalRamp": [
+          "#21232B",
+          "#373B4D",
+          "#4F546E",
+          "#666C8F",
+          "#888DAA",
+          "#AFB2C6",
+          "#D2D4DF",
+          "#F1F1F4"
+        ]
+      },
+      "on-gold": {
+        "role": "neutral",
+        "displayName": "On Gold",
+        "canonical": "#141833",
+        "tonalRamp": [
+          "#191C34",
+          "#252D5F",
+          "#354088",
+          "#4553B0",
+          "#6C78C6",
+          "#9CA4D8",
+          "#C8CCE9",
+          "#EEEFF7"
+        ]
+      },
+      "ok-fill": {
+        "role": "tertiary",
+        "displayName": "Success Fill",
+        "canonical": "#08704D",
+        "tonalRamp": [
+          "#113C2D",
+          "#147151",
+          "#1CA074",
+          "#25D096",
+          "#52E0B0",
+          "#8AEACA",
+          "#BEF4E2",
+          "#EBF9F5"
+        ]
+      },
+      "err-fill": {
+        "role": "secondary",
+        "displayName": "Failure Fill",
+        "canonical": "#AE1B2F",
+        "tonalRamp": [
+          "#3C1117",
+          "#711421",
+          "#A01C2E",
+          "#D0253C",
+          "#E05265",
+          "#EA8A97",
+          "#F4BEC5",
+          "#F9EBED"
+        ]
+      },
+      "c5-wash": {
+        "role": "tertiary",
+        "displayName": "Fifth Topic Wash",
+        "canonical": "#EFE6FB",
+        "tonalRamp": [
+          "#23113C",
+          "#3C1471",
+          "#551CA0",
+          "#6E25D0",
+          "#8F52E0",
+          "#B38AEA",
+          "#D5BEF4",
+          "#F1EBF9"
+        ]
+      },
+      "c5-ink": {
+        "role": "tertiary",
+        "displayName": "Fifth Topic Ink",
+        "canonical": "#5B2A9E",
+        "tonalRamp": [
+          "#231538",
+          "#3C1C69",
+          "#562895",
+          "#6F33C1",
+          "#905ED4",
+          "#B492E2",
+          "#D5C3EF",
+          "#F1ECF8"
+        ]
       }
     },
     "typographyMeta": {
@@ -447,7 +537,7 @@
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Uppercase condensed page title; 28px on mobile."
+        "purpose": "Uppercase condensed page title; 28px on mobile. The home ticket sets it larger."
       },
       "title": {
         "displayName": "Title",
@@ -481,18 +571,43 @@
     "shadows": [
       {
         "name": "bottom-bar-lift",
-        "value": "0 -8px 24px -12px rgba(18, 29, 102, .5)",
+        "value": "0 -8px 24px -12px rgba(20, 24, 51, .5)",
         "purpose": "The fixed mobile tab bar only."
       },
       {
         "name": "toast-lift",
         "value": "0 12px 32px -8px rgba(20, 24, 51, .45)",
-        "purpose": "The status toast only."
+        "purpose": "The status toast and the medal notice."
+      },
+      {
+        "name": "dialog-lift",
+        "value": "0 24px 60px -20px rgba(20, 24, 51, .5)",
+        "purpose": "The consent and camera dialogs, over a dimmed page."
+      },
+      {
+        "name": "small-float",
+        "value": "0 1px 2px rgba(20, 24, 51, .05), 0 8px 24px -12px rgba(20, 24, 51, .12)",
+        "purpose": "Voice buttons and bubbles, the note on the 3D mind map."
+      },
+      {
+        "name": "microphone-lift",
+        "value": "0 8px 22px -6px rgba(20, 24, 51, .5)",
+        "purpose": "The floating microphone only."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 2px #141833",
+        "purpose": "Ink ring inside the 2px gold outline of every focused control."
       },
       {
         "name": "focus-halo",
         "value": "0 0 0 3px rgba(242, 183, 5, .45)",
         "purpose": "Text fields on focus, with an ultramarine border."
+      },
+      {
+        "name": "button-ridge",
+        "value": "0 3px 0 #121D66",
+        "purpose": "Print relief under the primary button; 1px while pressed."
       },
       {
         "name": "current-dot",
@@ -535,12 +650,35 @@
         "name": "filled-flash",
         "value": "animation from gold-wash and gold border back to rest, house ease",
         "purpose": "A field the app just filled flashes once; an animation, not a transition, so theme switches stay instant."
+      },
+      {
+        "name": "ticket-issue",
+        "value": ".9s clip-path from the left; words rise .75s, 55ms apart; stub tears in .85s; numbers roll 1.1s",
+        "purpose": "The home ticket is issued each time the page opens; the finished ticket is the default state."
+      },
+      {
+        "name": "stamp",
+        "value": ".45s from rotate(-12deg) scale(1.8)",
+        "purpose": "A finished step ticket is stamped once."
+      },
+      {
+        "name": "draw-cage",
+        "value": "three.js scene, drawn only while it moves and is on screen; bars settle in .35s",
+        "purpose": "Home page draw cage and the Galton board of /v2/; shows its end state under reduced motion."
       }
     ],
     "breakpoints": [
       {
+        "name": "header-art",
+        "value": "1101px"
+      },
+      {
         "name": "stack",
         "value": "1100px"
+      },
+      {
+        "name": "ticket-stack",
+        "value": "960px"
       },
       {
         "name": "mobile",
@@ -581,7 +719,13 @@
         "ink-fill": "#2B3266",
         "placeholder": "#8F97C2",
         "drop-border": "#4C559A",
-        "drop-bg": "#111536"
+        "drop-bg": "#111536",
+        "preview-empty": "#8F97C2",
+        "on-gold": "#141833",
+        "ok-fill": "#0F6B4C",
+        "err-fill": "#A8243A",
+        "c5-wash": "#2C1E4A",
+        "c5-ink": "#C9A8F5"
       }
     }
   },
@@ -590,9 +734,9 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one filled ultramarine action per group, e.g. Chấm điểm.",
+      "description": "The one filled ultramarine action per group, e.g. Chấm điểm; a 3px printed ridge gives way when pressed.",
       "html": "<button class=\"ds-btn-primary\">Chấm điểm</button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: var(--r); border: 1.5px solid var(--ultra); background: var(--ultra); color: #fff; font: 600 14.5px/1.2 var(--body); cursor: pointer; transition: background .2s var(--ease), transform .2s var(--ease); } .ds-btn-primary:hover { background: var(--ultra-2); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }"
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: var(--r); font: 600 14.5px/1.2 var(--body); cursor: pointer; transition: background .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease); border: 1.5px solid var(--ultra); background: var(--ultra-fill); color: #fff; box-shadow: 0 3px 0 var(--ultra-deep); } .ds-btn-primary:hover { background: var(--ultra-2); } .ds-btn-primary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); } .ds-btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ultra-deep); }"
     },
     {
       "name": "Outline Button",
@@ -600,7 +744,7 @@
       "refersTo": "button-outline",
       "description": "Default secondary action: sheet with an ultramarine border.",
       "html": "<button class=\"ds-btn\">Gợi ý chiến lược</button>",
-      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: var(--r); border: 1.5px solid var(--ultra); background: var(--sheet); color: var(--ultra); font: 600 14.5px/1.2 var(--body); cursor: pointer; transition: background .2s var(--ease), transform .2s var(--ease); } .ds-btn:hover { background: var(--ultra-wash); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }"
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: var(--r); border: 1.5px solid var(--ultra); background: var(--sheet); color: var(--ultra); font: 600 14.5px/1.2 var(--body); cursor: pointer; transition: background .2s var(--ease), transform .2s var(--ease); } .ds-btn:hover { background: var(--ultra-wash); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); box-shadow: 0 0 0 2px var(--ink); box-shadow: 0 0 0 2px var(--ink); }"
     },
     {
       "name": "Ghost Button",
@@ -608,7 +752,7 @@
       "refersTo": "button-ghost",
       "description": "Quiet tertiary action; takes ultramarine on hover.",
       "html": "<button class=\"ds-btn-ghost\">Vừa khung</button>",
-      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: var(--r); border: 1.5px solid var(--rule-2); background: transparent; color: var(--ink-2); font: 600 14.5px/1.2 var(--body); cursor: pointer; transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease); } .ds-btn-ghost:hover { border-color: var(--ultra); color: var(--ultra); background: var(--sheet); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }"
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: var(--r); border: 1.5px solid var(--rule-2); background: transparent; color: var(--ink-2); font: 600 14.5px/1.2 var(--body); cursor: pointer; transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease); } .ds-btn-ghost:hover { border-color: var(--ultra); color: var(--ultra); background: var(--sheet); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); box-shadow: 0 0 0 2px var(--ink); box-shadow: 0 0 0 2px var(--ink); } .ds-btn-ghost:active { transform: translateY(1px); }"
     },
     {
       "name": "Text Field",
@@ -616,7 +760,7 @@
       "refersTo": "input",
       "description": "Sheet field with a 1.5px hairline; ultramarine border and gold halo on focus.",
       "html": "<label class=\"ds-field\"><span>Đề bài</span><input class=\"ds-input\" type=\"text\" placeholder=\"Nhập đề bài…\"></label>",
-      "css": ".ds-field { display: grid; gap: 8px; font: 400 15.5px/1.6 var(--body); color: var(--ink); } .ds-field > span { font-weight: 600; font-size: 14px; color: var(--ink-2); } .ds-input { width: 100%; font: inherit; border: 1.5px solid var(--rule-2); border-radius: var(--r); background: var(--sheet); padding: 12px 14px; min-height: 46px; caret-color: var(--ultra); transition: border-color .2s, box-shadow .2s; } .ds-input::placeholder { color: #6E7598; } .ds-input:focus { outline: none; border-color: var(--ultra); box-shadow: 0 0 0 3px rgba(242, 183, 5, .45); }"
+      "css": ".ds-field { display: grid; gap: 8px; font: 400 15.5px/1.6 var(--body); color: var(--ink); } .ds-field > span { font-weight: 600; font-size: 14px; color: var(--ink-2); } .ds-input { box-sizing: border-box; width: 100%; font: inherit; border: 1.5px solid var(--rule-2); border-radius: var(--r); background: var(--sheet); padding: 12px 14px; min-height: 46px; caret-color: var(--ultra); transition: border-color .2s, box-shadow .2s; } .ds-input::placeholder { color: var(--placeholder); } .ds-input:focus { outline: none; border-color: var(--ultra); box-shadow: 0 0 0 3px rgba(242, 183, 5, .45); }"
     },
     {
       "name": "Rail Navigation",
@@ -624,15 +768,15 @@
       "refersTo": "rail",
       "description": "Ultramarine rail; items in four labelled groups with group-tinted icons; the active item inverts to paper.",
       "html": "<nav class=\"ds-rail\"><p class=\"ds-rail-g\">Học</p><a class=\"ds-rail-a\" href=\"#\">Lý thuyết</a><a class=\"ds-rail-a\" aria-current=\"page\" href=\"#\">Bảng tra</a><p class=\"ds-rail-g\">Luyện</p><a class=\"ds-rail-a\" href=\"#\">Kiểm định</a></nav>",
-      "css": ".ds-rail{background:var(--rail,#1B2A8C);width:248px;padding:16px;display:grid;gap:2px;font:500 15px/1.3 \"Be Vietnam Pro\",system-ui,sans-serif}.ds-rail-g{margin:14px 12px 4px;font:700 11px/1 \"Be Vietnam Pro\",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#AEB9F2}.ds-rail-a{display:block;padding:8px 12px;border-radius:4px;color:#EEF1FF;text-decoration:none;transition:background .2s cubic-bezier(.16,1,.3,1)}.ds-rail-a:hover{background:rgba(255,255,255,.09)}.ds-rail-a:focus-visible{outline:2px solid #F2B705;outline-offset:2px}.ds-rail-a[aria-current=\"page\"]{background:#F4F6FB;color:#1B2A8C;font-weight:600}"
+      "css": ".ds-rail{background:var(--rail);width:248px;padding:16px;display:grid;gap:2px;font:500 15px/1.3 \"Be Vietnam Pro\",system-ui,sans-serif}.ds-rail-g{margin:14px 12px 4px;font:700 11px/1 \"Be Vietnam Pro\",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ultra-dim)}.ds-rail-a{display:block;padding:8px 12px;border-radius:4px;color:var(--ultra-ink);text-decoration:none;transition:background .2s cubic-bezier(.16,1,.3,1)}.ds-rail-a:hover{background:rgba(255,255,255,.09)}.ds-rail-a:focus-visible{outline: 2px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); box-shadow: 0 0 0 2px var(--ink); box-shadow: 0 0 0 2px var(--ink);}.ds-rail-a[aria-current=\"page\"]{background:var(--paper);color:var(--ultra);font-weight:600}"
     },
     {
       "name": "Tags",
       "kind": "chip",
       "refersTo": "tag-mistake",
-      "description": "Wash-filled tags (mistake, topic, correct) beside a session serial tag.",
-      "html": "<div class=\"ds-tags\"><span class=\"ds-tag\">Sai công thức</span><span class=\"ds-tag ds-topic\">Biến ngẫu nhiên</span><span class=\"ds-tag ds-ok\">Đúng</span><span class=\"ds-serialtag\">S-0427</span></div>",
-      "css": ".ds-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .ds-tag { display: inline-flex; font: 600 12.5px/1.2 var(--body); padding: 4px 9px; border-radius: var(--r); background: var(--red-wash); color: var(--red-ink); } .ds-topic { background: var(--ultra-wash); color: var(--ultra); } .ds-ok { background: var(--green-wash); color: var(--green-ink); } .ds-serialtag { font: 700 12.5px var(--display); letter-spacing: .18em; color: var(--gold-ink); }"
+      "description": "Wash-filled tags: mistake, topic (one of five family colours), correct; beside a session serial tag.",
+      "html": "<div class=\"ds-tags\"><span class=\"ds-tag\">Sai công thức</span><span class=\"ds-tag ds-topic\">Biến ngẫu nhiên</span><span class=\"ds-tag ds-c5\">Kiểm định giả thuyết</span><span class=\"ds-tag ds-ok\">Đúng</span><span class=\"ds-serialtag\">S-0427</span></div>",
+      "css": ".ds-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .ds-tag { display: inline-flex; font: 600 12.5px/1.2 var(--body); padding: 4px 9px; border-radius: 6px; background: var(--red-wash); color: var(--red-ink); } .ds-topic { background: var(--ultra-wash); color: var(--ultra); } .ds-ok { background: var(--green-wash); color: var(--green-ink); } .ds-serialtag { font: 700 12.5px var(--display); letter-spacing: .18em; color: var(--gold-ink); } .ds-c5 { background: var(--c5-wash); color: var(--c5-ink); }"
     },
     {
       "name": "Panel",
@@ -648,15 +792,23 @@
       "refersTo": "score-odometer",
       "description": "A graded result printed as a lottery ticket: wave security band, gold serial, prize-tier rows, red score.",
       "html": "<div class=\"ds-ticket\"><span class=\"ds-tserial\">S-0427</span><div class=\"ds-row ds-top\"><b>Điểm</b><span>Lập luận đúng hướng, sai ở bước chuẩn hoá.</span><em class=\"ds-odo\">7,5<small>/10</small></em></div><div class=\"ds-row\"><b>Bước 2</b><span>Thiếu điều kiện độc lập.</span><em>1,0</em></div><div class=\"ds-row\"><b>Bước 3</b><span>Tra bảng đúng.</span><em>2,0</em></div></div>",
-      "css": ".ds-ticket { position: relative; padding-top: 22px; font: 400 15.5px/1.6 var(--body); color: var(--ink); } .ds-ticket::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0 5 C6 0 6 10 12 5 S18 0 24 5' fill='none' stroke='%231B2A8C' stroke-opacity='.55' stroke-width='1'/%3E%3Cpath d='M0 5 C6 10 6 0 12 5 S18 10 24 5' fill='none' stroke='%23F2B705' stroke-width='1'/%3E%3C/svg%3E\") 0 0 / 24px 10px repeat-x; } .ds-tserial { position: absolute; top: 16px; right: 0; font: 700 12.5px var(--display); letter-spacing: .2em; color: var(--gold-ink); } .ds-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid #EEF0F8; } .ds-row:last-child { border-bottom: 0; } .ds-row > b { font: 700 13.5px/1.3 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); } .ds-row > em { font: 800 24px/1 var(--display); font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink); } .ds-top { align-items: center; padding: 16px 0; border-bottom-color: var(--rule-2); } .ds-row > em.ds-odo { font-size: 64px; color: var(--red); letter-spacing: -.01em; } .ds-odo small { font-size: .32em; color: var(--ink-3); margin-left: .3em; }"
+      "css": ".ds-ticket { position: relative; padding-top: 22px; font: 400 15.5px/1.6 var(--body); color: var(--ink); } .ds-ticket::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0 5 C6 0 6 10 12 5 S18 0 24 5' fill='none' stroke='%231B2A8C' stroke-opacity='.55' stroke-width='1'/%3E%3Cpath d='M0 5 C6 10 6 0 12 5 S18 10 24 5' fill='none' stroke='%23F2B705' stroke-width='1'/%3E%3C/svg%3E\") 0 0 / 24px 10px repeat-x; } .ds-tserial { position: absolute; top: 16px; right: 0; font: 700 12.5px var(--display); letter-spacing: .2em; color: var(--gold-ink); } .ds-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--row-rule); } .ds-row:last-child { border-bottom: 0; } .ds-row > b { font: 700 13.5px/1.3 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); } .ds-row > em { font: 800 24px/1 var(--display); font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink); } .ds-top { align-items: center; padding: 16px 0; border-bottom-color: var(--rule-2); } .ds-row > em.ds-odo { font-size: 64px; color: var(--red); letter-spacing: -.01em; } .ds-odo small { font-size: .32em; color: var(--ink-3); margin-left: .3em; }"
     },
     {
-      "name": "Detent Rail",
+      "name": "Step Tickets",
       "kind": "custom",
-      "refersTo": "",
-      "description": "Polya stage rail between two hairlines: square detents, done ultramarine, current gold.",
-      "html": "<ol class=\"ds-detents\"><li data-state=\"done\"><b>1</b>Tìm hiểu đề</li><li data-state=\"current\"><b>2</b>Xây dựng chương trình</li><li><b>3</b>Trình bày</li><li><b>4</b>Kiểm tra</li></ol>",
-      "css": ".ds-detents { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--rule-2); border-bottom: 1px solid var(--rule-2); font: 600 13.5px/1.3 var(--body); } .ds-detents li { display: flex; align-items: center; gap: 10px; padding: 11px 10px 11px 0; color: var(--ink-3); } .ds-detents li::before { content: ''; width: 13px; height: 13px; border: 1.5px solid var(--ultra); flex: none; outline: 2px solid transparent; outline-offset: 2px; transition: background .3s var(--ease); } .ds-detents li[data-state='done'] { color: var(--ink-2); } .ds-detents li[data-state='done']::before { background: var(--ultra); } .ds-detents li[data-state='current'] { color: var(--ink); } .ds-detents li[data-state='current']::before { background: var(--gold); border-color: var(--ink); outline-color: var(--gold); } .ds-detents b { font: 800 15px var(--display); color: var(--ultra); }"
+      "refersTo": "step-ticket",
+      "description": "The Polya / learning stage as four notched ticket stubs: done is green and stamped, current is gold, a bar below shows progress.",
+      "html": "<ol class=\"ds-steps\"><li data-state=\"done\"><b>1</b>Tìm hiểu đề</li><li data-state=\"current\"><b>2</b>Tìm cách giải</li><li><b>3</b>Trình bày</li><li><b>4</b>Nghiên cứu</li></ol>",
+      "css": ".ds-steps { list-style: none; margin: 0; padding: 0 0 16px; position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; font: 600 13.5px/1.3 var(--body); } .ds-steps::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 6px; border-radius: 9px; background: linear-gradient(90deg, var(--green), var(--gold)) 0 0 / 25% 100% no-repeat, var(--rule); } .ds-steps li { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 10px 18px; border: 1.5px solid var(--rule-2); border-radius: 6px; background: var(--sheet); color: var(--ink-3); -webkit-mask: radial-gradient(circle 7px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 7px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 7px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 7px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat; } .ds-steps b { font: 800 22px/1 var(--display); color: var(--ink-3); } .ds-steps li[data-state='done'] { border-color: var(--green); color: var(--green-ink); } .ds-steps li[data-state='done'] b { color: var(--green); } .ds-steps li[data-state='done']::after { content: 'Đã xong'; position: absolute; top: 8px; right: 10px; transform: rotate(-12deg); padding: 3px 5px; border: 2px solid var(--green-ink); border-radius: 3px; font: 800 11px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; } .ds-steps li[data-state='current'] { border-color: var(--gold); background: var(--gold-wash); color: var(--ink); } .ds-steps li[data-state='current'] b { color: var(--gold-ink); }"
+    },
+    {
+      "name": "Home Ticket",
+      "kind": "custom",
+      "refersTo": "button-ticket",
+      "description": "The home page hero: an ultramarine ticket with the only gold call to action and a paper stub behind a tear line.",
+      "html": "<section class=\"ds-home\"><div class=\"ds-home-main\"><h2>Xác suất thống kê, <em>hiểu tận gốc</em></h2><div class=\"ds-home-row\"><button class=\"ds-btn-ticket\">Chấm bài đầu tiên</button><button class=\"ds-btn-clear\">Học lí thuyết</button></div></div><ol class=\"ds-stub\"><li><b>1</b>Tìm hiểu đề bài</li><li><b>2</b>Tìm cách giải</li><li><b>3</b>Trình bày</li><li><b>4</b>Nghiên cứu sâu</li></ol></section>",
+      "css": ".ds-home { display: grid; grid-template-columns: minmax(0, 1fr) 220px; overflow: hidden; border-radius: var(--r); background: var(--rail); color: #fff; font: 400 15.5px/1.6 var(--body); } .ds-home-main { padding: 28px; } .ds-home h2 { margin: 0; font: 800 38px/1 var(--display); letter-spacing: -.005em; text-transform: uppercase; } .ds-home em { font-style: normal; color: var(--gold); } .ds-home-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; } .ds-btn-ticket, .ds-btn-clear { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: var(--r); font: 600 14.5px/1.2 var(--body); cursor: pointer; transition: background .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease); } .ds-btn-ticket { border: 1.5px solid var(--gold); background: var(--gold); color: var(--on-gold); box-shadow: 0 3px 0 var(--ultra-deep); } .ds-btn-ticket:hover { background: #FFC933; border-color: #FFC933; } .ds-btn-ticket:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ultra-deep); } .ds-btn-clear { border: 1.5px solid rgba(255, 255, 255, .55); background: transparent; color: #fff; } .ds-btn-clear:hover { background: rgba(255, 255, 255, .1); border-color: #fff; } .ds-btn-clear:active { transform: translateY(1px); } .ds-btn-ticket:focus-visible, .ds-btn-clear:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); } .ds-stub { list-style: none; margin: 0; padding: 22px 20px 18px 26px; background: var(--sheet); color: var(--ink); border-left: 2px dashed var(--ultra-dim); -webkit-mask: radial-gradient(circle 11px at 0 0, #0000 98%, #000) top left / 100% 51% no-repeat, radial-gradient(circle 11px at 0 100%, #0000 98%, #000) bottom left / 100% 51% no-repeat; mask: radial-gradient(circle 11px at 0 0, #0000 98%, #000) top left / 100% 51% no-repeat, radial-gradient(circle 11px at 0 100%, #0000 98%, #000) bottom left / 100% 51% no-repeat; } .ds-stub li { display: grid; grid-template-columns: 30px 1fr; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--row-rule); font-weight: 600; font-size: 14px; } .ds-stub li:last-child { border-bottom: 0; } .ds-stub b { font: 800 24px/1 var(--display); color: var(--ultra); }"
     },
     {
       "name": "Data Row with Stepper",
@@ -664,7 +816,7 @@
       "refersTo": "stepper-key",
       "description": "One sample value per row: index, value field, fused − n + frequency stepper, and a separate delete key that turns red on hover.",
       "html": "<div class=\"ds-drow\"><span class=\"ds-drow-i\">1</span><input class=\"ds-drow-x\" value=\"12,5\" aria-label=\"x\"><span class=\"ds-step\"><button class=\"ds-step-k\" aria-label=\"Giảm\">−</button><input class=\"ds-step-n\" value=\"3\" aria-label=\"n\"><button class=\"ds-step-k\" aria-label=\"Tăng\">+</button></span><button class=\"ds-drow-del\" aria-label=\"Xoá dòng\">×</button></div>",
-      "css": ".ds-drow{display:grid;grid-template-columns:28px minmax(0,1fr) auto 44px;gap:10px;align-items:center;font-family:\"Be Vietnam Pro\",sans-serif}.ds-drow-i{font:700 16px/1 \"Barlow Condensed\",sans-serif;color:#5A6185;text-align:right}.ds-drow-x,.ds-step-n{min-height:44px;border:1.5px solid #C2C9E6;border-radius:4px;padding:0 12px;font:inherit;color:#141833;background:#fff}.ds-drow-x:focus,.ds-step-n:focus{outline:none;border-color:#1B2A8C;box-shadow:0 0 0 3px rgba(242,183,5,.45)}.ds-step{display:grid;grid-template-columns:44px 64px 44px}.ds-step-n{border-radius:0;text-align:center;padding:0 6px;font-variant-numeric:tabular-nums}.ds-step-k{min-height:44px;border:1.5px solid #C2C9E6;background:#fff;color:#1B2A8C;font:700 20px/1 \"Barlow Condensed\",sans-serif;cursor:pointer;transition:background .2s}.ds-step-k:first-child{border-radius:4px 0 0 4px;border-right:0}.ds-step-k:last-child{border-radius:0 4px 4px 0;border-left:0}.ds-step-k:hover{background:#E9ECFA}.ds-step-k:focus-visible{outline:2px solid #F2B705;outline-offset:2px}.ds-drow-del{min-height:44px;border:1.5px solid #C2C9E6;border-radius:4px;background:#fff;color:#3E4570;font-size:20px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}.ds-drow-del:hover,.ds-drow-del:focus-visible{border-color:#D7263D;color:#AE1B2F;background:#FDECEE}"
+      "css": ".ds-drow{display:grid;grid-template-columns:28px minmax(0,1fr) auto 44px;gap:10px;align-items:center;font-family:\"Be Vietnam Pro\",sans-serif}.ds-drow-i{font:700 16px/1 \"Barlow Condensed\",sans-serif;color:var(--ink-3);text-align:right}.ds-drow-x,.ds-step-n{min-height:44px;border:1.5px solid var(--rule-2);border-radius:4px;padding:0 12px;font:inherit;color:var(--ink);background:var(--sheet)}.ds-drow-x:focus,.ds-step-n:focus{outline:none;border-color:var(--ultra);box-shadow:0 0 0 3px rgba(242,183,5,.45)}.ds-step{display:grid;grid-template-columns:44px 64px 44px}.ds-step-n{border-radius:0;text-align:center;padding:0 6px;font-variant-numeric:tabular-nums}.ds-step-k{min-height:44px;border:1.5px solid var(--rule-2);background:var(--sheet);color:var(--ultra);font:700 20px/1 \"Barlow Condensed\",sans-serif;cursor:pointer;transition:background .2s}.ds-step-k:first-child{border-radius:4px 0 0 4px;border-right:0}.ds-step-k:last-child{border-radius:0 4px 4px 0;border-left:0}.ds-step-k:hover{background:var(--ultra-wash)}.ds-step-k:focus-visible{outline: 2px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); box-shadow: 0 0 0 2px var(--ink); box-shadow: 0 0 0 2px var(--ink);}.ds-drow-del{min-height:44px;border:1.5px solid var(--rule-2);border-radius:4px;background:var(--sheet);color:var(--ink-2);font-size:20px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}.ds-drow-del:hover,.ds-drow-del:focus-visible{border-color:var(--red);color:var(--red-ink);background:var(--red-wash)}"
     },
     {
       "name": "Lookup Table",
@@ -672,34 +824,35 @@
       "refersTo": "lookup-cell-hit",
       "description": "Hairline statistical table (Φ, Student, χ², Fisher); the looked-up cell is gold.",
       "html": "<div class=\"ds-qt\"><div class=\"ds-qr\"><span>x</span><span>0,05</span><span>0,06</span></div><div class=\"ds-qr\"><span>1,9</span><span>0,4744</span><span data-hl>0,4750</span></div></div>",
-      "css": ".ds-qt{display:grid;border:1px solid #C2C9E6;border-radius:4px;overflow:hidden;background:#fff}.ds-qr{display:grid;grid-template-columns:72px repeat(2,minmax(64px,1fr))}.ds-qr+.ds-qr{border-top:1px solid #C2C9E6}.ds-qr>span{padding:9px 10px;font:700 17px/1.1 \"Barlow Condensed\",sans-serif;font-variant-numeric:tabular-nums;text-align:right;color:#141833}.ds-qr>span:first-child,.ds-qr:first-child>span{text-align:left;font-size:13px;letter-spacing:.08em;color:#5A6185;background:#F4F6FB}.ds-qr>span[data-hl]{background:#FFF5D1;color:#7A5A00;outline:1.5px solid #F2B705;outline-offset:-1.5px}"
+      "css": ".ds-qt{display:grid;border:1px solid var(--rule-2);border-radius:4px;overflow:hidden;background:var(--sheet)}.ds-qr{display:grid;grid-template-columns:72px repeat(2,minmax(64px,1fr))}.ds-qr+.ds-qr{border-top:1px solid var(--rule-2)}.ds-qr>span{padding:9px 10px;font:700 17px/1.1 \"Barlow Condensed\",sans-serif;font-variant-numeric:tabular-nums;text-align:right;color:var(--ink)}.ds-qr>span:first-child,.ds-qr:first-child>span{text-align:left;font-size:13px;letter-spacing:.08em;color:var(--ink-3);background:var(--paper)}.ds-qr>span[data-hl]{background:var(--gold-wash);color:var(--gold-ink);outline:1.5px solid var(--gold);outline-offset:-1.5px}"
     }
   ],
   "narrative": {
     "northStar": "The Lottery Ticket",
-    "overview": "The tutor speaks the visual language of Vietnam's xổ số kiến thiết, the probability every Vietnamese already reads daily: guilloche security rosettes, printed serial numbers, prize-tier result boards. A committed ultramarine rail carries a live hypotrochoid rosette; the working area is cool paper with white sheets ruled in 1px hairlines. Scores are not badges, they are drawn: digits roll into place like a draw-cage odometer and land in special-prize red.\n\nDensity is that of a printed result board: condensed heavy numerals and uppercase labels, tight tiered rows, tabular figures, generous body leading for long Vietnamese math explanations. Surfaces are flat and square-shouldered (4px), separated by rules rather than shadows. The color world is four inks on paper: ultramarine for structure and action, red for scores and errors, gold for focus and serials, green for correct.\n\nThe world rejects the white-sidebar edtech card grid: no soft floating cards, no pastel gradients, no rounded pill dashboards.",
+    "overview": "The tutor speaks the visual language of Vietnam's xổ số kiến thiết, the probability every Vietnamese already reads daily: guilloche security rosettes, printed serial numbers, prize-tier result boards. A committed ultramarine rail carries a live hypotrochoid rosette; the working area is cool paper with white sheets ruled in 1px hairlines. Scores are not badges, they are drawn: digits roll into place like a draw-cage odometer and land in special-prize red.\n\nDensity is that of a printed result board: condensed heavy numerals and uppercase labels, tight tiered rows, tabular figures, generous body leading for long Vietnamese math explanations. Surfaces are flat and square-shouldered (4px), separated by rules rather than shadows. The color world is four inks on paper: ultramarine for structure and action, red for scores and errors, gold for focus and serials, green for correct.\n\nThe world rejects the white-sidebar edtech card grid: no soft floating cards, no pastel gradients, no rounded pill dashboards.\n\nThis document describes the main site. The copy at `/v2/` changes its whole look with the student's chosen intelligence; see Adaptive modes under Colors.",
     "keyCharacteristics": [
       "Ultramarine shell rail (248px) with a live guilloche rosette that reseeds per section.",
       "Prize-tier result board rows: tracked uppercase tier label, value, condensed numeral.",
       "Graded results printed as a ticket: wave security band on top, gold serial in the corner.",
-      "One signature motion: the score odometer.",
-      "Hairline 1px rules, 4px corners, no panel shadows.",
+      "Motion that draws or prints: the score odometer, the 3D draw cage, the home ticket being issued.",
+      "Learning steps as four notched ticket stubs: gold for the current one, a stamp on each finished one.",
+      "Hairline 1px rules, 4px corners, no panel shadows; the primary button alone has a printed ridge.",
       "Barlow Condensed for headings and numerals, Be Vietnam Pro for every word of reading."
     ],
     "rules": [
       {
         "name": "The Four Inks Rule",
-        "body": "Every mark is ultramarine, red, gold or green on paper, plus the ink neutrals. Charts, canvases and the mind map draw from the same inks; the mind map's branch palette is exactly ultra, red, green, gold-ink, cycled.",
+        "body": "Every mark is ultramarine, red, gold or green on paper, plus the ink neutrals. Charts, canvases and the mind map draw from the same inks; the mind map's branch palette is exactly ultra, red, green, gold-ink, cycled. Two exceptions only: the violet tag of the fifth topic family, and the robot tutor, a character with its own two accents.",
         "section": "colors"
       },
       {
         "name": "The Red Is Earned Rule",
-        "body": "Red marks a score or a mistake, never decoration or a generic call to action. The primary action is ultramarine.",
+        "body": "Red marks a score, a mistake or a rejection region, never decoration or a generic call to action. The one red control is a microphone while it listens. The primary action is ultramarine.",
         "section": "colors"
       },
       {
         "name": "The Gold Is Focus Rule",
-        "body": "Gold signals where you are (focus ring, current detent, selection) and what was printed (serials). Gold text on paper always uses gold-ink, never raw gold.",
+        "body": "Gold signals where you are (focus ring, current step, selection), what suits you (the outline around parts that fit the chosen intelligence) and what was printed (serials). One exception: the single call to action on the home ticket is gold, because it sits on ultramarine. No other page has a gold primary button. Gold text on paper always uses gold-ink, never raw gold.",
         "section": "colors"
       },
       {
@@ -714,7 +867,7 @@
       },
       {
         "name": "The Hairline Not Shadow Rule",
-        "body": "A surface is separated by a 1px rule (rule-2 for panels, row-rule between rows), never by a drop shadow. Shadows belong only to fixed or transient overlays.",
+        "body": "A surface is separated by a 1px rule (rule-2 for panels, row-rule between rows), never by a drop shadow. Shadows belong only to fixed or transient overlays. The ridge under the primary button is hard-edged print relief that shows it can be pressed, not a shadow; nothing else takes it.",
         "section": "elevation"
       }
     ],
@@ -722,19 +875,26 @@
       "Do separate surfaces with 1px hairlines (rule-2 for panels, row-rule between rows) at a 4px radius.",
       "Do present any outcome as a result-board row, and wrap graded results in the ticket frame with their serial.",
       "Do set every result number in Barlow Condensed 700-800 with tabular figures; scores land through the odometer in red.",
-      "Do use gold for focus (2px outline, 2px offset) and gold-ink for serial text.",
+      "Do use gold for focus (2px outline, 2px offset, 2px ink ring inside) and gold-ink for serial text.",
       "Do keep charts, canvases and the mind map in the four inks (ultra, red, green, gold-ink).",
       "Do make page titles uppercase condensed 800.",
       "Do take sample data one value per row with a stepper for frequencies, not a comma list in one field.",
-      "Do honor reduced motion: odometer settles instantly, rosette stops, entrance animations collapse."
+      "Do honor reduced motion: odometer settles instantly, rosette stops, the 3D scenes show their end state, entrance animations collapse.",
+      "Do change a `/v2/` mode through its tokens in `public/v2/css/modes.css`, and check it in both themes."
     ],
     "donts": [
-      "Don't put drop shadows on panels, cards, rows or messages; shadows are for the fixed mobile bar and the toast only.",
-      "Don't add a second signature motion; the odometer is the one moment that animates for meaning.",
+      "Don't put drop shadows on panels, cards, rows or messages; shadows are for layers that float: the mobile bar, toast, voice controls and dialogs.",
+      "Don't add another signature motion; the odometer, the draw cage and the home ticket being issued are the moments that animate for meaning.",
+      "Don't use a gold primary button anywhere but the home ticket, or a ridge under anything but the primary button.",
       "Don't use red for decoration or primary actions; it is the score and the error.",
       "Don't set sentences in Barlow Condensed or numbers-as-results in Be Vietnam Pro.",
-      "Don't round surfaces beyond 4px or fall back to the white-sidebar edtech card grid.",
-      "Don't introduce hues outside the four inks and their washes."
+      "Don't round panels, buttons or inputs beyond 4px or fall back to the white-sidebar edtech card grid.",
+      "Don't introduce hues outside the four inks and their washes on the main site; the violet topic tag is the only one."
     ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "0efc89ee023237c43baeecf52d1f432291286995a6a634106e54bc729bd2e2ca"
   }
 }

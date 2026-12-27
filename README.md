@@ -88,6 +88,8 @@ echo GEMINI_API_KEY=your-key > .dev.vars
 ```bash
 npx wrangler dev
 ```
+Cảnh 3D (lồng cầu, bàn Galton) viết bằng React và three.js trong `lab/`. Sửa xong thì chạy `npm install` rồi `npm run build:lab` và commit cả `public/lab/`; test sẽ báo nếu quên. Phần còn lại của trang không cần build.
+
 Chạy test: `npm test` (Node 20+). Không có Node: phục vụ thư mục gốc bằng bất kì web server tĩnh nào và mở `/tests/browser.html`.
 
 ## Cấu trúc

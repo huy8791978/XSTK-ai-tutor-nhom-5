@@ -44,6 +44,49 @@ test('v2: index.html paints the same dark modes as theme.js before first paint',
   for (const m of MI) assert.ok(html.includes(`'${m.id}'`), `inline script knows ${m.id}`);
 });
 
+test('v2: a light/dark pick holds in every mode; before one, each mode keeps its own default', async () => {
+  const { themeFor } = await import('../public/v2/js/theme.js');
+  const store = {}, had = globalThis.localStorage;
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: { getItem: (k) => store[k] ?? null } });
+  try {
+    assert.equal(themeFor('logic'), 'dark'); assert.equal(themeFor('tu-nhien'), 'light');
+    for (const t of ['light', 'dark']) { store['xstk.v2.theme'] = t; for (const m of MI) assert.equal(themeFor(m.id), t, m.id); }
+  } finally { globalThis.localStorage = had; }
+  for (const f of ['index', 'chinh-sach', 'dieu-khoan']) assert.ok(readFileSync(new URL(`${f}.html`, root), 'utf8').includes("getItem('xstk.v2.theme')"), f);
+});
+
+test('Plants: every kind grows at every stage, stays in its frame, and one seed gives one plant', async () => {
+  const { KINDS, TOP, grow } = await import('../public/v2/js/plants.js');
+  const { t } = await import('../public/v2/js/i18n.js');
+  assert.equal(KINDS.length, 12);
+  for (const [kind, name] of KINDS) {
+    assert.notEqual(t(name), name, `English name of ${name}`);
+    let before = 0;
+    for (let stage = 0; stage <= TOP; stage++) for (const seed of ['XS', 'XS-123456', 'a']) {
+      const { ops } = grow(kind, stage, { seed, detail: 0.3 });
+      for (const o of ops) for (const [x, y, r] of o.pts || [[o.x, o.y, o.s]]) {
+        assert.ok([x, y, r, o.t0, o.t1].every(Number.isFinite) && r > 0, `${kind} ${stage}`);
+        assert.ok(x > -8 && x < 208 && y > -2 && y < 204, `${kind} ${stage} ${seed}: ${x}, ${y} is outside the frame`);
+        assert.ok(o.t0 >= 0 && o.t1 <= 1 + 1e-9, 'all of it has appeared at the end');
+      }
+      if (seed === 'XS') { assert.ok(ops.length >= before * 0.9, `${kind}: stage ${stage} has less than the one before`); before = ops.length; }
+    }
+    assert.deepEqual(grow(kind, 6), grow(kind, 6));
+    assert.notDeepEqual(grow(kind, 6, { seed: 'a' }), grow(kind, 6, { seed: 'b' }));
+  }
+});
+
+test('Podcast player: the bar maps to a part and a second; the manifest gives each file\'s real length', async () => {
+  const { locate, clock } = await import('../public/v2/js/studio/music.js');
+  assert.deepEqual(locate([10, 20, 30], 0), { part: 0, at: 0 });
+  assert.deepEqual(locate([10, 20, 30], 10), { part: 1, at: 0 });
+  assert.deepEqual(locate([10, 20, 30], 25), { part: 1, at: 15 });
+  assert.deepEqual(locate([10, 20, 30], 60), { part: 2, at: 29.5 }, 'dropped at the very end: the last half second');
+  assert.equal(clock(0), '0:00'); assert.equal(clock(65.9), '1:05');
+  const { mp3Seconds } = await import('../scripts/mp3.mjs');
+  for (const [id, sec] of Object.entries(JSON.parse(readFileSync(new URL('podcast/audio/manifest.json', root), 'utf8')))) assert.equal(mp3Seconds(readFileSync(new URL(`podcast/audio/${id}.mp3`, root))), sec, id);
+});
+
 
 test('XP: streak counts consecutive days, the tree grows by stages', async () => {
   const { streakOf, stageOf, dayKey, STAGES } = await import('../public/v2/js/progress.js');

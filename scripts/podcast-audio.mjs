@@ -1,15 +1,16 @@
 // Turns every podcast part (public/v2/js/studio/podcast.js) into an MP3 with Gemini TTS, for the Âm nhạc player.
 // Run by .github/workflows/podcast.yml with GEMINI_API_KEY; needs ffmpeg. Incremental: a part whose file exists is
 // skipped, files of parts that no longer exist are deleted, and a run that hits the daily quota stops and leaves the
-// rest for the next run. manifest.json lists the parts that have audio; the player reads it and falls back to the
-// browser voice for the others.
-import { existsSync, mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+// rest for the next run. manifest.json gives the seconds of each part that has audio; the player reads it and falls
+// back to the browser voice for the others.
+import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { PODCAST, partId } from '../public/v2/js/studio/podcast.js';
 import { buildTts, ttsAudio } from '../worker/tts.js';
 import { modelList, TTS_MODELS } from '../worker/models.js';
+import { mp3Seconds } from './mp3.mjs';
 
 const DIR = fileURLToPath(new URL('../public/v2/podcast/audio/', import.meta.url));
 const KEY = process.env.GEMINI_API_KEY;
@@ -68,7 +69,7 @@ for (const w of want) {
   else { console.warn('Every TTS model refused; the rest waits for the next run.'); stopped = true; break; }
 }
 const ready = want.filter((w) => existsSync(join(DIR, `${w.id}.mp3`))).map((w) => w.id);
-writeFileSync(join(DIR, 'manifest.json'), `${JSON.stringify(ready)}\n`);
+writeFileSync(join(DIR, 'manifest.json'), `${JSON.stringify(Object.fromEntries(ready.map((id) => [id, mp3Seconds(readFileSync(join(DIR, `${id}.mp3`)))])))}\n`);
 // Committed with the audio, so a stalled run can be diagnosed without the Actions log. No dates: unchanged → no commit.
 // Kept beside this script, not under public/, and with project ids stripped from Google's message.
 const clean = (s) => s.replace(/projects\/[\w-]+/g, 'projects/…').replace(/\d{7,}/g, '…');

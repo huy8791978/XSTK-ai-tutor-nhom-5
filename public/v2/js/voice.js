@@ -187,6 +187,9 @@ async function ttsUrl(text) {
   const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
   const blob = /wav/i.test(mime) ? new Blob([bytes], { type: 'audio/wav' }) : new Blob([pcmToWav(bytes, Number(/rate=(\d+)/i.exec(mime)?.[1] || 24000))], { type: 'audio/wav' });
   const url = URL.createObjectURL(blob);
+  return keep(key, url);
+}
+function keep(key, url) {
   if (ttsCache.size > 20) { const [k, u] = ttsCache.entries().next().value; URL.revokeObjectURL(u); ttsCache.delete(k); }
   ttsCache.set(key, url);
   return url;
@@ -210,38 +213,58 @@ if (typeof document !== 'undefined') {
   for (const ev of ['touchend', 'click', 'keydown']) document.addEventListener(ev, unlockAudio, { capture: true, passive: true });
 }
 
+/** Play `url` for request `id`, from second `at`. onTime(second, length) follows the sound. */
+function playUrl(id, url, { onStart, onEnd, onTime, at = 0 }) {
+  const a = getPlayer();
+  a.onplaying = () => { if (id === speakId) onStart?.(); };
+  a.onended = () => { if (id === speakId) onEnd?.(); };
+  a.onloadedmetadata = () => { if (at) a.currentTime = at; };
+  a.ontimeupdate = () => { if (id === speakId && a.readyState && !a.seeking) onTime?.(a.currentTime, a.duration); };
+  a.src = url;
+  return a.play();
+}
+/** Move inside the sound now playing. False when there is none to move in (the browser's own voice cannot jump). */
+export function seekTo(sec) {
+  if (!player?.ontimeupdate || !player.readyState) return false;
+  player.currentTime = sec;
+  return true;
+}
+
 /** Read text aloud with the picked teacher's voice. onStart/onEnd fire when sound really starts and stops. */
-export function speak(text, { onStart, onEnd } = {}) {
+export function speak(text, { onStart, onEnd, onTime, at } = {}) {
   stopSpeaking();
   if (!text) { onEnd?.(); return; }
   if (hasMath(text)) text = speakText(text, getLang()); // the AI voice, like the browser's, gets formulas in words
   const id = ++speakId;
   ttsUrl(text).then((url) => {
     if (id !== speakId) return; // a newer request or "Dừng đọc" won
-    const a = getPlayer();
-    a.onplaying = () => { if (id === speakId) onStart?.(); };
-    a.onended = () => { if (id === speakId) onEnd?.(); };
-    a.src = url;
-    return a.play();
-  }).catch(() => { if (id === speakId) browserSpeak(text, { onStart, onEnd }); });
+    return playUrl(id, url, { onStart, onEnd, onTime, at });
+  }).catch(() => { if (id !== speakId) return; onTime?.(0, NaN); browserSpeak(text, { onStart, onEnd }); });
 }
 /** Play a ready-made audio file through the same player (iOS unlock, «Dừng đọc»); if it fails, read the text instead. */
-export function playFile(url, text, { onStart, onEnd } = {}) {
+export function playFile(url, text, opts = {}) {
   stopSpeaking();
-  const id = ++speakId, a = getPlayer();
-  const fallback = () => { if (id === speakId) speak(text, { onStart, onEnd }); };
-  a.onplaying = () => { if (id === speakId) onStart?.(); };
-  a.onended = () => { if (id === speakId) onEnd?.(); };
-  a.onerror = fallback;
-  a.src = url;
-  a.play().catch(fallback);
+  const id = ++speakId;
+  const fallback = () => { if (id === speakId) speak(text, opts); };
+  fileUrl(url).then((u) => {
+    if (id !== speakId) return undefined;
+    getPlayer().onerror = fallback;
+    return playUrl(id, u, opts);
+  }).catch(fallback);
+}
+// The whole file first (at most ~350 KB): the host sends no byte ranges, and without them a browser cannot jump.
+async function fileUrl(url) {
+  if (ttsCache.has(url)) return ttsCache.get(url);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('audio');
+  return keep(url, URL.createObjectURL(await res.blob()));
 }
 /** True while the page is speaking (its own voice must not be heard as a command). */
 export const isSpeaking = () => Boolean((typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking) || (player && !player.paused && !player.ended && player.src !== silence));
 export function stopSpeaking() {
   speakId++;
   // Let the unlocking silence finish: cut short before it starts, iOS may not count it.
-  if (player) { player.onplaying = player.onended = player.onerror = null; if (player.src !== silence) player.pause(); }
+  if (player) { player.onplaying = player.onended = player.onerror = player.ontimeupdate = player.onloadedmetadata = null; if (player.src !== silence) player.pause(); }
   window.speechSynthesis?.cancel();
 }
 

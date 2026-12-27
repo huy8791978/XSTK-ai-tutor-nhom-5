@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Static HTML/CSS/JS (ES modules, no build step) served by a Cloudflare Worker. The Worker proxies Gemini (newest model first, falling back silently to the others) so the API key stays server-side; a Durable Object enforces global RPM/TPM/RPD. Deployed from GitHub Actions; the key lives in a GitHub Secret. No Python.
+Static HTML/CSS/JS (ES modules, no build step) served by a Cloudflare Worker. One exception: the 3D lab (`lab/`, React + three.js) is bundled by `npm run build:lab` into `public/lab/`, which is committed, so the deploy still builds nothing. The Worker proxies Gemini (newest model first, falling back silently to the others) so the API key stays server-side; a Durable Object enforces global RPM/TPM/RPD. Deployed from GitHub Actions; the key lives in a GitHub Secret. No Python.
 
 ## Users
 

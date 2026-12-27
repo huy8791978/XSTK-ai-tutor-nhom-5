@@ -1,14 +1,14 @@
-// Light / dark theme (bản /v2/). Each mode has its own default (Logic, Âm nhạc, Xã hội are dark) and remembers the
-// student's own pick per mode; index.html applies it before the first paint. Kept apart from the main site's choice.
+// Light / dark theme (bản /v2/). Until the student picks one, each mode has its own default (Logic, Âm nhạc, Xã hội
+// are dark); a pick holds in every mode. index.html applies it before the first paint. Kept apart from the main site's.
 export const DARK_MODES = ['logic', 'am-nhac', 'giao-tiep'];
-const key = () => `xstk.v2.theme.${document.documentElement.dataset.mode || 'goc'}`;
+const KEY = 'xstk.v2.theme';
 
 export const getTheme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 
-/** The theme a mode opens in: the student's pick for it, else the mode's own, else (original look) the system's. */
+/** The theme a mode opens in: the student's pick, else the mode's own, else (original look) the system's. */
 export function themeFor(mode) {
   let picked = null;
-  try { picked = localStorage.getItem(`xstk.v2.theme.${mode || 'goc'}`); } catch { /* private mode */ }
+  try { picked = localStorage.getItem(KEY); } catch { /* private mode */ }
   if (picked === 'dark' || picked === 'light') return picked;
   if (mode) return DARK_MODES.includes(mode) ? 'dark' : 'light';
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -16,7 +16,7 @@ export function themeFor(mode) {
 
 export function setTheme(t, remember = true) {
   document.documentElement.dataset.theme = t;
-  if (remember) try { localStorage.setItem(key(), t); } catch { /* private mode: this visit only */ }
+  if (remember) try { localStorage.setItem(KEY, t); } catch { /* private mode: this visit only */ }
   paint();
   dispatchEvent(new Event('themechange')); // canvases and the mind map read their inks from CSS again
 }
