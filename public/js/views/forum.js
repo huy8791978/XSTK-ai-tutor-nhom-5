@@ -13,7 +13,7 @@ const store = {
 };
 const when = (t) => new Date(t).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
-async function api(path, body) {
+export async function api(path, body) {
   let res;
   try {
     res = await fetch(`/api/forum${path}`, body ? { method: 'POST', headers: { 'content-type': 'application/json', 'x-visit': VISIT }, body: JSON.stringify(body) } : {});
@@ -23,7 +23,7 @@ async function api(path, body) {
   return d;
 }
 // The server returns a delete token per post; keep it so the author can remove their own posts.
-const keep = (kind, id, token) => store.set(TOKENS_KEY, { ...store.get(TOKENS_KEY, {}), [`${kind}:${id}`]: token });
+export const keep = (kind, id, token) => store.set(TOKENS_KEY, { ...store.get(TOKENS_KEY, {}), [`${kind}:${id}`]: token });
 const tokenOf = (kind, id) => store.get(TOKENS_KEY, {})[`${kind}:${id}`];
 
 /**

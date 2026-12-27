@@ -1,4 +1,4 @@
-/* 3D lab (public/lab/, built from lab/): the draw cage on the home page and the Galton board of /v2/'s Không gian mode.
+/* 3D lab (public/lab/, built from lab/): the Galton board of the Không gian mode (and the draw cage of v1/, no longer shown).
    Heights are fixed here so nothing moves when the scene arrives. */
 .lab-canvas { width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
 .lab-canvas:active { cursor: grabbing; }

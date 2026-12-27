@@ -33,7 +33,7 @@ const day = (t) => new Date(t).toDateString();
 /**
  * Level of every lesson, replayed from the profile's sessions so export and import carry it. A finished check moves it:
  * ≥ UP one level up (to «Nắm được» at least; all right on the first one: «Thành thạo»), < DOWN one down, else no change.
- * A check with a question reported as wrong (/v2/ js/report.js) never lowers the level.
+ * A check with a question reported as wrong (js/report.js) never lowers the level.
  * «Vững» takes a check passed on a later day than the one that gave «Thành thạo».
  */
 export function pathOf(sessions = []) {

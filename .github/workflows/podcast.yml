@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['public/v2/js/studio/podcast.js', 'scripts/podcast-audio.mjs']
+    paths: ['public/js/studio/podcast.js', 'scripts/podcast-audio.mjs']
   schedule:
     - cron: '17 */3 * * *'
 
@@ -35,7 +35,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add public/v2/podcast/audio scripts/podcast-status.json
+          git add public/podcast/audio scripts/podcast-status.json
           if git diff --cached --quiet; then echo "No new audio."; exit 0; fi
           cat scripts/podcast-status.json
           git config user.name "github-actions[bot]"

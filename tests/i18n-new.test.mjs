@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { t } from '../public/js/i18n.js';
+import { t } from '../public/js/en.js';
 
 // Every Vietnamese UI string in the new tool pages must have an English version, so the EN/VI switch never
 // leaves a page half in the other language.

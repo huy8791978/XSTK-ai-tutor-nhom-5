@@ -1,27 +1,26 @@
-// Bản /v2/ (Adaptive UI, public/v2/): the offline shell, module syntax, and the logic of the 8 modes.
+// The site (Adaptive UI, public/): the offline shell, module syntax, and the logic of the 8 modes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const root = new URL('../public/v2/', import.meta.url);
+const root = new URL('../public/', import.meta.url);
 const dir = fileURLToPath(root);
 const modules = () => ['js/', 'js/views/', 'js/studio/'].flatMap((d) => readdirSync(new URL(d, root)).filter((f) => f.endsWith('.js')).map((f) => `${d}${f}`));
 
-test('v2: the offline shell lists every module and stylesheet, and only files that exist', () => {
+test('the offline shell lists every module and stylesheet, and only files that exist', () => {
   const list = JSON.parse(readFileSync(new URL('sw.js', root), 'utf8').match(/const SHELL = (\[[\s\S]*?\]);/)[1]);
-  for (const f of [...modules(), 'index.html', 'css/app.css', 'css/modes.css', 'manifest.webmanifest']) assert.ok(list.includes(f), `v2 sw.js SHELL is missing ${f}`);
-  for (const f of list.filter((x) => x !== './')) assert.ok(existsSync(new URL(f, root)), `v2 SHELL lists a missing file: ${f}`);
-  assert.match(readFileSync(new URL('sw.js', root), 'utf8'), /const CACHE = 'xstk-v2'/, 'v2 keeps its own cache name');
+  for (const f of [...modules(), 'index.html', 'css/app.css', 'css/modes.css', 'manifest.webmanifest']) assert.ok(list.includes(f), `sw.js SHELL is missing ${f}`);
+  for (const f of list.filter((x) => x !== './')) assert.ok(existsSync(new URL(f, root)), `SHELL lists a missing file: ${f}`);
 });
 
-test('v2: every browser module parses', () => {
+test('every browser module parses', () => {
   const bad = ['sw.js', ...modules()].filter((f) => spawnSync(process.execPath, ['--check', `${dir}${f}`]).status !== 0);
   assert.deepEqual(bad, []);
 });
 
-test('v2: the home page preloads exactly the modules it imports, and nothing it does not', () => {
+test('the home page preloads exactly the modules it imports, and nothing it does not', () => {
   const page = readFileSync(new URL('index.html', root), 'utf8'), seen = new Set();
   const walk = (f) => { if (seen.has(f)) return; seen.add(f); for (const [, p] of readFileSync(new URL(f, root), 'utf8').matchAll(/^import (?:[^'\n]*? from )?'(\.[^']+)'/gm)) walk(new URL(p, new URL(f, 'http://x/')).pathname.slice(1)); };
   walk('js/app.js'); walk('js/views/home.js');
@@ -29,11 +28,11 @@ test('v2: the home page preloads exactly the modules it imports, and nothing it 
   assert.ok(!seen.has('js/en.js') && !seen.has('js/views/practice.js'));
 });
 
-const { MI } = await import('../public/v2/js/mi.js');
+const { MI } = await import('../public/js/mi.js');
 const html = readFileSync(new URL('index.html', root), 'utf8');
 const navRoutes = [...html.matchAll(/data-route="([a-z-]+)"/g)].map((m) => m[1]);
 
-test('v2: 8 modes, each with routes that exist in the menu and a studio module', () => {
+test('8 modes, each with routes that exist in the menu and a studio module', () => {
   assert.equal(MI.length, 8);
   assert.equal(new Set(MI.map((m) => m.id)).size, 8);
   for (const m of MI) {
@@ -43,8 +42,8 @@ test('v2: 8 modes, each with routes that exist in the menu and a studio module',
   assert.ok(navRoutes.includes('tom-tat'), 'the cheat-sheet page is in the menu');
 });
 
-test('v2: index.html paints the same dark modes as theme.js before first paint', async () => {
-  const { DARK_MODES } = await import('../public/v2/js/theme.js');
+test('index.html paints the same dark modes as theme.js before first paint', async () => {
+  const { DARK_MODES } = await import('../public/js/theme.js');
   const inline = html.match(/\['logic','am-nhac','giao-tiep'\]/);
   assert.ok(inline, 'inline script lists the dark modes');
   assert.deepEqual(DARK_MODES, ['logic', 'am-nhac', 'giao-tiep']);
@@ -52,8 +51,8 @@ test('v2: index.html paints the same dark modes as theme.js before first paint',
   for (const m of MI) assert.ok(html.includes(`'${m.id}'`), `inline script knows ${m.id}`);
 });
 
-test('v2: a light/dark pick holds in every mode; before one, each mode keeps its own default', async () => {
-  const { themeFor } = await import('../public/v2/js/theme.js');
+test('a light/dark pick holds in every mode; before one, each mode keeps its own default', async () => {
+  const { themeFor } = await import('../public/js/theme.js');
   const store = {}, had = globalThis.localStorage;
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: { getItem: (k) => store[k] ?? null } });
   try {
@@ -64,8 +63,8 @@ test('v2: a light/dark pick holds in every mode; before one, each mode keeps its
 });
 
 test('Plants: every kind has an English name, a picture and a small one, light enough to load', async () => {
-  const { KINDS } = await import('../public/v2/js/plants.js');
-  const { t } = await import('../public/v2/js/en.js');
+  const { KINDS } = await import('../public/js/plants.js');
+  const { t } = await import('../public/js/en.js');
   assert.equal(KINDS.length, 12);
   for (const file of ['hat', 'mam']) assert.equal(readFileSync(new URL(`img/cay/${file}.webp`, root)).toString('latin1', 8, 12), 'WEBP', file);
   for (const [kind, name] of KINDS) {
@@ -78,7 +77,7 @@ test('Plants: every kind has an English name, a picture and a small one, light e
 });
 
 test('Podcast player: the bar maps to a part and a second; the manifest gives each file\'s real length', async () => {
-  const { locate, clock } = await import('../public/v2/js/studio/player.js');
+  const { locate, clock } = await import('../public/js/studio/player.js');
   assert.deepEqual(locate([10, 20, 30], 0), { part: 0, at: 0 });
   assert.deepEqual(locate([10, 20, 30], 10), { part: 1, at: 0 });
   assert.deepEqual(locate([10, 20, 30], 25), { part: 1, at: 15 });
@@ -89,10 +88,10 @@ test('Podcast player: the bar maps to a part and a second; the manifest gives ea
 });
 
 test('Podcast player: previous, sentence times, chapters and the saved place', async () => {
-  const { back, sentences, readBook, SPEEDS } = await import('../public/v2/js/studio/player.js');
+  const { back, sentences, readBook, SPEEDS } = await import('../public/js/studio/player.js');
   assert.deepEqual(back(3, 40), { ep: 3, restart: true }); assert.deepEqual(back(3, 2), { ep: 2, restart: false });
   assert.deepEqual(back(0, 1), { ep: 0, restart: true }, 'there is nothing before the first lesson');
-  const { PODCAST } = await import('../public/v2/js/studio/podcast.js');
+  const { PODCAST } = await import('../public/js/studio/podcast.js');
   for (const l of ['vi', 'en']) for (const e of PODCAST[l]) {
     assert.equal(e.chapters.length, e.parts.length, `${e.title}: one name per part`);
     for (const p of e.parts) {
@@ -108,7 +107,7 @@ test('Podcast player: previous, sentence times, chapters and the saved place', a
 });
 
 test('XP: streak counts consecutive days, the tree grows by stages', async () => {
-  const { streakOf, stageOf, dayKey, STAGES } = await import('../public/v2/js/progress.js');
+  const { streakOf, stageOf, dayKey, STAGES } = await import('../public/js/progress.js');
   const now = new Date(2026, 11, 6, 15);
   const d = (k) => { const x = new Date(now); x.setDate(x.getDate() - k); return dayKey(x); };
   assert.equal(streakOf({ [d(0)]: 5, [d(1)]: 5, [d(2)]: 5, [d(4)]: 5 }, now), 3);
@@ -119,7 +118,7 @@ test('XP: streak counts consecutive days, the tree grows by stages', async () =>
 });
 
 test('Logic sandbox: Bernoulli, Poisson, normal, intervals and sample size give the course\'s numbers', async () => {
-  const { FORMULAS, TREE } = await import('../public/v2/js/studio/logic.js');
+  const { FORMULAS, TREE } = await import('../public/js/studio/logic.js');
   const f = Object.fromEntries(FORMULAS.map((x) => [x.id, x.calc]));
   assert.match(f.bern({ n: 10, p: 0.3, x: 3 }), /0\{,\}2668/);
   assert.match(f.pois({ l: 2, k: 3 }), /0\{,\}1804/);
@@ -132,7 +131,7 @@ test('Logic sandbox: Bernoulli, Poisson, normal, intervals and sample size give 
 });
 
 test('Social: the leaderboard parses what the forum stores', async () => {
-  const { parseScores, weekTitle, DUEL_Q } = await import('../public/v2/js/studio/social.js');
+  const { parseScores, weekTitle, DUEL_Q } = await import('../public/js/studio/social.js');
   assert.deepEqual(parseScores([{ author: 'a', body: 'Điểm: 4/5 · 37 giây' }, { author: 'b', body: 'Điểm: 4/5 · 20 giây' }, { author: 'c', body: 'Điểm: 5/5 · 90 giây' }]).map((s) => s.who), ['c', 'b', 'a']);
   assert.equal(weekTitle(new Date(2026, 11, 6)), '[Thách đấu] Tuần 30/11/2026'); // Sunday → the Monday before
   assert.equal(weekTitle(new Date(2026, 11, 7)), '[Thách đấu] Tuần 07/12/2026');
@@ -140,14 +139,14 @@ test('Social: the leaderboard parses what the forum stores', async () => {
 });
 
 test('Course content: 7 lessons for the infographic and the podcast; formulas have balanced $', async () => {
-  const { lessons } = await import('../public/v2/js/studio/spatial.js');
-  const { RHYMES } = await import('../public/v2/js/studio/music.js');
-  const { PODCAST } = await import('../public/v2/js/studio/podcast.js');
+  const { lessons } = await import('../public/js/studio/spatial.js');
+  const { RHYMES } = await import('../public/js/studio/music.js');
+  const { PODCAST } = await import('../public/js/studio/podcast.js');
   const episodes = () => PODCAST.vi;
-  const { CARDS, PAIRS, CASE } = await import('../public/v2/js/studio/motion.js');
-  const { ITEMS, BUCKETS, REAL } = await import('../public/v2/js/studio/nature.js');
-  const { MYTHS } = await import('../public/v2/js/studio/lingo.js');
-  const { SHEET, TIPS } = await import('../public/v2/js/views/cheatsheet.js');
+  const { CARDS, PAIRS, CASE } = await import('../public/js/studio/motion.js');
+  const { ITEMS, BUCKETS, REAL } = await import('../public/js/studio/nature.js');
+  const { MYTHS } = await import('../public/js/studio/lingo.js');
+  const { SHEET, TIPS } = await import('../public/js/views/cheatsheet.js');
   assert.equal(lessons().length, 7); assert.equal(episodes().length, 7);
   const texts = [...RHYMES.flat(), ...CARDS.flat(), ...PAIRS.flat(), ...SHEET.flat(), ...TIPS, ...MYTHS.flat(), ...REAL.flat(),
     ...Object.values(CASE).flatMap(([q, o]) => [q, ...o.flatMap(([t, w]) => [t, w])])];
@@ -156,7 +155,7 @@ test('Course content: 7 lessons for the infographic and the podcast; formulas ha
 });
 
 test('Podcast: 7 episodes in each language, parts the TTS can read, a public lecture per episode, stable file names', async () => {
-  const { PODCAST, partId } = await import('../public/v2/js/studio/podcast.js');
+  const { PODCAST, partId } = await import('../public/js/studio/podcast.js');
   for (const lang of ['vi', 'en']) {
     assert.equal(PODCAST[lang].length, 7);
     PODCAST[lang].forEach((e, i) => {
@@ -172,8 +171,8 @@ test('Podcast: 7 episodes in each language, parts the TTS can read, a public lec
   assert.match(partId('en', 6, 3, 'x'), /^en-7-4-[0-9a-z]+$/);
 });
 
-test('v2: each mode\'s menu tools exist in that mode\'s studio, and only there', async () => {
-  const { TOOLS } = await import('../public/v2/js/mi.js');
+test('each mode\'s menu tools exist in that mode\'s studio, and only there', async () => {
+  const { TOOLS } = await import('../public/js/mi.js');
   const studio = { 'khong-gian': 'spatial', logic: 'logic', 'ngon-ngu': 'lingo', 'am-nhac': 'music', 'van-dong': 'motion', 'giao-tiep': 'social', 'noi-tam': 'zen', 'tu-nhien': 'nature' };
   assert.deepEqual(Object.keys(TOOLS).sort(), MI.map((m) => m.id).sort());
   for (const [mode, list] of Object.entries(TOOLS)) {
@@ -182,8 +181,8 @@ test('v2: each mode\'s menu tools exist in that mode\'s studio, and only there',
   }
 });
 
-test('v2: sessions are counted per intelligence for the profile analysis', async () => {
-  const { byMI, insightPayload } = await import('../public/v2/js/stats.js');
+test('sessions are counted per intelligence for the profile analysis', async () => {
+  const { byMI, insightPayload } = await import('../public/js/stats.js');
   const S = [
     { mi: 'logic', score: 8, mistakes: [] }, { mi: 'logic', score: 6, mistakes: [{ type: 'Sai tính toán', topic: 'x', detail: 'd' }] },
     { mi: 'am-nhac', score: 4, mistakes: [{ type: 'Đọc sai đề', topic: 'y', detail: 'e' }] }, { score: 7, mistakes: [] },
@@ -196,20 +195,27 @@ test('v2: sessions are counted per intelligence for the profile analysis', async
 });
 
 test('fonts: every file is on the site, nothing comes from Google, and a stand-in with all Vietnamese letters is ready', () => {
-  const pub = new URL('../', root), css = readFileSync(new URL('fonts/fonts.css', pub), 'utf8');
+  const pub = root, css = readFileSync(new URL('fonts/fonts.css', pub), 'utf8');
   for (const [, f] of css.matchAll(/url\("([^"]+)"\)/g)) assert.ok(existsSync(new URL(`fonts/${f}`, pub)), f);
-  for (const f of ['index.html', 'chinh-sach.html', 'dieu-khoan.html', 'v2/index.html', 'v2/chinh-sach.html', 'v2/dieu-khoan.html']) {
+  for (const f of ['index.html', 'chinh-sach.html', 'dieu-khoan.html']) {
     const html = readFileSync(new URL(f, pub), 'utf8');
     assert.match(html, /fonts\/fonts\.css/, f); assert.doesNotMatch(html, /fonts\.g(oogleapis|static)\.com/, f);
     for (const [, p] of html.matchAll(/rel="preload" href="([^"]+)"/g)) assert.ok(existsSync(new URL(p, new URL(f, pub))), p);
   }
-  for (const f of ['css/app.css', 'v2/css/app.css', 'v2/css/modes.css']) for (const [, name] of readFileSync(new URL(f, pub), 'utf8').matchAll(/--(?:display|body|read): "([^"]+)"/g)) {
+  for (const f of ['css/app.css', 'css/modes.css']) for (const [, name] of readFileSync(new URL(f, pub), 'utf8').matchAll(/--(?:display|body|read): "([^"]+)"/g)) {
     assert.match(readFileSync(new URL(f, pub), 'utf8'), new RegExp(`"${name}", "${name} tạm"`), `${f}: ${name} has no stand-in`);
     assert.ok(css.includes(`font-family: "${name}";`) && css.includes(`font-family: "${name} tạm";`), `${name} is not in fonts.css`);
   }
 });
 
+test('the first version is kept in v1/ and not served; old /v2/ links lead here', () => {
+  for (const f of ['index.html', 'js/app.js', 'css/app.css']) assert.ok(existsSync(new URL(`../v1/${f}`, root)), f);
+  assert.ok(!existsSync(new URL('v1', root)) && !existsSync(new URL('v2', root)));
+  assert.match(readFileSync(new URL('_redirects', root), 'utf8'), /^\/v2\/\* \/:splat 301$/m);
+  assert.doesNotMatch(['index.html', 'manifest.webmanifest', 'sw.js'].map((f) => readFileSync(new URL(f, root), 'utf8')).join(''), /["'/]v2\//);
+});
+
 test('a wide table inside a tool panel scrolls in its box instead of widening the page on phones', () => {
-  const css = readFileSync(new URL('../public/v2/css/modes.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../public/css/modes.css', import.meta.url), 'utf8');
   assert.match(css, /^\.tool \{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\)/m);
 });

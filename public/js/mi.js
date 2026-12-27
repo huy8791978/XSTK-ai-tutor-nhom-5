@@ -1,45 +1,47 @@
-// Howard Gardner's multiple intelligences. The student picks one on the first visit (and can change it in the profile).
-// The site stays the same, every feature and all of its content; only the emphasis moves: the features that suit the
-// intelligence come first in the menu, and on every page the parts that suit it come first and are outlined
-// (body[data-mi] rules in app.css). hint says, on each page, what was brought forward.
+// Adaptive UI: Howard Gardner's 8 intelligences, each a whole mode of the site. Picking one changes the
+// palette, type, radius, motion, layout and the tool set (css/modes.css, js/studio/*); every original feature and
+// all its content stay, the features that suit the mode come first in the menu. Design: docs/adaptive-ui/.
 export const MI = [
-  { id: 'ngon-ngu', icon: 'pen', name: 'Ngôn ngữ', about: 'Bạn hiểu bài nhất khi đọc, viết và giải thích bằng lời.', hint: 'Định nghĩa, lời giải thích và lời giải được đưa lên trước, hình vẽ xếp sau.', routes: ['tu-luan', 'ly-thuyet', 'dinh-li', 'cong-thuc'] },
-  { id: 'logic', icon: 'sigma', name: 'Logic – Toán học', about: 'Bạn thích lập luận từng bước, công thức và con số.', hint: 'Các bước giải, công thức và cách bấm máy được đưa lên trước và viền xanh.', routes: ['trac-nghiem', 'kiem-dinh', 'uoc-luong', 'phan-phoi', 'bang-tra'] },
-  { id: 'khong-gian', icon: 'map', name: 'Hình ảnh – Không gian', about: 'Bạn nhớ bài qua hình vẽ, đồ thị, sơ đồ.', hint: 'Đồ thị, mô phỏng và bản đồ được đưa lên trước, vẽ to hơn và viền xanh.', routes: ['ban-do', 'bang-tra', 'mo-phong'] },
-  { id: 'van-dong', icon: 'dice', name: 'Vận động', about: 'Bạn học bằng cách tự tay làm: thử, kéo, viết, bấm.', hint: 'Ô nhập, bảng viết tay và nút thao tác được đưa lên trước, nút bấm to hơn.', routes: ['mo-phong', 'mini-game', 'cham-bai'] },
-  { id: 'am-nhac', icon: 'music', name: 'Âm nhạc – Nhịp điệu', about: 'Bạn nhớ tốt qua âm thanh, giọng đọc và nhịp điệu.', hint: 'Nút Đọc to, micro và giọng nói được đưa lên trước và làm nổi bật.', routes: ['mini-game', 'giong-noi', 'cong-thuc'] },
-  { id: 'tu-nhien', icon: 'leaf', name: 'Tự nhiên – Phân loại', about: 'Bạn thích quan sát số liệu thật, phân loại và tìm quy luật.', hint: 'Bảng số liệu, bảng tra và dữ liệu thực tế được đưa lên trước và viền xanh.', routes: ['so-lieu', 'phan-phoi', 'mo-phong'] },
-  { id: 'giao-tiep', icon: 'talk', name: 'Giao tiếp', about: 'Bạn học tốt khi hỏi đáp, trao đổi với người khác.', hint: 'Ô hỏi gia sư, hội thoại và thảo luận được đưa lên trước và làm nổi bật.', routes: ['dien-dan', 'van-dap', 'giong-noi'] },
-  { id: 'noi-tam', icon: 'card', name: 'Nội tâm', about: 'Bạn học tốt khi tự suy ngẫm, tự đánh giá và theo dõi tiến bộ.', hint: 'Ô tự suy nghĩ, điểm số và câu hỏi tự kiểm tra được đưa lên trước và viền xanh.', routes: ['ho-so', 'thong-ke', 'on-tap'] },
+  { id: 'khong-gian', icon: 'map', name: 'Không gian – Thị giác', short: 'Không gian', vibe: 'Sáng tạo, như Figma/Miro', scheme: 'light',
+    about: 'Bạn nhớ bài qua hình vẽ, đồ thị, sơ đồ.', hint: 'Đồ thị, mô phỏng và bản đồ được đưa lên trước, vẽ to hơn.',
+    routes: ['ban-do', 'mo-phong', 'bang-tra'] },
+  { id: 'logic', icon: 'sigma', name: 'Logic – Toán học', short: 'Logic', vibe: 'Tối giản, sắc nét như Notion/Linear', scheme: 'dark',
+    about: 'Bạn thích lập luận từng bước, công thức và con số.', hint: 'Hộp cát công thức mở sẵn ở các trang tính toán, các bước giải đưa lên trước.',
+    routes: ['kiem-dinh', 'uoc-luong', 'phan-phoi', 'trac-nghiem', 'bang-tra'] },
+  { id: 'ngon-ngu', icon: 'pen', name: 'Ngôn ngữ', short: 'Ngôn ngữ', vibe: 'Tinh tế, biên tập như Medium/Substack', scheme: 'light',
+    about: 'Bạn hiểu bài nhất khi đọc, viết và giải thích bằng lời.', hint: 'Cột đọc rộng vừa mắt, mục lục nổi, đọc lướt hoặc đọc sâu.',
+    routes: ['ly-thuyet', 'dinh-li', 'tu-luan', 'cong-thuc'] },
+  { id: 'am-nhac', icon: 'music', name: 'Âm nhạc – Nhịp điệu', short: 'Âm nhạc', vibe: 'Chill, đa giác quan như Spotify/Lofi', scheme: 'dark',
+    about: 'Bạn nhớ tốt qua âm thanh, giọng đọc và nhịp điệu.', hint: 'Máy phát nổi ở đáy: podcast bài học, âm nền tập trung, thơ vần công thức.',
+    routes: ['giong-noi', 'mini-game', 'cong-thuc'] },
+  { id: 'van-dong', icon: 'dice', name: 'Vận động – Tương tác', short: 'Vận động', vibe: 'Năng động, game hoá như Duolingo', scheme: 'light',
+    about: 'Bạn học bằng cách tự tay làm: thử, kéo, vuốt, bấm.', hint: 'Thẻ lớn, nút to, XP và chuỗi ngày học; flashcard vuốt, kéo – thả, tình huống.',
+    routes: ['mini-game', 'mo-phong', 'cham-bai'] },
+  { id: 'giao-tiep', icon: 'talk', name: 'Tương tác xã hội', short: 'Xã hội', vibe: 'Sôi nổi, kết nối như Discord', scheme: 'dark',
+    about: 'Bạn học tốt khi hỏi đáp, trao đổi với người khác.', hint: 'Luồng thảo luận trực tiếp bên phải; phòng học nhóm nói chuyện bằng giọng, thách đấu câu đố.',
+    routes: ['dien-dan', 'van-dap', 'giong-noi'] },
+  { id: 'noi-tam', icon: 'card', name: 'Nội tâm', short: 'Nội tâm', vibe: 'Yên tĩnh, chữa lành, tối giản Zen', scheme: 'light',
+    about: 'Bạn học tốt khi tự suy ngẫm, tự đánh giá và theo dõi tiến bộ.', hint: 'Chế độ tập trung: ẩn điều hướng và thông báo; Pomodoro, nhật ký, thang tự tin.',
+    routes: ['on-tap', 'thong-ke', 'ho-so'] },
+  { id: 'tu-nhien', icon: 'leaf', name: 'Thiên nhiên – Thực tiễn', short: 'Thiên nhiên', vibe: 'Hữu cơ, tươi mới, eco-modern', scheme: 'light',
+    about: 'Bạn thích quan sát số liệu thật, phân loại và tìm quy luật.', hint: 'Cây ảo lớn theo tiến độ; phân loại mẫu; kiến thức gắn với đời thực.',
+    routes: ['so-lieu', 'phan-phoi', 'mo-phong'] },
 ];
 
-const KEY = 'xstk.mi';
+/** The tools each mode adds (js/studio/*, ids of #cc-…): in the menu of that mode only, opening the tool on its home page. */
+export const TOOLS = {"khong-gian":[["infographic", "Infographic toàn môn"], ["do-thi", "Đồ thị động"]], "logic":[["sandbox", "Hộp cát công thức"], ["neu-thi", "Sơ đồ Nếu → Thì"], ["quy-trinh", "Quy trình kiểm định"], ["ma-tran", "Ma trận so sánh"]], "ngon-ngu":[["phan-bien", "Góc phản biện"], ["lich-su-ke-chuyen", "Lịch sử kể chuyện"], ["ke-chuyen", "Bôi đen để kể chuyện"]], "am-nhac":[["podcast", "Podcast từng bài"], ["van-dieu", "Vần điệu công thức"], ["am-nen", "Âm nền tập trung"]], "van-dong":[["flashcard", "Flashcard"], ["ghep-cap", "Kéo – thả ghép cặp"], ["tinh-huong", "Tình huống chọn nhánh"]], "giao-tiep":[["thach-dau", "Thách đấu quiz"], ["phong-hoc", "Phòng học voice"], ["dong-thao-luan", "Đang thảo luận"]], "noi-tam":[["nhat-ky", "Nhật ký học tập"], ["lich-su-tu-tin", "Thang tự tin"]], "tu-nhien":[["cay", "Cây của bạn"], ["phan-loai", "Phân loại mẫu"], ["thuc-tien", "Kiến thức ngoài đời"]]};
+
+/** The 8 modes and their tools, short, for the AI profile analysis (task «profile», field «modes»). */
+export const modesForAI = () => MI.map((x) => `${x.id}: ${x.name}. ${x.hint} Công cụ: ${(TOOLS[x.id] || []).map(([, t]) => t).join(', ')}`).join(String.fromCharCode(10));
+
+const KEY = 'xstk.mi'; // shared with the main site: the same intelligence is emphasised there
 export const miOf = (id) => MI.find((m) => m.id === id) || null;
 export const getMI = () => { try { return miOf(localStorage.getItem(KEY))?.id || null; } catch { return null; } };
 
-/** Remember the choice and apply it everywhere (listeners of «michange» rebuild what depends on it). */
+/** Pick a mode (null: back to the original look). Listeners of «michange» rebuild what depends on it. */
 export function setMI(id) {
-  if (!miOf(id)) return;
-  try { localStorage.setItem(KEY, id); } catch { /* private mode: this visit only */ }
-  document.body.dataset.mi = id;
+  if (id !== null && !miOf(id)) return;
+  try { id ? localStorage.setItem(KEY, id) : localStorage.removeItem(KEY); } catch { /* private mode: this visit only */ }
   dispatchEvent(new CustomEvent('michange', { detail: id }));
 }
 
-/** The chooser: 8 cards, one is picked. First visit (canCancel false): a pick is required. From «Đổi»: «Huỷ» / Esc keep the old one. */
-export function chooseMI(h, canCancel = false) {
-  return new Promise((resolve) => {
-    const cur = getMI(), opener = document.activeElement;
-    const dlg = h('dialog.mi-pick', { 'aria-labelledby': 'mi-pick-h' });
-    const done = (id) => { dlg.close(); dlg.remove(); if (opener?.isConnected) opener.focus(); if (id) { setMI(id); location.hash = 'trang-chu'; } resolve(id); };
-    const cards = MI.map((m) => h('button.mi-card', { type: 'button', 'aria-pressed': String(m.id === cur), onclick: () => done(m.id) },
-      h('span.mi-card-ic', { 'aria-hidden': 'true', html: `<svg class="ic"><use href="#i-${m.icon}"/></svg>` }), h('b', {}, m.name), h('span', {}, m.about)));
-    dlg.append(
-      h('h2', { id: 'mi-pick-h' }, 'Bạn học tốt nhất theo cách nào?'),
-      h('p.muted', {}, 'Theo thuyết đa trí tuệ của Howard Gardner, mỗi người có thế mạnh riêng. Chọn một loại: trang vẫn giữ đủ mọi tính năng và nội dung, chỉ đưa lên trước những phần hợp với bạn. Đổi lại bất cứ lúc nào bằng nút Đổi ở đầu mỗi trang.'),
-      h('div.mi-cards', {}, cards),
-      canCancel ? h('div.btn-row', {}, h('button.btn.btn-ghost', { type: 'button', onclick: () => done(null) }, 'Huỷ')) : '');
-    dlg.addEventListener('cancel', (e) => { e.preventDefault(); if (canCancel) done(null); });
-    document.body.append(dlg);
-    dlg.showModal();
-  });
-}

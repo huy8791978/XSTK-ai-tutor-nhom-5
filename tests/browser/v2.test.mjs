@@ -1,4 +1,4 @@
-// /v2/ in a real browser, with the AI answered by this file: the paths a student takes, buttons nothing may cover,
+// The site in a real browser, with the AI answered by this file: the paths a student takes, buttons nothing may cover,
 // and axe (accessibility). Run: npm run test:browser. A failure here stops the deploy (.github/workflows/deploy.yml).
 import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,11 +10,11 @@ const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.mi
 const Q = Array.from({ length: 5 }, (_, i) => ({ prompt: `Câu thử số ${i + 1}: xác suất của biến cố là bao nhiêu?`, options: ['0,1', '0,2', '0,3', '0,4'], answer: 1, topic: 'Biến cố & xác suất cơ bản', solution: `Lời giải số ${i + 1}` }));
 const good = () => ({ body: { data: { questions: Q } } });
 const out = () => ({ status: 429, body: { error: 'Hệ thống đã hết lượt AI hôm nay.', retryAfter: 30 } });
-const consent = { 'xstk.consent': JSON.stringify({ v: readFileSync(new URL('../../public/v2/js/consent.js', import.meta.url), 'utf8').match(/POLICY_VERSION = '([^']+)'/)[1] }) };
+const consent = { 'xstk.consent': JSON.stringify({ v: readFileSync(new URL('../../public/js/consent.js', import.meta.url), 'utf8').match(/POLICY_VERSION = '([^']+)'/)[1] }) };
 const as = (mode, more) => ({ 'xstk.mi': mode, ...consent, ...more });
 const PHONE = { w: 375, h: 812 };
 
-describe('/v2/', { concurrency: 3 }, () => { // tabs do not share anything
+describe('the site', { concurrency: 3 }, () => { // tabs do not share anything
 let chrome;
 /** On GitHub: the reason of a failure as an annotation, readable on the run's page without opening the log. */
 const say = (name) => (e) => { if (process.env.CI) console.log(`\n::error title=${name.replace(/[:,]/g, ' ')}::${String(e.message).slice(0, 1500).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`); throw e; };
@@ -142,7 +142,7 @@ flow('English and back: loaded on demand, no Vietnamese left on screen, work in 
 
 flow('a page that cannot be loaded says so, keeps the current one, and opens on «Thử lại»', { store: as('logic') }, async (p, srv) => {
   await p.open('#lo-trinh');
-  srv.down.add('/v2/js/views/dist.js');
+  srv.down.add('/js/views/dist.js');
   await p.eval(() => { location.hash = 'phan-phoi'; });
   await until(async () => /Chưa mở được trang này/.test(await p.text('.page-note')), 'the message');
   assert.ok(await p.eval(() => document.querySelectorAll('.path > li').length === 7));

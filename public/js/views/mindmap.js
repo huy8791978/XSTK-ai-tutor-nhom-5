@@ -20,6 +20,13 @@ const loadLib = () => (lib ??= Promise.all([
   import('https://cdn.jsdelivr.net/npm/markmap-view@0.18.12/+esm'),
 ]).catch((e) => { lib = null; throw e; }));
 
+// The map is laid out and fitted by the size of its text, so its fonts (css: --markmap-font, KaTeX) must be here first:
+// text that widens afterwards runs out of the frame. A slow network does not hold the map back for long.
+const fontsFor = (text) => Promise.race([
+  Promise.all(['500 15px "Be Vietnam Pro"', '18px KaTeX_Main', 'italic 18px KaTeX_Math'].map((f) => document.fonts.load(f, text))).catch(() => {}),
+  new Promise((r) => setTimeout(r, 2000)),
+]);
+
 export function render(root) {
   const input = h('input', { type: 'text', id: 'mm-topic', placeholder: 'Ví dụ: Kiểm định giả thuyết về tỉ lệ', maxlength: 120 });
   const bMake = h('button.btn.btn-primary', { type: 'button' }, 'AI vẽ bản đồ');
@@ -59,7 +66,8 @@ export function render(root) {
     lastMd = markdown;
     sync3d();
     const [{ Transformer }, { Markmap, deriveOptions }] = await loadLib();
-    if (away()) return;
+    await fontsFor(markdown);
+    if (markdown !== lastMd || away()) return; // another map was asked for meanwhile, or the page was left
     transformer ??= new Transformer();
     const { root: tree } = transformer.transform(forMap(markdown));
     const opts = deriveOptions({ colorFreezeLevel: 2, initialExpandLevel: 2, maxWidth: 460, spacingVertical: 12, spacingHorizontal: 90, duration: 450, maxInitialScale: 1 });

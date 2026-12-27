@@ -2,10 +2,11 @@
 // The hero is a lottery ticket being issued: the body prints out, the headline rises word by word, the stub with
 // the 4 steps tears in and its numbers roll like the draw cage. A foil gloss follows the pointer on a computer.
 import { h } from '../ui.js';
-import { rosette } from '../viz.js';
 import { tr } from '../i18n.js';
-import { showLab } from '../lab.js';
-import { today, todayCard } from '../today.js';
+import { miOf, getMI } from '../mi.js';
+import { studioOf } from '../modebar.js';
+import { heroOf } from '../hero.js';
+import { todayCard } from '../today.js';
 
 export const meta = { title: 'Trang chủ', lede: '' };
 
@@ -23,40 +24,81 @@ function headline() {
 /** A step number as a 0…n digit column that rolls to n. */
 const roll = (n, i) => h('b', { 'aria-hidden': 'true' }, h('span.roll', { style: `--n:${n};--i:${i}` }, ...Array.from({ length: n + 1 }, (_, k) => h('span', {}, String(k)))));
 
+// With a mode on, the home page is that mode's desk (see desk below).
+// Without a mode (Gốc) it is the original ticket hero below.
+let homeRoot = null;
 export function render(root) {
-  let fresh, sec, run;
-  // Nothing logged yet: the draw cage is on the ticket itself, to play with at once. Later: today's card comes first.
-  const draw = () => {
-    fresh = today().kind === 'new'; run = 0;
-    const c = h('canvas.ha-rosette', { 'aria-hidden': 'true' }), lab = h('section.lab', { 'aria-labelledby': 'lab-h' });
-    sec = h(`section.hero.hero-a${fresh ? '.hero-new' : ''}`, { 'aria-labelledby': 'home-title' }, c,
-      h('div.ha-main', {},
-        headline(),
-        h('p.hero-lede', {}, 'Chụp hoặc tải bài làm lên, gia sư AI chấm theo 4 bước giải toán của Polya, chỉ ra từng lỗi sai và ghi nhớ chúng để gợi ý lộ trình ôn thi. Luôn gợi ý cách nghĩ trước, lời giải chỉ hiện khi bạn hỏi.'),
-        h('div.btn-row', {}, fresh
-          ? [h('a.btn.btn-primary.btn-cta', { href: '#lo-trinh' }, 'Bắt đầu Bài 1'), h('a.btn.btn-alt', { href: '#cham-bai' }, 'Chấm bài đầu tiên')]
-          : [h('a.btn.btn-alt', { href: '#cham-bai' }, 'Chấm bài'), h('a.btn.btn-alt', { href: '#ly-thuyet' }, 'Học lí thuyết')])),
-      fresh ? lab : null,
-      h('div.ha-stub', {}, h('h3', {}, 'Mỗi bài đi qua 4 bước'),
-        h('ol', {}, ...STEPS.map((s, i) => h('li', {}, roll(i + 1, i), s))),
-        h('p', {}, 'Bấm vào bước nào cũng xem lại được.')));
-    root.replaceChildren(...(fresh ? [sec] : [todayCard(), sec, lab]));
-    showLab(lab, 'cage');
-    requestAnimationFrame(() => c.isConnected && rosette(c).reseed(3));
-  };
+  if (!homeRoot) {
+    addEventListener('michange', () => { if (homeRoot?.isConnected) { homeRoot.replaceChildren(); draw(homeRoot); } });
+    addEventListener('hashchange', () => { if (location.hash.startsWith('#trang-chu')) jump(); });
+  }
+  homeRoot = root;
+  draw(root);
+}
+function draw(root) { const id = getMI(); if (id) desk(root, id); else classic(root); }
+
+/** #trang-chu?cong-cu=flashcard → scroll to that tool. */
+// The desk is kept short: who you are, three features that suit you, and one tool at a time (picked in the menu), so the page
+// never shows every panel at once. Every other feature stays in the menu.
+let showTool = null;
+function jump() {
+  const t = new URLSearchParams(location.hash.split('?')[1] || '').get('cong-cu');
+  if (t && showTool?.(t)) requestAnimationFrame(() => document.querySelector('.desk-tools')?.scrollIntoView({ block: 'start' }));
+}
+
+const labelOf = (route) => { const a = document.querySelector(`.nav a[data-route="${route}"]`); return a?.querySelector('.full')?.textContent || a?.textContent.trim() || route; };
+const iconOf = (route) => document.querySelector(`.nav a[data-route="${route}"] svg`)?.cloneNode(true) || '';
+
+async function desk(root, id) {
+  const m = miOf(id);
+  const stage = h('div.desk-stage');
+  root.append(
+    todayCard(),
+    heroOf(id),
+    h('section.desk-picks', { 'aria-label': 'Hợp với bạn' },
+      m.routes.slice(0, 3).map((r) => h('a.pick', { href: `#${r}` }, iconOf(r), h('span', {}, labelOf(r))))),
+    h('section.desk-tools', { 'aria-label': 'Công cụ của bạn' }, stage)); // tools are switched from the menu («Công cụ của bạn»)
+  const mod = await studioOf(id);
+  if (getMI() !== id || !stage.isConnected) return;
+  const tmp = h('div');
+  mod?.home(tmp);
+  const tools = [...tmp.querySelectorAll('.tool')];
+  const pick = (t) => tools.forEach((x) => { x.hidden = x !== t; });
+  stage.append(...tools);
+  pick(tools[0]);
+  showTool = (key) => { const t = tools.find((x) => x.id === `cc-${key}`); if (t) pick(t); return Boolean(t); };
+  jump();
+}
+
+function classic(root) {
+  const c = h('canvas.ha-rosette', { 'aria-hidden': 'true' });
+  const sec = h('section.hero.hero-a', { 'aria-labelledby': 'home-title' }, c,
+    h('div.ha-main', {},
+      headline(),
+      h('p.hero-lede', {}, 'Chụp hoặc tải bài làm lên, gia sư AI chấm theo 4 bước giải toán của Polya, chỉ ra từng lỗi sai và ghi nhớ chúng để gợi ý lộ trình ôn thi. Luôn gợi ý cách nghĩ trước, lời giải chỉ hiện khi bạn hỏi.'),
+      h('div.btn-row', {},
+        h('a.btn.btn-primary.btn-cta', { href: '#lo-trinh' }, 'Bắt đầu Bài 1'),
+        h('a.btn.btn-alt', { href: '#cham-bai' }, 'Chấm bài đầu tiên'))),
+    h('div.ha-stub', {}, h('h3', {}, 'Mỗi bài đi qua 4 bước'),
+      h('ol', {}, ...STEPS.map((s, i) => h('li', {}, roll(i + 1, i), s))),
+      h('p', {}, 'Bấm vào bước nào cũng xem lại được.')));
+  root.append(sec);
+  import('../viz.js').then((m) => c.isConnected && m.rosette(c).reseed(3)).catch(() => { /* only the background print */ });
+
+  // The headline is split into words, which the page translator cannot match: rebuild it in the new language.
+  addEventListener('langchange', () => sec.querySelector('h2').replaceWith(headline()));
 
   // The ticket is issued every time the home page is opened. When the whole sequence has finished, .issue is
   // removed so no clipped or masked layer is left behind (they made the text and stub drop out while repainting).
+  let run = 0;
   const issue = () => {
-    const mine = ++run, el = sec;
-    el.classList.remove('issue'); void el.offsetWidth; el.classList.add('issue');
-    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished))
-      .then(() => { if (mine === run) el.classList.remove('issue'); })
+    const mine = ++run;
+    sec.classList.remove('issue'); void sec.offsetWidth; sec.classList.add('issue');
+    Promise.all(sec.getAnimations({ subtree: true }).map((a) => a.finished))
+      .then(() => { if (mine === run) sec.classList.remove('issue'); })
       .catch(() => { /* replayed meanwhile: the newer run cleans up */ });
   };
-  draw(); issue();
+  issue();
   addEventListener('hashchange', () => { if (location.hash === '#trang-chu') issue(); });
-  addEventListener('profile-change', () => { if ((today().kind === 'new') !== fresh) draw(); });
-  // The headline is split into words, which the page translator cannot match: rebuild it in the new language.
-  addEventListener('langchange', () => sec.querySelector('h2').replaceWith(headline()));
+
 }

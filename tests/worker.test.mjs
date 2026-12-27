@@ -677,7 +677,7 @@ test('the same formula question gets the same written answer: mathNotes runs at 
   assert.equal(buildRequest('mathNotes', { kind: 'spoken', text: 'x' }).body.generationConfig.temperature, 0);
 });
 
-test('story (bản /v2/, chế độ Ngôn ngữ) retells a highlighted passage as a story, with quick thinking', () => {
+test('story (chế độ Ngôn ngữ) retells a highlighted passage as a story, with quick thinking', () => {
   const r = buildRequest('story', { text: 'Khoảng tin cậy 95% của trung bình', page: 'Học lí thuyết' });
   const s = r.body.contents[0].parts[0].text;
   assert.match(s, /Khoảng tin cậy 95% của trung bình/);
@@ -687,7 +687,7 @@ test('story (bản /v2/, chế độ Ngôn ngữ) retells a highlighted passage 
   assert.throws(() => buildRequest('story', { text: '   ' }));
 });
 
-test('profile (bản /v2/) compares the intelligences used and asks which suits the student best', () => {
+test('profile compares the intelligences used and asks which suits the student best', () => {
   const s = buildRequest('profile', { stats: '{"theoTriTue":[]}', modes: 'logic: Logic – Toán học', current: 'logic' }).body.contents[0].parts[0].text;
   assert.match(s, /loại trí tuệ/);
   assert.match(s, /"fit"/);

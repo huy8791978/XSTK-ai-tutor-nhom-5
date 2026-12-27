@@ -215,7 +215,7 @@ Density is that of a printed result board: condensed heavy numerals and uppercas
 
 The world rejects the white-sidebar edtech card grid: no soft floating cards, no pastel gradients, no rounded pill dashboards.
 
-This document describes the main site. The copy at `/v2/` changes its whole look with the student's chosen intelligence; see Adaptive modes under Colors.
+The site changes its whole look with the student's chosen intelligence; see Adaptive modes under Colors. The base described here is what every mode starts from, and the whole look of the first version, kept in `v1/` and no longer served.
 
 **Key Characteristics:**
 - Ultramarine shell rail (248px) with a live guilloche rosette that reseeds per section.
@@ -272,8 +272,8 @@ The same four inks on a dark ground, for studying at night. `index.html` sets `d
 - **Textures:** the drop-zone waves sit just above the ground (#1E2550), never light lines on dark; the select chevron and ticket band take the light ultramarine.
 - Canvases (Galton board, 3D mind map) and the 2D mind map read the inks from CSS and repaint on `themechange`. The handwriting board stays white paper in both themes.
 
-### Adaptive modes (`/v2/`)
-`/v2/` keeps every feature of the main site and gives each of Gardner's eight intelligences its own world. This is deliberate: do not pull these palettes back to the four inks. Tokens keep the same names, with values per mode and theme in `public/v2/css/modes.css`; modes are listed in `public/v2/js/mi.js`.
+### Adaptive modes
+Each of Gardner's eight intelligences has its own world, with every feature in all of them. This is deliberate: do not pull these palettes back to the four inks. Tokens keep the same names, with values per mode and theme in `public/css/modes.css`; modes are listed in `public/js/mi.js`.
 
 | Mode | Primary fill | Ground, light / dark | Heading and body type | Radius, control / panel | Opens in |
 |---|---|---|---|---|---|
@@ -290,13 +290,13 @@ The same four inks on a dark ground, for studying at night. `index.html` sets `d
 - **Theme:** a mode opens in the theme above until the student picks light or dark. That pick (`xstk.v2.theme`) then holds in all eight modes.
 - **One filled button:** on a mode's home page only «Bắt đầu / Học tiếp» is filled; the buttons in the hero are outlined.
 - **Side column:** from 1280px it is open by itself only on pages where one reads or works on a problem (everywhere in Nội tâm). «Ẩn công cụ / Hiện công cụ» in the mode bar changes it, remembered per page.
-- **Hero:** each mode opens with one scene that shows its way of learning. Thiên nhiên grows a plant with the student's progress, chosen from twelve kinds. Each is one ink-and-watercolour picture (`public/v2/img/cay`) that `public/v2/js/plants.js` cuts into stems, leaves and flowers: they unfold in one unbroken growth, and a stage is that growth held part of the way. With reduced motion the plant stands still.
+- **Hero:** each mode opens with one scene that shows its way of learning. Thiên nhiên grows a plant with the student's progress, chosen from twelve kinds. Each is one ink-and-watercolour picture (`public/img/cay`) that `public/js/plants.js` cuts into stems, leaves and flowers: they unfold in one unbroken growth, and a stage is that growth held part of the way. With reduced motion the plant stands still.
 
 ## Typography
 
 **Display Font:** Barlow Condensed, weights 600-800
 **Body Font:** Be Vietnam Pro, weights 400-700
-**Loading:** every font of both sites is served from `public/fonts`. Until one arrives, its «tạm» stand-in in `fonts.css` shows: Arial or Times New Roman stretched to the same width and line height. Never fall back to Georgia or Arial Narrow: on Windows they break Vietnamese letters.
+**Loading:** every font is served from `public/fonts`. Until one arrives, its «tạm» stand-in in `fonts.css` shows: Arial or Times New Roman stretched to the same width and line height. Never fall back to Georgia or Arial Narrow: on Windows they break Vietnamese letters.
 
 **Character:** A condensed, heavy numeral face straight off a result board, paired with a Vietnamese-first humanist sans that carries every diacritic cleanly through long explanations.
 
@@ -400,7 +400,7 @@ Five layered hypotrochoids at 0.7px, alternating gold (22%) and ultra-dim (32%),
 The home page opens with the ticket itself: rail ultramarine with the rosette behind, an uppercase headline whose key words are gold, one gold call to action, and a 300px paper stub with the four steps behind a dashed tear line. Each time the page opens the ticket is issued: it prints from the left in .9s, words rise, the stub tears in, its numbers roll. The finished ticket is the default state, so it stays complete without scripts or motion.
 
 ### Draw Cage and Galton Board (3D lab)
-Two three.js scenes with React controls (`lab/`, styles in `public/css/lab.css`, colour tokens in `public/css/app.css`). 3D is used only for an object that shows probability happening: the lottery draw cage on the home page (one bar per digit, settling toward a dashed red line at 0.1), and the Galton board in the Không gian mode of /v2/ (200 balls forming B(10, p)). Colours come from the page's CSS variables. A scene draws only while something moves and is on screen, loads after the page, shows its end state at once under reduced motion, and has a flat fallback without WebGL. Never add 3D as background decoration.
+Two three.js scenes with React controls (`lab/`, styles in `public/css/lab.css`, colour tokens in `public/css/app.css`). 3D is used only for an object that shows probability happening: the lottery draw cage of the first version (one bar per digit, settling toward a dashed red line at 0.1), and the Galton board in the Không gian mode (200 balls forming B(10, p)). Colours come from the page's CSS variables. A scene draws only while something moves and is on screen, loads after the page, shows its end state at once under reduced motion, and has a flat fallback without WebGL. Never add 3D as background decoration.
 
 ### AI Answers
 Answers are sheet cards with a hairline; the student's own messages are ultra-fill, aligned right. The first paragraph of a longer answer is lifted as the key idea: ultra-wash, 600 weight, under an 11px tracked "Ý chính". Bold terms read as highlighter: gold-wash over the lower part of the line and a dotted gold-ink underline.
@@ -434,7 +434,7 @@ SVG and canvas illustrations in the four inks: ultramarine bars and curves on ru
 - **Do** make page titles uppercase condensed 800.
 - **Do** take sample data one value per row with a stepper for frequencies, not a comma list in one field.
 - **Do** honor reduced motion: odometer settles instantly, rosette stops, the 3D scenes show their end state, entrance animations collapse.
-- **Do** change a `/v2/` mode through its tokens in `public/v2/css/modes.css`, and check it in both themes.
+- **Do** change a mode through its tokens in `public/css/modes.css`, and check it in both themes.
 
 ### Don't:
 - **Don't** put drop shadows on panels, cards, rows or messages; shadows are for layers that float: the mobile bar, toast, voice controls and dialogs.
@@ -443,4 +443,4 @@ SVG and canvas illustrations in the four inks: ultramarine bars and curves on ru
 - **Don't** use red for decoration or primary actions; it is the score and the error.
 - **Don't** set sentences in Barlow Condensed or numbers-as-results in Be Vietnam Pro.
 - **Don't** round panels, buttons or inputs beyond 4px or fall back to the white-sidebar edtech card grid.
-- **Don't** introduce hues outside the four inks and their washes on the main site; the violet topic tag is the only one.
+- **Don't** introduce hues outside the four inks and their washes in the base; the violet topic tag is the only one.

@@ -7,6 +7,7 @@ import { plainMath } from '../md.js';
 import { odometer } from '../viz.js';
 import { addSession } from '../profile.js';
 import { QUIZ_LEVELS, QUIZ_SIZE } from '../topics.js';
+import { reportButton } from '../report.js';
 import { cleanQuestions, shuffleOptions, scoreGame, QUIZ_SECONDS } from '../quiz.js';
 
 export const meta = { title: 'Mini-game trắc nghiệm', lede: `Chọn độ khó rồi bấm Bắt đầu chơi: bộ ${QUIZ_SIZE} câu từ lí thuyết, bài tập đến liên hệ thực tiễn.\nMỗi câu có ${QUIZ_SECONDS} giây; đáp án hiện khi hết giờ, hoặc ngay khi bạn bấm Hoàn thành.` };
@@ -67,7 +68,7 @@ function game(qs, level, again) {
       const bNext = h('button.btn.btn-primary', { type: 'button', onclick: () => { i += 1; isLast ? finish() : ask(); } }, isLast ? 'Xem kết quả' : 'Câu tiếp →');
       after.replaceChildren(h('div.reveal', {},
         h('div.tags', {}, h(`span.tag${ok ? '.ok' : ''}`, {}, ok ? 'Chính xác' : pick == null ? `Chưa chọn · đáp án ${'ABCD'[q.answer]}` : `Chưa đúng · đáp án ${'ABCD'[q.answer]}`)),
-        q.explain ? rich(q.explain) : null),
+        q.explain ? rich(q.explain) : null, reportButton(q, () => pick)),
         h('div.btn-row', { style: 'margin-top:16px' }, bNext));
       bNext.focus({ preventScroll: true });
       after.scrollIntoView({ block: 'nearest', behavior: smooth() });
@@ -116,7 +117,7 @@ function game(qs, level, again) {
           h('summary', {}, h('b', {}, `Câu ${k + 1}`), h(`span.tag${ok ? '.ok' : ''}`, {}, ok ? 'Đúng' : p == null ? 'Bỏ trống' : 'Sai'), h('span.quiz-sum', {}, plainMath(q.prompt.replace(/\$[^$]*\$/g, '…')).slice(0, 90))), // a \% outside $…$ showed raw
           rich(q.prompt),
           h('p', {}, h('strong', {}, 'Bạn chọn: '), p == null ? 'không chọn' : 'ABCD'[p], ' · ', h('strong', {}, 'Đáp án: '), 'ABCD'[q.answer], '. ', rich(q.options[q.answer], 'span')),
-          q.explain ? rich(q.explain) : null);
+          q.explain ? rich(q.explain) : null, reportButton(q, () => p));
       })),
       h('div.btn-row', { style: 'margin-top:18px' }, h('button.btn.btn-primary', { type: 'button', onclick: again }, 'Chơi bộ câu hỏi mới')));
     toast(`Bạn trả lời đúng ${r.correct}/${r.total} câu.`);

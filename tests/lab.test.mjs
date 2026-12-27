@@ -29,11 +29,9 @@ test('Galton board: B(10, p) and one path per ball', () => {
   assert.equal(new Set(balls.map((q) => `${q.at[ROWS]}/${q.slot}`)).size, BALLS, 'no two balls share a place in a pile');
 });
 
-test('every text of the lab has an English version on both sites', async () => {
+test('every text of the lab has an English version', async () => {
   const texts = [...read('lab/lab.jsx').matchAll(/>([^<>{}=]*[à-ỹđ][^<>{}=]*)</gi)].map((m) => m[1].trim());
   assert.ok(texts.length > 12);
-  for (const f of ['../public/js/i18n.js', '../public/v2/js/en.js']) {
-    const { t } = await import(f);
-    assert.deepEqual(texts.filter((s) => t(s) === s), [], f);
-  }
+  const { t } = await import('../public/js/en.js');
+  assert.deepEqual(texts.filter((s) => t(s) === s), []);
 });

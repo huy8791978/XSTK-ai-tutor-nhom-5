@@ -1,4 +1,4 @@
-// Bản /v2/ · phòng học voice (WebRTC). The audio goes straight between the students' browsers; this Durable Object
+// Phòng học voice (WebRTC). The audio goes straight between the students' browsers; this Durable Object
 // only relays the small connection messages (offer / answer / ICE) between peers of the same room, using hibernating
 // WebSockets, so an idle room costs nothing. Rooms are fixed (one per lesson + a common room), up to VOICE_MAX people.
 export const VOICE_ROOMS = {

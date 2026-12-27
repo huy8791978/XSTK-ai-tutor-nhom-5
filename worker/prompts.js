@@ -215,7 +215,7 @@ ${formation},
     };
   },
   // Trải nghiệm: the student's own guess at the opening question, answered before the lesson's insight is shown.
-  // Bản /v2/ (chế độ Ngôn ngữ): the student highlights a passage and asks for it as a story.
+  // Chế độ Ngôn ngữ: the student highlights a passage and asks for it as a story.
   story: (p) => {
     const passage = String(p.text || '').trim();
     if (!passage) throw new Error('Hãy bôi đen một đoạn trước.');

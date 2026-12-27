@@ -1,5 +1,6 @@
 // Learning profile, stored only in this browser (localStorage). Export/import moves it between devices.
 import { newSerial } from './stats.js';
+import { getMI } from './mi.js';
 
 const KEY = 'xstk.profile.v1';
 let cache;
@@ -22,6 +23,7 @@ export function addSession({ feature, topic, score, lesson, mistakes = [] }) {
   const serial = newSerial();
   p.sessions.push({
     serial, at: Date.now(), feature, topic: topic || 'Khác', lesson, // lesson: number of the lesson a check belongs to (js/path.js)
+    mi: getMI() || undefined, // the intelligence mode it was done in
     score: Number.isFinite(+score) ? Math.max(0, Math.min(10, +score)) : null,
     mistakes: (mistakes || []).filter((m) => m && (m.detail || m.type)).slice(0, 12),
   });
@@ -30,6 +32,19 @@ export function addSession({ feature, topic, score, lesson, mistakes = [] }) {
   save();
   return serial;
 }
+
+/** «Câu này sai» (js/report.js): the question no longer counts as a mistake, and its check cannot lower a level. */
+export function reportMistake(serial, detail) {
+  const s = load().sessions.find((x) => x.serial === serial);
+  if (!s) return;
+  s.reported = true; s.mistakes = s.mistakes.filter((m) => m.detail !== detail);
+  save();
+}
+
+/** The spaced-review schedule (js/review.js), kept next to the profile. */
+const RKEY = 'xstk.review.v1';
+export const reviewState = () => { try { return JSON.parse(localStorage.getItem(RKEY)) || {}; } catch { return {}; } };
+export const saveReviewState = (s) => { try { localStorage.setItem(RKEY, JSON.stringify(s)); } catch { /* private mode: schedule lasts this visit */ } };
 
 export function setInsight(data) { load().insight = { at: Date.now(), data }; save(); }
 

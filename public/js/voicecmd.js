@@ -27,7 +27,7 @@ export function initVoiceCommands() {
   const row = h('div.vc-row', {}, help, always, mic), box = h('div.vc', {}, bubble, panel, row);
   document.body.append(box);
   // On a phone nothing floats over the page: the microphone is in the bottom bar, the other two are at the foot of its
-  // menu. A focus mode (/v2/ Nội tâm) hides the bar, so there they float.
+  // menu. A focus mode (Nội tâm) hides the bar, so there they float.
   const phone = matchMedia('(max-width: 860px)'), tabs = document.querySelector('.tabs'), menu = document.querySelector('.menu');
   const place = () => {
     const bar = phone.matches && !document.body.classList.contains('focus');

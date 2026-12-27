@@ -101,7 +101,7 @@ test('byFeature splits sessions by feature', async () => {
 });
 
 test('t() translates known UI strings, runtime patterns, and leaves the rest alone', async () => {
-  const { t } = await import('../public/js/i18n.js');
+  const { t } = await import('../public/js/en.js');
   assert.equal(t('Chấm bài'), 'Grade');
   assert.equal(t('  Hồ sơ của tôi '), '  My profile ');
   assert.equal(t('Câu 3'), 'Question 3');

@@ -1,4 +1,4 @@
-// Bản /v2/ · phòng học voice: the Worker only relays WebRTC signals between peers of the same room (audio never
+// Phòng học voice: the Worker only relays WebRTC signals between peers of the same room (audio never
 // passes through it). These tests cover the relay rules with fake sockets.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

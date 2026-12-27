@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  # /v2/ in the runner's own Chrome, AI answered by the test. Red here: nothing is deployed.
+  # The site in the runner's own Chrome, AI answered by the test. Red here: nothing is deployed.
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10

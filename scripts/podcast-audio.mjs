@@ -1,4 +1,4 @@
-// Turns every podcast part (public/v2/js/studio/podcast.js) into an MP3 with Gemini TTS, for the Âm nhạc player.
+// Turns every podcast part (public/js/studio/podcast.js) into an MP3 with Gemini TTS, for the Âm nhạc player.
 // Run by .github/workflows/podcast.yml with GEMINI_API_KEY; needs ffmpeg. Incremental: a part whose file exists is
 // skipped, files of parts that no longer exist are deleted, and a run that hits the daily quota stops and leaves the
 // rest for the next run. manifest.json gives the seconds of each part that has audio; the player reads it and falls
@@ -7,12 +7,12 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFile
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { PODCAST, partId } from '../public/v2/js/studio/podcast.js';
+import { PODCAST, partId } from '../public/js/studio/podcast.js';
 import { buildTts, ttsAudio } from '../worker/tts.js';
 import { modelList, TTS_MODELS } from '../worker/models.js';
 import { mp3Seconds } from './mp3.mjs';
 
-const DIR = fileURLToPath(new URL('../public/v2/podcast/audio/', import.meta.url));
+const DIR = fileURLToPath(new URL('../public/podcast/audio/', import.meta.url));
 const KEY = process.env.GEMINI_API_KEY;
 if (!KEY) { console.error('GEMINI_API_KEY is not set.'); process.exit(1); }
 const MODELS = modelList(process.env.GEMINI_TTS_MODELS, TTS_MODELS);

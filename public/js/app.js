@@ -1,38 +1,26 @@
 // Hash router + shell wiring.
-import { rosette } from './viz.js';
 import { load } from './profile.js';
-import { initI18n, tr, getLang } from './i18n.js';
-import { h, rerich, toast } from './ui.js';
-import { getMI, miOf, chooseMI } from './mi.js';
+import { initI18n, tr, getLang, loadEn } from './i18n.js';
+import { h, icon, rerich, toast, loading } from './ui.js';
+import { getMI, miOf, TOOLS } from './mi.js';
+import { initModebar } from './modebar.js';
+import { chooseMode } from './vibe.js';
+import { award, growTree } from './progress.js';
 import { ai } from './api.js';
-import * as tutor from './views/tutor.js';
-import { concept, theorem } from './views/lesson.js';
-import { essayPage, mcqPage } from './views/practice.js';
-import * as voice from './views/voice.js';
-import * as formula from './views/formula.js';
-import * as mistakes from './views/mistakes.js';
-import * as forum from './views/forum.js';
-import * as oral from './views/oral.js';
-import * as mindmap from './views/mindmap.js';
-import * as quiz from './views/quiz.js';
-import * as profile from './views/profile.js';
-import * as home from './views/home.js';
-import * as sim from './views/sim.js';
-import * as tables from './views/tables.js';
-import * as hypothesis from './views/hypothesis.js';
-import * as data from './views/data.js';
-import * as spaced from './views/spaced.js';
-import * as path from './views/path.js';
-import * as estimate from './views/estimate.js';
-import * as dist from './views/dist.js';
 import { initTheme } from './theme.js';
-import { initVoiceCommands } from './voicecmd.js';
 import { initEngage } from './engage.js';
 
+// Every page is loaded the first time it is opened. index.html preloads what the first screen needs.
 const ROUTES = {
-  'trang-chu': home, 'lo-trinh': path, 'cham-bai': tutor, 'ly-thuyet': concept, 'dinh-li': theorem, 'mo-phong': sim, 'bang-tra': tables, 'kiem-dinh': hypothesis, 'uoc-luong': estimate, 'phan-phoi': dist, 'so-lieu': data, 'on-tap': spaced, 'tu-luan': essayPage, 'trac-nghiem': mcqPage, 'mini-game': quiz, 'van-dap': oral,
-  'giong-noi': voice, 'cong-thuc': formula, 'thong-ke': mistakes, 'ban-do': mindmap, 'dien-dan': forum, 'ho-so': profile,
+  'trang-chu': () => import('./views/home.js'), 'lo-trinh': () => import('./views/path.js'), 'cham-bai': () => import('./views/tutor.js'),
+  'ly-thuyet': () => import('./views/lesson.js').then((m) => m.concept), 'dinh-li': () => import('./views/lesson.js').then((m) => m.theorem),
+  'mo-phong': () => import('./views/sim.js'), 'bang-tra': () => import('./views/tables.js'), 'kiem-dinh': () => import('./views/hypothesis.js'),
+  'uoc-luong': () => import('./views/estimate.js'), 'phan-phoi': () => import('./views/dist.js'), 'so-lieu': () => import('./views/data.js'), 'on-tap': () => import('./views/spaced.js'),
+  'tu-luan': () => import('./views/practice.js').then((m) => m.essayPage), 'trac-nghiem': () => import('./views/practice.js').then((m) => m.mcqPage),
+  'mini-game': () => import('./views/quiz.js'), 'van-dap': () => import('./views/oral.js'), 'tom-tat': () => import('./views/cheatsheet.js'), 'giong-noi': () => import('./views/voice.js'),
+  'cong-thuc': () => import('./views/formula.js'), 'thong-ke': () => import('./views/mistakes.js'), 'ban-do': () => import('./views/mindmap.js'), 'dien-dan': () => import('./views/forum.js'), 'ho-so': () => import('./views/profile.js'),
 };
+const pages = {}; // the pages loaded so far: key → { meta, render }
 const routeKey = () => location.hash.slice(1).split('?')[0];
 const navEl = document.querySelector('.nav');
 // Phone: a bottom bar of 5 and the microphone (voicecmd.js); «Thêm» opens the whole menu above it.
@@ -50,8 +38,7 @@ function paintTabs(key) {
   document.querySelectorAll('[data-tab]').forEach((a) => (a === on ? a.setAttribute('aria-current', a.hash === `#${key}` ? 'page' : 'true') : a.removeAttribute('aria-current')));
   more.toggleAttribute('data-on', !on);
 }
-// Multiple intelligences (mi.js): the menu keeps every feature; those that suit the student's intelligence move to a
-// first group «Hợp với bạn». Rebuilt from the menu as written whenever the choice changes.
+// Modes (mi.js): the menu keeps every feature; those that suit the mode move to a first group «Hợp với bạn».
 const navHTML = navEl.innerHTML;
 const markNav = () => navEl.querySelectorAll('[data-route]').forEach((a) => (a.dataset.route === current ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
 function applyNav() {
@@ -61,37 +48,49 @@ function applyNav() {
     navEl.prepend(h('p.nav-g.mi-g', {}, h('span', {}, 'Hợp với bạn'), ' · ', h('span', {}, m.name)),
       ...m.routes.map((r) => navEl.querySelector(`a[data-route="${r}"]`)));
     navEl.querySelectorAll('.nav-g').forEach((g) => { if (!g.nextElementSibling || g.nextElementSibling.matches('.nav-g')) g.remove(); }); // a group left empty
+    // The mode's own tools, only while that mode is on.
+    const tools = (TOOLS[m.id] || []).map(([tid, label]) => h('a', { href: `#trang-chu?cong-cu=${tid}`, 'data-tool': tid }, icon(m.icon), h('span.full', {}, label)));
+    navEl.querySelector(`a[data-route="${m.routes.at(-1)}"]`)?.after(h('p.nav-g.mi-g', {}, 'Công cụ của bạn'), ...tools);
   }
   markNav(); paintTabs(current);
 }
-// Under the page title: which intelligence is on and what it brought forward, with «Đổi» to pick again.
-const band = h('p.mi-band');
-function paintBand() {
-  const m = miOf(getMI());
-  band.hidden = !m;
-  if (m) band.replaceChildren(h('b', {}, 'Trí tuệ của bạn'), ': ', h('span', {}, m.name), '. ', h('span', {}, m.hint), ' ',
-    h('button.mi-change', { type: 'button', onclick: () => chooseMI(h, true) }, 'Đổi'));
-}
-const ORDER = Object.keys(ROUTES);
 const view = document.querySelector('[data-view]');
 const title = document.querySelector('[data-title]');
 const lede = document.querySelector('[data-lede]');
 const serial = document.querySelector('[data-serial]');
 const top = document.querySelector('.top');
-const ros = rosette(document.querySelector('.rosette'));
-
-function go() {
+let turn = 0;
+async function go() {
   // No page in the address (the bare site link): always the home page.
-  const key = ROUTES[routeKey()] ? routeKey() : 'trang-chu';
-  document.body.dataset.page = key; // not data-route: that name marks the nav links
-  const mod = ROUTES[key];
+  const key = ROUTES[routeKey()] ? routeKey() : 'trang-chu', mine = ++turn;
   document.querySelectorAll('[data-route]').forEach((a) => (a.dataset.route === key ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  document.querySelector('.nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  paintTabs(key);
+  if (document.activeElement?.closest?.('.nav, .tabs')) document.getElementById('main').focus({ preventScroll: true });
+  note.remove();
+  if (!pages[key]) {
+    // The page you are on stays until the new one is here; a slow network gets a word about it.
+    const slow = setTimeout(() => { note.replaceChildren(loading('Đang mở trang…')); view.before(note); scrollTo({ top: 0 }); }, 300);
+    try { pages[key] = await ROUTES[key](); } catch (e) {
+      console.warn('page', key, e);
+      if (mine === turn) { note.replaceChildren(h('div.error', { role: 'alert' }, 'Chưa mở được trang này. Kiểm tra mạng rồi bấm Thử lại; nếu vẫn lỗi, hãy tải lại trang.'), h('div.btn-row', {}, h('button.btn.btn-primary', { type: 'button', onclick: go }, 'Thử lại'))); view.before(note); scrollTo({ top: 0 }); }
+      return;
+    } finally { clearTimeout(slow); }
+    if (mine !== turn) return; // another page was picked meanwhile
+    note.remove();
+  }
+  show(key, pages[key]);
+}
+const note = h('div.page-note');
+// The page is on its way as soon as the pointer or finger reaches its link.
+document.addEventListener('pointerover', (e) => { const k = e.target.closest?.('a[href^="#"]')?.hash.slice(1).split('?')[0]; if (k && ROUTES[k] && !pages[k]) ROUTES[k]().catch(() => {}); }, { passive: true });
+
+function show(key, mod) {
+  document.body.dataset.page = key; // not data-route: that name marks the nav links
   document.querySelector('.profile-btn').hidden = key === 'ho-so';
   top.dataset.g = document.querySelector(`.nav [data-route="${key}"]`)?.dataset.g || ''; // header picture of the menu group (none on home)
   title.textContent = mod.meta.title; lede.textContent = mod.meta.lede;
   document.title = `${tr(mod.meta.title)} · AI Classroom`;
-  document.querySelector('.nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  paintTabs(key);
   // Each feature keeps its own pane, hidden while you are elsewhere, so work in progress survives switching.
   // Pages showing shared or freshly computed data are rebuilt on every visit.
   if (current) { scrollY[current] = window.scrollY; panes[current].hidden = true; }
@@ -105,13 +104,19 @@ function go() {
   }
   panes[key].hidden = false;
   current = key;
-  ros.reseed(ORDER.indexOf(key));
-  if (document.activeElement?.closest?.('.nav, .tabs')) document.getElementById('main').focus({ preventScroll: true });
   scrollTo({ top: fresh ? 0 : scrollY[key] || 0 });
+  if (LEARN.has(key)) award(5, key); // opening a lesson or exercise page: once per page per day
+  if (getMI() === 'tu-nhien' && ['so-lieu', 'phan-phoi', 'mo-phong'].includes(key)) growTree(5, key); // the tree grows only with Thiên nhiên features
+  dispatchEvent(new CustomEvent('routechange', { detail: key }));
 }
+const LEARN = new Set(['lo-trinh', 'ly-thuyet', 'dinh-li', 'ban-do', 'mo-phong', 'tom-tat', 'tu-luan', 'trac-nghiem', 'mini-game', 'kiem-dinh', 'uoc-luong', 'so-lieu', 'van-dap', 'on-tap']);
 const FRESH = new Set(['dien-dan', 'thong-ke', 'ho-so']);
 // Offline: cache the app shell so lessons, the mind map, tables and simulations open without a network.
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  // This site lived at /v2/ before: remove the offline worker it left there.
+  navigator.serviceWorker.getRegistrations().then((all) => all.filter((r) => new URL(r.scope).pathname === '/v2/').forEach((r) => r.unregister())).catch(() => {});
+}
 const panes = {}, scrollY = {};
 let current = null;
 
@@ -119,21 +124,32 @@ const paintSerial = () => { serial.textContent = `SERI ${load().id}`; };
 addEventListener('hashchange', go);
 addEventListener('profile-change', paintSerial);
 paintSerial();
-initI18n();
 initTheme();
-initEngage();
-document.body.dataset.mi = getMI() || '';
-lede.after(band);
-applyNav(); paintBand();
-addEventListener('michange', () => { applyNav(); paintBand(); });
-go();
-initVoiceCommands();
-if (!getMI()) chooseMI(h); // first visit: pick an intelligence (a pick is required)
+// English: its strings first, so nothing is shown in Vietnamese and then replaced. Without them the site stays readable.
+if (getLang() === 'en') loadEn().catch(() => {}).then(start); else start();
+addEventListener('langerror', () => toast('Chưa tải được bản tiếng Anh. Kiểm tra mạng rồi bấm lại.'));
+function start() {
+  initI18n();
+  initEngage();
+  applyNav();
+  addEventListener('michange', applyNav);
+  initModebar();
+  go();
+}
+// Voice commands: after the first page is up.
+const voice = () => (window.requestIdleCallback || setTimeout)(() => import('./voicecmd.js').then((m) => m.initVoiceCommands()).catch(() => {}).finally(() => document.body.classList.add('vc-ready')));
+if (document.readyState === 'complete') voice(); else addEventListener('load', voice, { once: true });
+if (!getMI()) chooseMode(); // first visit: the student must pick an intelligence
+// A graded exercise saved to the profile: +20 XP (the tree grows, the streak counts the day).
+let sessions = load().sessions.length;
+addEventListener('profile-change', () => { const n = load().sessions.length; if (n > sessions) award(20); sessions = n; });
 
 // ---- EN/VI switch without reload: everything on screen stays, and is shown in the new language.
 addEventListener('langchange', () => {
-  const mod = ROUTES[current];
+  const mod = pages[current];
   if (mod) { title.textContent = mod.meta.title; lede.textContent = mod.meta.lede; document.title = `${tr(mod.meta.title)} · AI Classroom`; }
+  // Mode tools in the side column: fixed text knows both languages already.
+  for (const el of document.querySelectorAll('.side .rich')) if (el._tr?.[getLang()] != null && el._shown !== getLang()) { rerich(el, el._tr[getLang()]); el._shown = getLang(); }
   translateContent(getLang());
 });
 // A block shown in the other language (stored before the switch): translate what is on screen now.

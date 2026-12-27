@@ -61,16 +61,11 @@ test('lesson checks leave the topic stamps of the profile alone', () => {
   assert.equal(summarize([check(1, 10)]).n, 1);
 });
 
-test('both sites share one set of rules; old lesson checks survive the 400-session cap', () => {
-  const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8').replace(/\r/g, '');
-  for (const f of ['js/path.js', 'js/course-map.js']) assert.equal(read(f), read(`v2/${f}`), f);
-});
-
 test('profile: the cap drops ordinary sessions first, and the lesson number is stored', async () => {
   const store = {};
   globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
   globalThis.dispatchEvent ??= () => true;
-  for (const f of ['../public/js/profile.js', '../public/v2/js/profile.js']) {
+  for (const f of ['../public/js/profile.js']) {
     for (const k of Object.keys(store)) delete store[k];
     const { addSession, load } = await import(f);
     addSession({ feature: 'lesson-check', topic: 'Bài 1', lesson: 1, score: 10 });

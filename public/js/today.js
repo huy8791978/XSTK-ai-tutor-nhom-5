@@ -1,12 +1,14 @@
 // The student's ticket for today: start lesson 1, go on with the next one, or review what is due. On the home page and
 // on a profile with nothing in it yet. What to offer is decided in path.js (homeState); nothing here calls the AI.
 import { h } from './ui.js';
-import { load } from './profile.js';
-import { homeState } from './path.js';
-import { name, meter } from './views/path.js';
-import { getState } from './views/spaced.js';
+import { homeState, LEVELS } from './path.js';
+import { load as profile, reviewState } from './profile.js';
 
-export const today = () => homeState(load().sessions, getState());
+export const today = () => homeState(profile().sessions, reviewState());
+
+/** A lesson's name and its mastery level, also used by views/path.js. */
+export const name = (l) => h('span', {}, h('span', {}, `Bài ${l.n}`), ': ', h('span', {}, l.title));
+export const meter = (level) => h('span.lv', { 'data-lv': level }, h('span.lv-bar', { 'aria-hidden': 'true' }, [1, 2, 3, 4].map((i) => h(`i${i <= level ? '.on' : ''}`))), h('b', {}, LEVELS[level]));
 
 const btn = (route, text, main) => h(`a.btn${main ? '.btn-primary' : ''}`, { href: `#${route}` }, text);
 

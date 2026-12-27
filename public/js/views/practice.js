@@ -11,6 +11,7 @@ import { addSession } from '../profile.js';
 import { mistakes } from './tutor.js';
 import { TOPICS } from '../topics.js';
 import { linkParams } from '../path.js';
+import { reportButton } from '../report.js';
 
 const KINDS = {
   essay: { title: 'Bài tập tự luận', lede: 'AI tạo ngẫu nhiên 5 bài tự luận tương tự để bạn tự luyện.\nMỗi bài đi qua đủ 4 bước giải toán, có chiến lược (không lộ đáp án), chấm bài và lời giải.', button: 'Tạo 5 bài tự luận', feature: 'practice-essay' },
@@ -123,7 +124,7 @@ function problemBlock(kind, q, i, topic, onResult) {
  * merely opening a step does not tick it. Every step keeps what it revealed, so going back shows it again.
  * Returns { el, goto(step), mark(step) }: grading marks step 3 and can move the student on to step 4.
  */
-function polyaCard(q, i, work, actions, extra4) {
+function polyaCard(q, i, work, actions, extra4, picked) {
   const P = q.polya || {};
   const num = typeof i === 'number' ? String(i + 1).padStart(2, '0') : String(i);
   const used = [false, false, false, false];
@@ -142,7 +143,7 @@ function polyaCard(q, i, work, actions, extra4) {
       list(P.check?.length ? P.check : ['Kết quả này dùng được vào những tình huống thực tế nào?', 'Nếu đổi dữ kiện, hỏi ngược lại hoặc mở rộng bài toán thì giải thế nào?'].map(t)),
       P.extend ? [h('h3', {}, 'Bài tương tự / mở rộng / lật ngược vấn đề'), rich(P.extend)] : null,
       h('div.btn-row', { style: 'margin-top:12px' },
-        h('button.btn', { type: 'button', onclick: () => show(3, 'Lời giải', h('div', {}, rich(q.solution || 'Không có lời giải.'), casio(q.casio))) }, 'Xem lời giải'),
+        h('button.btn', { type: 'button', onclick: () => show(3, 'Lời giải', h('div', {}, rich(q.solution || 'Không có lời giải.'), casio(q.casio), reportButton(q, picked))) }, 'Xem lời giải'),
         extra4?.button),
       extra4?.panel],
   ];
@@ -185,7 +186,7 @@ export function mcq(q, i, onDone) {
   const askBtn = h('button.btn', { type: 'button', onclick: () => { askPanel.hidden = !askPanel.hidden; } }, 'Hỏi AI: vì sao?');
 
   const bGrade = h('button.btn.btn-primary', { type: 'button' }, 'Chấm bài');
-  const card = polyaCard(q, i, work, [bGrade, h('button.btn', { type: 'button', onclick: () => { card.goto(3); askPanel.hidden = false; card.mark(3); } }, 'Hỏi AI: vì sao?')], { button: askBtn, panel: askPanel });
+  const card = polyaCard(q, i, work, [bGrade, h('button.btn', { type: 'button', onclick: () => { card.goto(3); askPanel.hidden = false; card.mark(3); } }, 'Hỏi AI: vì sao?')], { button: askBtn, panel: askPanel }, picked);
   bGrade.onclick = () => {
     const p = picked();
     if (p < 0) return toast('Hãy chọn một phương án.');

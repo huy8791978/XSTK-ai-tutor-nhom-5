@@ -1,12 +1,14 @@
 // Offline support. Same-origin files: network first (a deploy is seen at once), the cache when offline.
-// Versioned CDN files (KaTeX, MathLive): cache first. /api/* (AI, forum, voice) is never cached.
-const CACHE = 'xstk-v1';
+// Versioned CDN files (KaTeX, MathLive, fonts): cache first. /api/* (AI, forum, voice) is never cached.
+const CACHE = 'xstk-v3'; // xstk-v1 and xstk-v2 held the earlier versions of the site
 // tests/sw.test.mjs checks this lists every module, so a new page cannot be forgotten.
 const SHELL = [
   "./",
   "index.html",
   "css/app.css",
+  "css/modes.css",
   "css/lab.css",
+  "fonts/fonts.css",
   "favicon.svg",
   "manifest.webmanifest",
   "chinh-sach.html",
@@ -25,6 +27,7 @@ const SHELL = [
   "js/export.js",
   "js/engage.js",
   "js/files.js",
+  "js/hero.js",
   "js/i18n.js",
   "js/lab.js",
   "js/live.js",
@@ -33,9 +36,29 @@ const SHELL = [
   "js/mathspeech.js",
   "js/md.js",
   "js/mi.js",
+  "js/modebar.js",
+  "js/progress.js",
+  "js/vibe.js",
+  "js/studio/kit.js",
+  "js/studio/lingo.js",
+  "js/studio/logic.js",
+  "js/studio/motion.js",
+  "js/studio/music.js",
+  "js/studio/nature.js",
+  "js/studio/player.js",
+  "js/studio/podcast.js",
+  "js/studio/social.js",
+  "js/studio/sounds.js",
+  "js/studio/spatial.js",
+  "js/studio/voice.js",
+  "js/studio/zen.js",
+  "js/views/cheatsheet.js",
   "js/mindmap3d.js",
+  "js/plants.js",
   "js/path.js",
   "js/today.js",
+  "js/report.js",
+  "js/en.js",
   "js/profile.js",
   "js/quiz.js",
   "js/review.js",
@@ -76,12 +99,13 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('xstk-v') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url);
-  if (req.method !== 'GET' || url.pathname.startsWith('/api/')) return;
+  // Podcast MP3s stream in byte ranges (206), which the cache cannot store: leave them to the network.
+  if (req.method !== 'GET' || url.pathname.startsWith('/api/') || url.pathname.includes('/podcast/audio/')) return;
   if (url.origin === location.origin) {
     e.respondWith(fetch(req).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }

@@ -27,7 +27,7 @@ export default {
     const origin = request.headers.get('origin'), needed = request.method !== 'GET' || request.headers.has('upgrade');
     if (origin ? origin.replace(/^https?:\/\//, '') !== url.host : needed) return json({ error: 'Nguồn không hợp lệ.' }, 403);
     if (url.pathname.startsWith('/api/forum')) return forum(request, env, url);
-    // Bản /v2/ voice rooms: signaling only (worker/voice.js); the audio itself goes browser to browser.
+    // Voice rooms: signaling only (worker/voice.js); the audio itself goes browser to browser.
     if (url.pathname === '/api/voice' || url.pathname === '/api/voice/rooms') return env.VOICE.get(env.VOICE.idFromName('global')).fetch(request);
     if (url.pathname === '/api/tts' && request.method === 'POST') return tts(request, env);
     // Real-time voice: the WebSocket is handled by the gateway instance (North America), like every Gemini call.
