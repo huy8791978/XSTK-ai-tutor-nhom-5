@@ -37,6 +37,16 @@ const DICT = {
   'Bạn chưa đồng ý gửi nội dung cho AI, nên chức năng này chưa chạy. Bấm lại để xem lời đề nghị.': 'You have not agreed to send content to the AI, so this feature did not run. Press again to see the request.',
   'Đang dịch bản đồ tư duy…': 'Translating the mind map…', 'Chưa dịch được bản đồ. Đổi ngôn ngữ lại để thử lần nữa.': 'Could not translate the map. Switch the language again to retry.',
   // home page
+  // Today's card, empty profile and the phone's bottom bar
+  'Bắt đầu': 'Start',
+  'Đi lần lượt 7 bài của đề cương. Mỗi bài có lí thuyết, bài luyện tập và một bài kiểm tra 5 câu.': 'Work through the 7 lessons of the syllabus in order. Each has theory, exercises and a 5-question check.',
+  'Chúc mừng bạn đã đi hết lộ trình.': 'Congratulations, you have finished the whole path.',
+  'Bắt đầu Bài 1': 'Start Lesson 1',
+  'Chơi mini-game': 'Play the mini-game', 'Tiếp tục học': 'Continue',
+  'Sau bài đầu tiên, trang này hiện điểm trung bình, chuỗi ngày học, lỗi hay lặp lại và lộ trình 2 tuần AI viết riêng cho bạn.': 'After your first exercise, this page shows your average score, your study streak, the mistakes you repeat and a 2-week plan the AI writes for you.',
+  'Lối tắt': 'Shortcuts',
+  'Mọi tính năng': 'All features',
+  'Thêm': 'More',
   'Trang chủ': 'Home', 'Xác suất Thống kê,': 'Probability & Statistics,', 'có gia sư kèm': 'with a tutor beside you', 'từng bước': 'step by step',
   'Chụp hoặc tải bài làm lên, gia sư AI chấm theo 4 bước giải toán của Polya, chỉ ra từng lỗi sai và ghi nhớ chúng để gợi ý lộ trình ôn thi. Luôn gợi ý cách nghĩ trước, lời giải chỉ hiện khi bạn hỏi.': 'Snap or upload your work: the AI tutor grades it through Polya’s 4 problem-solving steps, points out every mistake and remembers them to suggest a revision plan. It always hints at how to think first; the solution appears only when you ask.',
   'Chấm bài đầu tiên': 'Grade your first problem', 'Mỗi bài đi qua 4 bước': 'Every problem goes through 4 steps', 'Bấm vào bước nào cũng xem lại được.': 'Tap any step to see it again.',
@@ -412,6 +422,7 @@ Object.assign(DICT, {
 });
 
 const RULES = [
+  [/^(\d+) chủ đề đến hạn ôn$/, (m, n) => `${n} ${+n === 1 ? 'topic' : 'topics'} due for review`], [/^(\d+) ngày học liên tiếp$/, (m, n) => `${n} ${+n === 1 ? 'day' : 'days'} in a row`],
   [/^Dòng (\d+): «(.+)» không phải là số\.$/, 'Row $1: «$2» is not a number.'], [/^Dòng (\d+): chưa có giá trị\.$/, 'Row $1: no value yet.'],
   [/^Dòng (\d+): tần số phải là số nguyên ≥ 0\.$/, 'Row $1: the frequency must be a whole number ≥ 0.'], [/^«(.+)» không phải là số\.$/, '«$1» is not a number.'],
   [/^Giá trị dòng (\d+)$/, 'Value, row $1'], [/^Tần số dòng (\d+)$/, 'Frequency, row $1'], [/^Giảm tần số dòng (\d+)$/, 'Lower frequency, row $1'],

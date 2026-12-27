@@ -25,8 +25,8 @@ const KEY = 'xstk.path.check.v1';
 const readDraft = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && validSet(d) && Array.isArray(d.picks) && pathOf()[d.lesson - 1] ? d : null; } catch { return null; } };
 const keepDraft = (d) => { try { d ? localStorage.setItem(KEY, JSON.stringify(d)) : localStorage.removeItem(KEY); } catch { /* private mode: this visit only */ } };
 
-const name = (l) => h('span', {}, h('span', {}, `Bài ${l.n}`), ': ', h('span', {}, l.title));
-const meter = (level) => h('span.lv', { 'data-lv': level }, h('span.lv-bar', { 'aria-hidden': 'true' }, [1, 2, 3, 4].map((i) => h(`i${i <= level ? '.on' : ''}`))), h('b', {}, LEVELS[level]));
+export const name = (l) => h('span', {}, h('span', {}, `Bài ${l.n}`), ': ', h('span', {}, l.title));
+export const meter = (level) => h('span.lv', { 'data-lv': level }, h('span.lv-bar', { 'aria-hidden': 'true' }, [1, 2, 3, 4].map((i) => h(`i${i <= level ? '.on' : ''}`))), h('b', {}, LEVELS[level]));
 const go = (route, text, params) => h('a.chip', { href: `#${route}${params ? `?${new URLSearchParams(params)}` : ''}` }, text);
 const group = (title, links) => (links.length ? h('div.path-do', {}, h('b', {}, title), h('div.chips', {}, links)) : null);
 

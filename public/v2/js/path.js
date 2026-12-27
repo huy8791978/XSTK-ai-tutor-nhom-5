@@ -1,6 +1,8 @@
 // «Lộ trình 7 bài»: the course outline in order, and how well the student knows each lesson. Pure and unit-tested
 // (tests/path.test.mjs). Not the «Lộ trình 2 tuần» of the profile, which the AI writes from the student's mistakes.
 import { COURSE } from './course-map.js';
+import { reviewQueue } from './review.js';
+import { stamps } from './stats.js';
 
 export const LEVELS = ['Chưa học', 'Đã thử', 'Nắm được', 'Thành thạo', 'Vững'];
 export const UP = 8, DOWN = 5; // lesson-check score (0-10): from UP the level rises, below DOWN it drops by one
@@ -52,6 +54,17 @@ export function pathOf(sessions = []) {
 
 /** Where to go on: the first lesson below «Thành thạo», then the first below «Vững»; null when all are «Vững». */
 export const nextLesson = (path) => path.find((x) => x.level < 3) || path.find((x) => x.level < 4) || null;
+
+/**
+ * What the home page offers first. kind: 'new' (nothing logged yet) | 'due' (a topic to review today) | 'learning' |
+ * 'done' (all 7 «Vững»). review: the schedule of js/review.js. A profile can come from an imported file: skip broken rows.
+ */
+export function homeState(sessions, review, now = Date.now()) {
+  const rows = (Array.isArray(sessions) ? sessions : []).filter((s) => s && typeof s === 'object')
+    .map((s) => ({ ...s, mistakes: (Array.isArray(s.mistakes) ? s.mistakes : []).filter((m) => typeof m?.topic === 'string') }));
+  const lesson = nextLesson(pathOf(rows)), due = reviewQueue(rows, review || {}, now).filter((x) => x.isDue).length;
+  return { kind: !rows.length ? 'new' : due ? 'due' : lesson ? 'learning' : 'done', lesson, due, streak: stamps(rows, [], now).streak };
+}
 
 /** The sections of a lesson in the course outline, which its check must cover. */
 export function scopeOf(n) {

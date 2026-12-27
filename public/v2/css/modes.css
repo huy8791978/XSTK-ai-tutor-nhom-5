@@ -406,7 +406,7 @@ body:has(.player.on) .eq i:nth-child(2) { animation-delay: -.3s; } body:has(.pla
   .player:not(.open) :is(.pl-prev, .pl-back, .pl-fwd, .pl-side) { display: none; }
   .player:not(.open) .cov { width: 44px; height: 44px; } .player:not(.open) .pl-now { min-height: 48px; padding: 0; }
   body.has-player .vc { bottom: calc(184px + env(safe-area-inset-bottom)); } /* above the player, not behind it */
-  body.has-player main { padding-bottom: calc(260px + env(safe-area-inset-bottom)); }
+  body.has-player main { padding-bottom: calc(200px + env(safe-area-inset-bottom)); }
   .pl-full { overflow: hidden; }
   .player.open { z-index: 48; inset: 0; border: 0; border-radius: 0; align-content: stretch; row-gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));
     grid-template: "panel" minmax(0, 1fr) "now" auto "bar" auto "ctrl" auto "side" auto / minmax(0, 1fr); }
@@ -517,7 +517,10 @@ body.focus main { padding-top: 76px; }
   body.focus .rail { top: auto; width: auto; right: 0; transform: translateY(110%); }
   body.focus.rail-open .rail { transform: none; }
   body.focus .focus-menu { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); }
-  body.focus.rail-open .focus-menu { left: 14px; bottom: calc(150px + env(safe-area-inset-bottom)); }
+  body.focus.rail-open .focus-menu { left: 14px; }
+  body.focus .tabs { display: none; }
+  body.focus .rail { padding: 18px 12px calc(76px + env(safe-area-inset-bottom)); } /* the Menu button stays on top of it */
+  body.focus .menu { display: block; max-height: 68vh; max-height: 68svh; overflow-y: auto; overscroll-behavior: contain; }
   body.focus main { padding-top: 0; padding-bottom: 96px; }
 }
 .zen-grid { display: grid; grid-template-columns: minmax(260px, .8fr) minmax(0, 1.2fr); gap: 20px; align-items: start; }
@@ -847,7 +850,11 @@ blockquote { hanging-punctuation: first last; } /* opening quote mark sits in th
   :root[data-mode] .sound-btn[aria-pressed="true"] { color: var(--green-ink); border-color: var(--green); background: var(--green-wash); }
   :root[data-mode] .home-link { color: var(--ink); }
   :root[data-mode] .top .lede { color: var(--ink-3); }
-  :root[data-mode] .nav a { flex: 0 0 auto; min-width: 68px; padding-inline: 8px; }
+  :root[data-mode] .tabs :is(a, button) { color: var(--rail-ink); }
+  :root[data-mode] .tabs :is([aria-current], [data-on]) { background: var(--rail-cur); color: var(--rail-cur-ink); }
+  :root[data-mode] .tabs [aria-expanded="true"] { box-shadow: inset 0 0 0 1.5px currentColor; }
+  :root[data-mode] .rail .tabs .vc-mic:not(.on) { background: var(--ultra-fill); color: var(--on-fill, #fff); }
+  :root[data-mode] .rail.more .menu { border-top: 1px solid var(--rule); border-bottom-color: var(--rule); }
 }
 @media (max-width: 960px) {
   .dh-tu-nhien { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 14px; }

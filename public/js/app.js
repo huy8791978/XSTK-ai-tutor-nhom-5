@@ -34,11 +34,22 @@ const ROUTES = {
   'giong-noi': voice, 'cong-thuc': formula, 'thong-ke': mistakes, 'ban-do': mindmap, 'dien-dan': forum, 'ho-so': profile,
 };
 const routeKey = () => location.hash.slice(1).split('?')[0];
-// Phone bottom bar scrolls sideways: fade its right edge until the last item is in view, so it reads as "more →".
 const navEl = document.querySelector('.nav');
-const navEnd = () => navEl?.classList.toggle('at-end', navEl.scrollLeft + navEl.clientWidth >= navEl.scrollWidth - 2);
-navEl?.addEventListener('scroll', navEnd, { passive: true });
-addEventListener('resize', navEnd);
+// Phone: a bottom bar of 5 and the microphone (voicecmd.js); «Thêm» opens the whole menu above it.
+const rail = document.querySelector('.rail'), more = document.querySelector('[data-more]'), practice = document.querySelector('[data-tab="luyen"]');
+const PRACTICE = ['trac-nghiem', 'tu-luan', 'mini-game', 'cham-bai'];
+const openMenu = (on) => { rail.classList.toggle('more', on); more.setAttribute('aria-expanded', String(on)); };
+more.addEventListener('click', () => openMenu(!rail.classList.contains('more')));
+rail.addEventListener('click', (e) => { if (rail.classList.contains('more') && e.target.closest('a, .vc-help')) { openMenu(false); document.getElementById('main').focus({ preventScroll: true }); } });
+addEventListener('pointerdown', (e) => { if (!e.target.closest?.('.menu, .tabs')) openMenu(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && rail.classList.contains('more')) { openMenu(false); more.focus(); } });
+/** «Luyện tập» leads to the exercises that suit the intelligence. A page without a tab of its own marks «Thêm». */
+function paintTabs(key) {
+  practice.setAttribute('href', `#${miOf(getMI())?.routes.find((r) => PRACTICE.includes(r)) || PRACTICE[0]}`);
+  const on = PRACTICE.includes(key) ? practice : document.querySelector(`[data-tab="${key}"]`);
+  document.querySelectorAll('[data-tab]').forEach((a) => (a === on ? a.setAttribute('aria-current', a.hash === `#${key}` ? 'page' : 'true') : a.removeAttribute('aria-current')));
+  more.toggleAttribute('data-on', !on);
+}
 // Multiple intelligences (mi.js): the menu keeps every feature; those that suit the student's intelligence move to a
 // first group «Hợp với bạn». Rebuilt from the menu as written whenever the choice changes.
 const navHTML = navEl.innerHTML;
@@ -51,7 +62,7 @@ function applyNav() {
       ...m.routes.map((r) => navEl.querySelector(`a[data-route="${r}"]`)));
     navEl.querySelectorAll('.nav-g').forEach((g) => { if (!g.nextElementSibling || g.nextElementSibling.matches('.nav-g')) g.remove(); }); // a group left empty
   }
-  markNav(); navEnd();
+  markNav(); paintTabs(current);
 }
 // Under the page title: which intelligence is on and what it brought forward, with «Đổi» to pick again.
 const band = h('p.mi-band');
@@ -80,7 +91,7 @@ function go() {
   title.textContent = mod.meta.title; lede.textContent = mod.meta.lede;
   document.title = `${tr(mod.meta.title)} · AI Classroom`;
   document.querySelector('.nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  navEnd();
+  paintTabs(key);
   // Each feature keeps its own pane, hidden while you are elsewhere, so work in progress survives switching.
   // Pages showing shared or freshly computed data are rebuilt on every visit.
   if (current) { scrollY[current] = window.scrollY; panes[current].hidden = true; }
@@ -95,7 +106,7 @@ function go() {
   panes[key].hidden = false;
   current = key;
   ros.reseed(ORDER.indexOf(key));
-  if (document.activeElement?.closest?.('.nav')) document.getElementById('main').focus({ preventScroll: true });
+  if (document.activeElement?.closest?.('.nav, .tabs')) document.getElementById('main').focus({ preventScroll: true });
   scrollTo({ top: fresh ? 0 : scrollY[key] || 0 });
 }
 const FRESH = new Set(['dien-dan', 'thong-ke', 'ho-so']);

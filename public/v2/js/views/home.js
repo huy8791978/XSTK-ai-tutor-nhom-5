@@ -7,6 +7,7 @@ import { tr } from '../i18n.js';
 import { miOf, getMI } from '../mi.js';
 import { studioOf } from '../modebar.js';
 import { heroOf } from '../hero.js';
+import { todayCard } from '../today.js';
 
 export const meta = { title: 'Trang chủ', lede: '' };
 
@@ -53,6 +54,7 @@ async function desk(root, id) {
   const m = miOf(id);
   const stage = h('div.desk-stage');
   root.append(
+    todayCard(),
     heroOf(id),
     h('section.desk-picks', { 'aria-label': 'Hợp với bạn' },
       m.routes.slice(0, 3).map((r) => h('a.pick', { href: `#${r}` }, iconOf(r), h('span', {}, labelOf(r))))),
@@ -76,8 +78,8 @@ function classic(root) {
       headline(),
       h('p.hero-lede', {}, 'Chụp hoặc tải bài làm lên, gia sư AI chấm theo 4 bước giải toán của Polya, chỉ ra từng lỗi sai và ghi nhớ chúng để gợi ý lộ trình ôn thi. Luôn gợi ý cách nghĩ trước, lời giải chỉ hiện khi bạn hỏi.'),
       h('div.btn-row', {},
-        h('a.btn.btn-primary.btn-cta', { href: '#cham-bai' }, 'Chấm bài đầu tiên'),
-        h('a.btn.btn-alt', { href: '#ly-thuyet' }, 'Học lí thuyết'))),
+        h('a.btn.btn-primary.btn-cta', { href: '#lo-trinh' }, 'Bắt đầu Bài 1'),
+        h('a.btn.btn-alt', { href: '#cham-bai' }, 'Chấm bài đầu tiên'))),
     h('div.ha-stub', {}, h('h3', {}, 'Mỗi bài đi qua 4 bước'),
       h('ol', {}, ...STEPS.map((s, i) => h('li', {}, roll(i + 1, i), s))),
       h('p', {}, 'Bấm vào bước nào cũng xem lại được.')));

@@ -6,7 +6,7 @@ import { t } from '../public/v2/js/i18n.js';
 // Every Vietnamese string in the /v2/ adaptive-UI files has an English version, so EN mode is not half Vietnamese.
 // Quoted strings, String.raw formulas and templates are all checked; a template is read with each ${…} set to 7.
 const ROOT = new URL('../public/v2/js/', import.meta.url);
-const FILES = ['views/path.js', 'views/cheatsheet.js', 'hero.js', 'modebar.js', 'vibe.js', 'progress.js', 'stats.js', 'views/home.js', 'views/profile.js', 'views/mistakes.js',
+const FILES = ['views/path.js', 'today.js', 'views/cheatsheet.js', 'hero.js', 'modebar.js', 'vibe.js', 'progress.js', 'stats.js', 'views/home.js', 'views/profile.js', 'views/mistakes.js',
   // not mi.js: its templates are prompt text for the AI; not podcast.js: its scripts are written in both languages
   ...readdirSync(new URL('studio/', ROOT)).filter((f) => f !== 'podcast.js').map((f) => `studio/${f}`)];
 const VI = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;

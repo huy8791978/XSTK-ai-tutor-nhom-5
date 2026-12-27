@@ -10,7 +10,7 @@ import { pager } from './practice.js';
 export const meta = { title: 'Ôn tập ngắt quãng', lede: `Chủ đề nào bạn từng làm sai sẽ quay lại sau ${INTERVALS.join(', ')} ngày, bằng bài mới nhắm đúng lỗi cũ.\nÔn đạt từ ${PASS}/10 thì lần sau giãn ra; chưa đạt thì ôn lại từ đầu.` };
 
 const KEY = 'xstk.review.v1', DAY = 86400_000;
-const getState = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+export const getState = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const setState = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: schedule lasts this visit */ } };
 
 function dueText(due, now = Date.now()) {

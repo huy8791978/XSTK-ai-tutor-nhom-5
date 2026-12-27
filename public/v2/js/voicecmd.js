@@ -24,8 +24,19 @@ export function initVoiceCommands() {
       h('li', {}, '«Dừng» (ngừng đọc), «tiếng Anh» / «tiếng Việt»'),
       h('li', {}, '«Tắt nghe» (tắt nghe liên tục)')),
     h('p.muted', {}, 'Nghe liên tục: nói «Trợ lý ơi» trước mỗi lệnh, ví dụ «Trợ lý ơi, sang trắc nghiệm». Lời giảng bình thường không bị coi là lệnh. Không dùng AI, không tốn lượt.'));
-  const box = h('div.vc', {}, bubble, panel, h('div.vc-row', {}, help, always, mic));
+  const row = h('div.vc-row', {}, help, always, mic), box = h('div.vc', {}, bubble, panel, row);
   document.body.append(box);
+  // On a phone nothing floats over the page: the microphone is in the bottom bar, the other two are at the foot of its
+  // menu. A focus mode (/v2/ Nội tâm) hides the bar, so there they float.
+  const phone = matchMedia('(max-width: 860px)'), tabs = document.querySelector('.tabs'), menu = document.querySelector('.menu');
+  const place = () => {
+    const bar = phone.matches && !document.body.classList.contains('focus');
+    if (bar === (mic.parentElement === tabs)) return;
+    if (bar) { tabs.append(mic); menu.append(row); } else { row.append(mic); box.append(row); }
+  };
+  place();
+  phone.addEventListener('change', place);
+  new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   let hideT, pending = null, armedUntil = 0;
   const say = (text, kind = '') => {
@@ -127,8 +138,8 @@ export function initVoiceCommands() {
   help.onclick = () => { panel.hidden = !panel.hidden; help.setAttribute('aria-expanded', String(!panel.hidden)); };
   // The panel covers page buttons on a phone: Esc or a tap anywhere else closes it.
   const closePanel = () => { if (!panel.hidden) { panel.hidden = true; help.setAttribute('aria-expanded', 'false'); } };
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { closePanel(); help.focus(); } });
-  addEventListener('pointerdown', (e) => { if (!box.contains(e.target)) closePanel(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { closePanel(); (help.offsetParent ? help : document.querySelector('[data-more]')).focus(); } });
+  addEventListener('pointerdown', (e) => { if (!box.contains(e.target) && !help.contains(e.target)) closePanel(); });
 
   // ---- Continuous listening (wake word). Paused while a feature uses the mic or the page speaks.
   let bg = null, wanted = false, restartT;

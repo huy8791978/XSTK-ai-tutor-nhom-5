@@ -319,7 +319,7 @@ A two-column shell: a sticky ultramarine rail (248px) and a fluid main column (p
 
 Spacing rhythm steps 6, 8, 10, 14, 18, 24px; panels pad clamp(18px, 2vw, 26px); stacks gap 18px. Practice is a one-question-per-frame horizontal pager with scroll snap and square numbered dots.
 
-Responsive: from 1101px the page header shows its group picture; at 1100px the work columns stack. At 960px the home ticket and the draw cage panel go to one column. At 860px the rail becomes a fixed bottom tab bar of short-labelled 68px items that scrolls sideways with snap and fades at the right edge until the end; the rosette and group labels hide. The page header becomes an ultramarine top bar: logo link and actions on one row, then the title across the full width, then the lede. Step tickets go to 2 columns and row label columns narrow to 84px. The toast moves to the top so it never covers the button just pressed. Safe-area insets are respected top and bottom.
+Responsive: from 1101px the page header shows its group picture; at 1100px the work columns stack. At 960px the home ticket and the draw cage panel go to one column. At 860px the rail becomes a fixed bottom bar of five places and the microphone, and the whole menu moves into a sheet above it; the rosette hides. The page header becomes an ultramarine top bar: logo link and actions on one row, then the title across the full width, then the lede. Step tickets go to 2 columns and row label columns narrow to 84px. The toast moves to the top so it never covers the button just pressed. Safe-area insets are respected top and bottom.
 
 ## Elevation & Depth
 
@@ -374,8 +374,8 @@ Printed, firm, ultramarine-outlined.
 ### Navigation
 - **Rail:** ultramarine, 248px, sticky full height, the menu scrolls when short; wordmark in 800 34px condensed with an uppercase tracked subtitle. Items sit in four groups under 700 11px tracked uppercase rail-dim labels (Học, Luyện, Hỏi, Theo dõi); each item has a 20px stroke icon (1.7 stroke) tinted by its group, 500 15px text; hover is a 9% white wash; active item inverts to paper with ultramarine 600 text and its icon takes the group ink; the session serial ("SERI …") sits in gold at the foot.
 - **Page header:** a sheet card with a hairline border, padding 18px 22px: title and actions on one row, the lede below. From 1101px a 200 by 80px picture of the menu group sits at the right (a graph for Học, bars for Luyện, a speech bubble for Hỏi, a progress chart for Theo dõi). On the home page the ticket is the title, so only the actions show.
-- **Header actions:** sound (bell), moon/sun theme, EN/VI language (800 15px condensed) and profile, 44px tall; on mobile 40px, white on the bar.
-- **Mobile:** fixed bottom bar of 68px items scrolling sideways, icon over an 11px short label; the header is an ultramarine bar with white text.
+- **Header actions:** sound (speaker, crossed when off), moon/sun theme, EN/VI language (800 15px condensed) and profile, 44px tall; on mobile 40px, white on the bar.
+- **Mobile:** fixed bottom bar with Trang chủ, Lộ trình, Luyện tập, Ôn tập, Thêm (icon over an 11px label) and a 46px microphone. «Thêm» opens a sheet with every feature in its groups, two columns, «Hợp với bạn» first; Esc, a tap outside or a choice closes it; the header is an ultramarine bar with white text.
 
 ### Result Board
 The prize-tier table that presents every outcome. Rows are a three-column grid (112px tier label, content, value) on baseline alignment, 12px vertical padding, separated by row-rule. The top-tier row centers, takes a rule-2 underline and carries the red odometer as its value. Used for grades, oral summaries, profile overview and the session log.
@@ -402,7 +402,7 @@ Two three.js scenes with React controls (`lab/`, styles in `public/css/lab.css`,
 Answers are sheet cards with a hairline; the student's own messages are ultra-fill, aligned right. The first paragraph of a longer answer is lifted as the key idea: ultra-wash, 600 weight, under an 11px tracked "Ý chính". Bold terms read as highlighter: gold-wash over the lower part of the line and a dotted gold-ink underline.
 
 ### Voice Controls
-A 52px ultramarine microphone fixed at the bottom right (above the tab bar on mobile), red and pulsing while it listens, with two 34px pills for always-on listening and help. What was heard appears in a small dark bubble: green for done, red for failed, gold when it needs a spoken confirmation.
+A 52px ultramarine microphone fixed at the bottom right (in the bottom bar on mobile, with the two pills at the foot of the «Thêm» sheet), red and pulsing while it listens, with two 34px pills for always-on listening and help. What was heard appears in a small dark bubble: green for done, red for failed, gold when it needs a spoken confirmation.
 
 ### Stamps and Medal
 Progress is stamped, not scored with badges. The profile shows 112px dashed circular stamps, slightly turned; unearned ones are dotted at 40%. A newly finished step brings a dark notice with a gold medal, and a short chime if the student turned sound on.

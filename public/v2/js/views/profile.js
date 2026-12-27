@@ -6,6 +6,7 @@ import { summarize, insightPayload, fmtScore, FEATURES, stamps, byMI } from '../
 import { MI, miOf, getMI, setMI, modesForAI } from '../mi.js';
 import { TOPICS } from '../topics.js';
 import { chart, odometer } from '../viz.js';
+import { todayCard } from '../today.js';
 
 export const meta = { title: 'Hồ sơ học tập', lede: 'Mọi bài chấm, bộ luyện tập và buổi vấn đáp đều được ghi lại trên trình duyệt này.\nAI đọc hồ sơ để tìm lỗi lặp lại, so sánh tiến độ giữa các loại trí tuệ và đề xuất lộ trình theo loại hợp với bạn nhất.' };
 
@@ -23,6 +24,17 @@ export function render(root) {
   const fileIn = h('input', { type: 'file', accept: 'application/json,.json', hidden: true });
   fileIn.onchange = async () => { try { await importFile(fileIn.files[0]); toast('Đã nhập hồ sơ.'); rerender(); } catch (e) { toast(e.message); } };
   const rerender = () => { root.replaceChildren(); render(root); };
+
+  const files = h('section.panel', { 'aria-label': 'Quản lí hồ sơ' }, h('h2', {}, 'Mang hồ sơ sang máy khác'),
+    h('p.muted', { style: 'margin:8px 0 14px' }, 'Hồ sơ chỉ nằm trên trình duyệt này. Xuất tệp để sao lưu hoặc nhập trên thiết bị khác.'),
+    h('div.btn-row', {},
+      h('button.btn', { type: 'button', onclick: exportFile }, 'Xuất hồ sơ'),
+      h('button.btn', { type: 'button', onclick: () => fileIn.click() }, 'Nhập hồ sơ'), fileIn,
+      h('button.btn.btn-danger', { type: 'button', onclick: () => { if (confirm('Xoá toàn bộ hồ sơ học tập trên trình duyệt này? Không thể hoàn tác.')) { reset(); rerender(); } } }, 'Xoá hồ sơ')));
+  if (!s.n && !p.insight) { // nothing to show yet: an invitation instead of zeros
+    root.append(todayCard(), h('p.profile-soon', {}, 'Sau bài đầu tiên, trang này hiện điểm trung bình, chuỗi ngày học, lỗi hay lặp lại và lộ trình 2 tuần AI viết riêng cho bạn.'), files);
+    return;
+  }
 
   root.append(
     h('section.panel.ticket', { style: 'margin-bottom:24px', 'aria-label': 'Tổng quan' },
@@ -42,12 +54,7 @@ export function render(root) {
         h('section.panel', { 'aria-label': 'Nhật kí' }, h('h2', {}, 'Nhật kí học tập'),
           p.sessions.length ? h('div.log', { style: 'margin-top:8px' }, ...p.sessions.slice(-12).reverse().map((x) => h('div.row', {},
             h('b', {}, x.serial), h('span', {}, `${FEATURES[x.feature] || x.feature} · ${x.topic} · ${date(x.at)}`), h('em', {}, fmtScore(x.score))))) : h('p.muted', { style: 'margin-top:10px' }, 'Chưa có phiên nào.')),
-        h('section.panel', { 'aria-label': 'Quản lí hồ sơ' }, h('h2', {}, 'Mang hồ sơ sang máy khác'),
-          h('p.muted', { style: 'margin:8px 0 14px' }, 'Hồ sơ chỉ nằm trên trình duyệt này. Xuất tệp để sao lưu hoặc nhập trên thiết bị khác.'),
-          h('div.btn-row', {},
-            h('button.btn', { type: 'button', onclick: exportFile }, 'Xuất hồ sơ'),
-            h('button.btn', { type: 'button', onclick: () => fileIn.click() }, 'Nhập hồ sơ'), fileIn,
-            h('button.btn.btn-danger', { type: 'button', onclick: () => { if (confirm('Xoá toàn bộ hồ sơ học tập trên trình duyệt này? Không thể hoàn tác.')) { reset(); rerender(); } } }, 'Xoá hồ sơ'))))));
+        files)));
 }
 
 

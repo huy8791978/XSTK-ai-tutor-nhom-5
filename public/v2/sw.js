@@ -54,6 +54,7 @@ const SHELL = [
   "js/mindmap3d.js",
   "js/plants.js",
   "js/path.js",
+  "js/today.js",
   "js/profile.js",
   "js/quiz.js",
   "js/review.js",
