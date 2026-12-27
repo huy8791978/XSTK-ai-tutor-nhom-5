@@ -77,7 +77,7 @@ test('Plants: every kind grows at every stage, stays in its frame, and one seed 
 });
 
 test('Podcast player: the bar maps to a part and a second; the manifest gives each file\'s real length', async () => {
-  const { locate, clock } = await import('../public/v2/js/studio/music.js');
+  const { locate, clock } = await import('../public/v2/js/studio/player.js');
   assert.deepEqual(locate([10, 20, 30], 0), { part: 0, at: 0 });
   assert.deepEqual(locate([10, 20, 30], 10), { part: 1, at: 0 });
   assert.deepEqual(locate([10, 20, 30], 25), { part: 1, at: 15 });
@@ -87,6 +87,24 @@ test('Podcast player: the bar maps to a part and a second; the manifest gives ea
   for (const [id, sec] of Object.entries(JSON.parse(readFileSync(new URL('podcast/audio/manifest.json', root), 'utf8')))) assert.equal(mp3Seconds(readFileSync(new URL(`podcast/audio/${id}.mp3`, root))), sec, id);
 });
 
+test('Podcast player: previous, sentence times, chapters and the saved place', async () => {
+  const { back, sentences, readBook, SPEEDS } = await import('../public/v2/js/studio/player.js');
+  assert.deepEqual(back(3, 40), { ep: 3, restart: true }); assert.deepEqual(back(3, 2), { ep: 2, restart: false });
+  assert.deepEqual(back(0, 1), { ep: 0, restart: true }, 'there is nothing before the first lesson');
+  const { PODCAST } = await import('../public/v2/js/studio/podcast.js');
+  for (const l of ['vi', 'en']) for (const e of PODCAST[l]) {
+    assert.equal(e.chapters.length, e.parts.length, `${e.title}: one name per part`);
+    for (const p of e.parts) {
+      const s = sentences(p, 40);
+      assert.equal(s[0].at, 0); assert.ok(s.every((x, i) => !i || x.at > s[i - 1].at) && s.at(-1).at < 40);
+      assert.equal(s.map((x) => x.s).join(' '), p, 'the transcript shows every word');
+    }
+  }
+  assert.deepEqual(readBook(null), { ep: 0, rate: 1, vi: { pos: {}, done: [] }, en: { pos: {}, done: [] } });
+  assert.deepEqual(readBook('{oops'), readBook(null));
+  assert.deepEqual(readBook('{"ep":99,"rate":7,"vi":{"pos":{"1":"x","2":-4,"3":50},"done":"no"}}'), { ep: 0, rate: 1, vi: { pos: { 3: 50 }, done: [] }, en: { pos: {}, done: [] } });
+  assert.equal(readBook(`{"ep":2,"rate":${SPEEDS[3]}}`).rate, SPEEDS[3]);
+});
 
 test('XP: streak counts consecutive days, the tree grows by stages', async () => {
   const { streakOf, stageOf, dayKey, STAGES } = await import('../public/v2/js/progress.js');

@@ -445,10 +445,8 @@ Object.assign(DICT, {
   "Cỡ mẫu": "Sample size",
   "Podcast tóm tắt bài": "Lesson summary podcast",
   "Tạm dừng podcast": "Pause the podcast",
-  "Chọn bài để nghe": "Pick a lesson to listen to",
   "Âm lượng âm nền": "Background sound volume",
   "Máy phát": "Player",
-  "Phần tiếp theo": "Next part",
   "Âm nền tập trung": "Focus sounds",
   "Mưa": "Rain",
   "Sóng 10 Hz: cần tai nghe. Hiệu quả khác nhau tuỳ người.": "10 Hz beats: needs headphones. The effect varies from person to person.",
@@ -457,7 +455,6 @@ Object.assign(DICT, {
   "Giọng AI đọc lại các ý chính và công thức của bài (công thức đọc thành lời). Nghe khi đi xe buýt, đi bộ.": "An AI voice reads the lesson's main points and formulas (formulas spoken in words). Listen on the bus or while walking.",
   "Vần điệu nhớ công thức": "Rhymes for remembering formulas",
   "Đọc thành tiếng theo nhịp, hoặc bấm để nghe.": "Read them aloud to the beat, or tap to listen.",
-  "Mưa, lo-fi và sóng binaural 10 Hz được tạo ngay trong trình duyệt, không tải tệp nào. Bật ở máy phát phía dưới; sóng binaural cần tai nghe.": "Rain, lo-fi and 10 Hz binaural beats are generated in the browser; no files are downloaded. Turn them on in the player below; binaural beats need headphones.",
   "Cây xanh": "Green tree",
   "Hoa anh đào": "Cherry blossom",
   "Cây thông": "Pine",
@@ -904,7 +901,7 @@ RULES.push(
   [/^Ô ghép cho (.+)$/, (m, x) => `Drop zone for ${x.replace('Tỉ lệ mẫu F', 'Sample proportion F')}`],
   [/^Đúng\. Còn (\d+) cặp\.$/, (m, n) => `Correct. ${plural(n, 'pair', 'pairs')} left.`],
   [/^Xong, sai (\d+) lần\.$/, (m, n) => `Done, ${plural(n, 'wrong try', 'wrong tries')}.`],
-  [/^Đang đọc phần (\d+)\/(\d+)$/, 'Reading part $1/$2'], [/^(\d+) phần$/, (m, n) => plural(n, 'part', 'parts')],
+  [/^(\d+) phần$/, (m, n) => plural(n, 'part', 'parts')],
   [/^Cấp (\d+)\/(\d+) · (\d+) điểm(?: · còn (\d+) điểm để lớn thêm| · cây đã trưởng thành)$/,
     (m, a, b, p, left) => `Level ${a}/${b} · ${plural(p, 'point', 'points')} · ${left ? `${left} more to grow` : 'fully grown'}`],
   [/^\+(\d+) điểm$/, (m, n) => `+${plural(n, 'point', 'points')}`], [/^Nhóm (.{1,20})$/, (m, x) => `${t(x)} group`], // short: a group name, not a sentence that starts with «Nhóm»
@@ -1014,6 +1011,34 @@ RULES.push(
 Object.assign(DICT, {
   "Mỗi bài một tập ngắn: một tình huống thật, một ví dụ có số, cách bấm máy và lỗi hay gặp.": "One short episode per lesson: a real situation, a worked example with numbers, calculator steps and the usual mistake.",
 });
+
+// Âm nhạc: the player (studio/player.js) and the focus sounds.
+Object.assign(DICT, {
+  'Các phần của bài': 'Parts of the lesson',
+  'Được tạo ngay trong trình duyệt, không tải tệp nào. Bật cùng lúc với podcast cũng được.': 'Made in your browser, nothing is downloaded. They can play along with a podcast.',
+  'Danh sách bài': 'Lessons',
+  'Lời đọc': 'Transcript',
+  'Mở máy phát': 'Open the player',
+  'Thu gọn máy phát': 'Minimise the player',
+  'Điều khiển phát': 'Playback controls',
+  'Bài trước hoặc nghe lại từ đầu': 'Previous lesson, or start this one again',
+  'Bài tiếp theo': 'Next lesson',
+  'Lùi 15 giây': 'Back 15 seconds',
+  'Tới 15 giây': 'Forward 15 seconds',
+  'Tốc độ đọc': 'Reading speed',
+  'Hẹn giờ tắt': 'Sleep timer',
+  'Tắt hẹn giờ': 'Timer off',
+  'Hết bài này': 'End of this lesson',
+  '0,8×': '0.8×',
+  '1,2×': '1.2×',
+  '1,5×': '1.5×',
+  'Đã nghe': 'Finished',
+  'Nghe tiếp': 'Continue listening',
+  'Tiếng mưa đều': 'Steady rain',
+  'Nhịp chậm 72 bpm': 'A slow 72 bpm beat',
+  'Sóng 10 Hz, cần tai nghe': '10 Hz beat, needs headphones',
+});
+RULES.push([/^Còn (\d+(?::\d\d)?)$/, '$1 left'], [/^(5|15|30|60) phút$/, '$1 minutes']);
 
 // 3D lab (lab/lab.jsx, js/lab.js).
 Object.assign(DICT, {

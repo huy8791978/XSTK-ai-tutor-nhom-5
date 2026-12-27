@@ -78,19 +78,19 @@ export function unclear(text) {
 }
 
 /** Built-in browser voice (fallback). onStart/onEnd fire when it actually starts and stops (also on error/cancel). */
-function browserSpeak(text, { onStart, onEnd } = {}, retried = false) {
+function browserSpeak(text, { onStart, onEnd, rate = 1 } = {}, retried = false) {
   if (!('speechSynthesis' in window) || !text) { onEnd?.(); return; }
   speechSynthesis.cancel();
   // Chrome loads its voice list late; speaking before that uses the default voice whatever gender was picked.
   if (!retried && !voices().length) {
     let done = false;
-    const go = () => { if (!done) { done = true; browserSpeak(text, { onStart, onEnd }, true); } };
+    const go = () => { if (!done) { done = true; browserSpeak(text, { onStart, onEnd, rate }, true); } };
     speechSynthesis.addEventListener('voiceschanged', go, { once: true });
     setTimeout(go, 800);
     return;
   }
   const u = new SpeechSynthesisUtterance(hasMath(text) ? speakText(text, getLang()) : String(text));
-  u.lang = locale(); u.rate = 1;
+  u.lang = locale(); u.rate = rate;
   const v = currentVoice();
   if (v) u.voice = v;
   u.pitch = pitchFor(v?.name, getGender());
@@ -213,9 +213,10 @@ if (typeof document !== 'undefined') {
   for (const ev of ['touchend', 'click', 'keydown']) document.addEventListener(ev, unlockAudio, { capture: true, passive: true });
 }
 
-/** Play `url` for request `id`, from second `at`. onTime(second, length) follows the sound. */
-function playUrl(id, url, { onStart, onEnd, onTime, at = 0 }) {
+/** Play `url` for request `id`, from second `at`, at speed `rate`. onTime(second, length) follows the sound. */
+function playUrl(id, url, { onStart, onEnd, onTime, at = 0, rate = 1 }) {
   const a = getPlayer();
+  a.defaultPlaybackRate = rate; // loading a source resets the speed to this
   a.onplaying = () => { if (id === speakId) onStart?.(); };
   a.onended = () => { if (id === speakId) onEnd?.(); };
   a.onloadedmetadata = () => { if (at) a.currentTime = at; };
@@ -230,22 +231,30 @@ export function seekTo(sec) {
   return true;
 }
 
-/** Read text aloud with the picked teacher's voice. onStart/onEnd fire when sound really starts and stops. */
-export function speak(text, { onStart, onEnd, onTime, at } = {}) {
+/** Change the speed of the sound now playing. */
+export const setRate = (rate) => { if (player?.ontimeupdate) player.playbackRate = rate; };
+
+/**
+ * Read text aloud with the picked teacher's voice. onStart/onEnd fire when sound really starts and stops;
+ * onStop when something else on the page takes the voice or silences it.
+ */
+export function speak(text, { onStart, onEnd, onTime, onStop, at, rate } = {}) {
   stopSpeaking();
+  stopped = onStop;
   if (!text) { onEnd?.(); return; }
   if (hasMath(text)) text = speakText(text, getLang()); // the AI voice, like the browser's, gets formulas in words
   const id = ++speakId;
   ttsUrl(text).then((url) => {
     if (id !== speakId) return; // a newer request or "Dừng đọc" won
-    return playUrl(id, url, { onStart, onEnd, onTime, at });
-  }).catch(() => { if (id !== speakId) return; onTime?.(0, NaN); browserSpeak(text, { onStart, onEnd }); });
+    return playUrl(id, url, { onStart, onEnd, onTime, at, rate });
+  }).catch(() => { if (id !== speakId) return; onTime?.(0, NaN); browserSpeak(text, { onStart, onEnd, rate }); });
 }
 /** Play a ready-made audio file through the same player (iOS unlock, «Dừng đọc»); if it fails, read the text instead. */
 export function playFile(url, text, opts = {}) {
   stopSpeaking();
+  stopped = opts.onStop;
   const id = ++speakId;
-  const fallback = () => { if (id === speakId) speak(text, opts); };
+  const fallback = () => { if (id === speakId) { stopped = null; speak(text, opts); } }; // the same request goes on: not a stop
   fileUrl(url).then((u) => {
     if (id !== speakId) return undefined;
     getPlayer().onerror = fallback;
@@ -253,7 +262,7 @@ export function playFile(url, text, opts = {}) {
   }).catch(fallback);
 }
 // The whole file first (at most ~350 KB): the host sends no byte ranges, and without them a browser cannot jump.
-async function fileUrl(url) {
+export async function fileUrl(url) {
   if (ttsCache.has(url)) return ttsCache.get(url);
   const res = await fetch(url);
   if (!res.ok) throw new Error('audio');
@@ -261,8 +270,10 @@ async function fileUrl(url) {
 }
 /** True while the page is speaking (its own voice must not be heard as a command). */
 export const isSpeaking = () => Boolean((typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking) || (player && !player.paused && !player.ended && player.src !== silence));
+let stopped = null; // onStop of the request now playing
 export function stopSpeaking() {
   speakId++;
+  const tell = stopped; stopped = null; tell?.();
   // Let the unlocking silence finish: cut short before it starts, iOS may not count it.
   if (player) { player.onplaying = player.onended = player.onerror = player.ontimeupdate = player.onloadedmetadata = null; if (player.src !== silence) player.pause(); }
   window.speechSynthesis?.cancel();
