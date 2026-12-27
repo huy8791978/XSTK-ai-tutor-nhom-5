@@ -148,6 +148,19 @@ flow('mind map: never laid out while its page is hidden, drawn on the way back',
   assert.deepEqual((await widths()).filter((w) => !w), []);
 });
 
+flow('mind map: measured with its own font, and still drawn when the font never comes', { store: as('logic'), cdn: (url) => (url.includes('/markmap-') ? MARKMAP : null) }, async (p) => {
+  await p.open();
+  await p.eval(() => { document.fonts.load = () => new Promise((r) => { window.fontHere = () => { window.atFont = (window.widths || []).length; r([]); }; }); });
+  await p.go('ban-do');
+  await until(() => p.eval(() => window.fontHere), 'the font asked for'); await sleep(400);
+  await p.eval(() => window.fontHere());
+  await until(() => p.eval(() => window.widths?.length), 'the map drawn');
+  assert.equal(await p.eval(() => window.atFont), 0, 'laid out before its font was here');
+  const n = await p.eval(() => window.widths.length);
+  await p.click('.btn', 'Bản đồ toàn môn');
+  await until(() => p.eval((k) => window.widths.length > k, n), 'the map without its font');
+});
+
 // ---- Nothing may sit on top of a control once it is scrolled to. On a phone the voice controls never float over the
 // page at all, wherever it is scrolled (Nội tâm has no bottom bar: there they do).
 const PAGES = ['trang-chu', 'lo-trinh', 'trac-nghiem', 'cham-bai', 'mo-phong', 'kiem-dinh', 'ho-so'];
