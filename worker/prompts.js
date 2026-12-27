@@ -44,6 +44,14 @@ const MISTAKE =`{"topic": "<chủ đề hợp lệ>", "type": "<loại lỗi h�
 // A tester met a game question whose explanation computed 0,40 while "answer" pointed at 0,30.
 const KEY_CHECK = 'KIỂM TRA ĐÁP ÁN mỗi câu trước khi trả: tự giải lại, tính ra kết quả cuối, rồi đặt "answer" là chỉ số của phương án KHỚP với kết quả của lời giải (giải thích/lời giải phải đi tới đúng phương án đó); chỉ đúng 1 phương án khớp, các phương án còn lại phải sai.';
 
+// Critical values for the checks of Bài 5–7: models misremember them (F(15;12) once came back as 2,62 instead of 3,18),
+// which makes the answer key wrong. α is the area to the right. Recomputed from statlib.js in tests/worker.test.mjs.
+export const CRITICAL = `z(0,05)=1,65; z(0,025)=1,96
+t(0,05; k): k=9: 1,833; k=12: 1,782; k=15: 1,753; k=20: 1,725; k=24: 1,711; k=28: 1,701
+t(0,025; k): k=9: 2,262; k=12: 2,179; k=15: 2,131; k=20: 2,086; k=24: 2,064; k=28: 2,048
+χ²(α; k) với α = 0,975 | 0,95 | 0,05 | 0,025: k=9: 2,70 | 3,33 | 16,92 | 19,02; k=12: 4,40 | 5,23 | 21,03 | 23,34; k=15: 6,26 | 7,26 | 25,00 | 27,49; k=20: 9,59 | 10,85 | 31,41 | 34,17; k=24: 12,40 | 13,85 | 36,42 | 39,36
+F(α; k1; k2) với α = 0,05 | 0,025: (9;9): 3,18 | 4,03; (9;12): 2,80 | 3,44; (9;15): 2,59 | 3,12; (9;20): 2,39 | 2,84; (12;9): 3,07 | 3,87; (12;12): 2,69 | 3,28; (12;15): 2,48 | 2,96; (12;20): 2,28 | 2,68; (15;9): 3,01 | 3,77; (15;12): 2,62 | 3,18; (15;15): 2,40 | 2,86; (15;20): 2,20 | 2,57; (20;9): 2,94 | 3,67; (20;12): 2,54 | 3,07; (20;15): 2,33 | 2,76; (20;20): 2,12 | 2,46`;
+
 // End-of-lesson check («Lộ trình 7 bài»). It shows no hints, so it asks for no Polya questions: about half the text of a
 // practice set, written that much sooner. The solution opens with how to recognise the method, which the problem must not say.
 const lessonCheck = (p) => ({
@@ -54,6 +62,9 @@ SINH VIÊN PHẢI TỰ NHẬN RA PHƯƠNG PHÁP. Đề và phương án của c�
 - Sai: "Giá trị thống kê kiểm định Z để so sánh hai tỉ lệ là bao nhiêu?"
 - Đúng: "Với mức ý nghĩa 5%, có thể cho rằng tỉ lệ hài lòng ở hai chi nhánh khác nhau không?", phương án gồm kết luận kèm giá trị tính được, ví dụ "Chưa đủ cơ sở, vì giá trị quan sát 1,34 nhỏ hơn 1,96".
 Dữ kiện quyết định cách giải (tổng thể có phân phối chuẩn hay không, phương sai đã biết hay chưa, cỡ mẫu) phải có đủ trong đề. Khi kết luận cần giá trị tra bảng, giá trị đó nằm trong phương án hoặc lời giải, không nằm trong đề.
+Trong mỗi phương án, phép so sánh số phải đúng và khớp với kết luận của phương án đó; phương án sai là sai vì tính nhầm hoặc chọn nhầm cách làm.${/^Bài [567]:/.test(p.topic) ? `
+BẢNG GIÁ TRỊ TỚI HẠN (α là diện tích bên phải). CHỈ dùng giá trị có trong bảng, không dùng giá trị nhớ sẵn; chọn mức ý nghĩa và cỡ mẫu sao cho bậc tự do có trong bảng. Kiểm định hai phía mức 5% dùng cột 0,025:
+${CRITICAL}` : ''}
 Trả JSON: {"questions": [{"prompt": "...", "options": ["A","B","C","D"], "answer": <chỉ số 0-3>, "topic": "<chủ đề>", "solution": "<markdown, tối đa 120 từ: dòng đầu nêu dấu hiệu trong đề cho biết phải dùng cách nào, rồi các phép tính, rồi kết luận>"}]}
 Chỉ gồm đúng các trường trên: không thêm "polya", "casio", "viz".
 ${KEY_CHECK}`,
@@ -290,9 +301,9 @@ LANGUAGE OVERRIDE: write every text value of the JSON in English (keep JSON keys
     },
     promptChars: SYSTEM.length + text.length,
     fileCount: files.length,
-    // 'quick': no maths in it, the fastest model may answer. 'low': think less so they answer sooner (similar problems of both kinds included); grading, solutions and
+    // 'quick': no maths in it, the fastest model may answer. 'low': think less so they answer sooner (similar problems of both kinds and lesson checks included: at full thinking no strong model finished a check in 70 s and the weakest wrote it); grading, solutions and
     // new exercise sets keep the model's default. Applied per model in callModels (each Gemini family has its own setting).
-    think: task === 'translate' ? 'quick' : ['ocr', 'strategy', 'similar', 'mathNotes', 'reflect', 'explain', 'story'].includes(task) ? 'low' : undefined,
+    think: task === 'translate' ? 'quick' : ['ocr', 'strategy', 'similar', 'mathNotes', 'reflect', 'explain', 'story'].includes(task) || (task === 'practice' && p.scope?.length) ? 'low' : undefined,
   };
 }
 

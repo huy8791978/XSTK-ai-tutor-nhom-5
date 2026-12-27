@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { admit, settle, estimateTokens, pacificDay } from '../worker/limits.js';
-import { buildRequest, extractJson } from '../worker/prompts.js';
+import { buildRequest, CRITICAL, extractJson } from '../worker/prompts.js';
 import { FORMULA_BY_NAME } from '../worker/spoken.js';
 
 const empty = { window: [], day: '', dayCount: 0 };
@@ -523,6 +523,19 @@ test('profile asks for English values in English mode; proseLeaves skips topics 
   assert.equal(d.mistakes[0].topic, 'Khác');
 });
 
+test('critical values given to lesson checks are the exact ones, and only Bài 5–7 get them', async () => {
+  const { zUpper, tUpper, chiUpper, fUpper } = await import('../public/js/statlib.js');
+  const num = (s) => Number(s.replace(',', '.')), near = (got, want, what) => assert.ok(Math.abs(num(got) - want) < 0.0051, `${what}: ${got} ≠ ${want}`);
+  const [z, t05, t025, chi, f] = CRITICAL.split('\n'); let n = 0;
+  assert.match(z, /z\(0,05\)=1,65;/); // as the lecturer's slides round it near(z.match(/0,025\)=([\d,]+)/)[1], zUpper(0.025), 'z');
+  for (const [line, a] of [[t05, 0.05], [t025, 0.025]]) for (const [, k, v] of line.matchAll(/k=(\d+): (\d+,\d+)/g)) { near(v, tUpper(a, +k), `t ${k}`); n++; }
+  for (const [, k, ...v] of chi.matchAll(/k=(\d+): (\S+) \| (\S+) \| (\S+) \| (\d+,\d+)/g)) [0.975, 0.95, 0.05, 0.025].forEach((a, i) => { near(v[i], chiUpper(a, +k), `χ² ${k}`); n++; });
+  for (const [, a, b, x, y] of f.matchAll(/\((\d+);(\d+)\): (\S+) \| (\d+,\d+)/g)) { near(x, fUpper(0.05, +a, +b), `F ${a};${b}`); near(y, fUpper(0.025, +a, +b), `F ${a};${b}`); n += 2; }
+  assert.equal(n, 64);
+  const has = (topic) => buildRequest('practice', { kind: 'mcq', topic, scope: ['x'] }).body.contents.at(-1).parts.map((p) => p.text || '').join('').includes(CRITICAL);
+  assert.ok(has('Bài 5: Ước lượng khoảng') && has('Bài 7: So sánh 2 tham số') && !has('Bài 3: Một số phân phối thông dụng'));
+});
+
 test('a lesson check covers the sections of its lesson, capped in length', () => {
   const text = (x) => buildRequest('practice', { kind: 'mcq', topic: 'Bài 7: So sánh 2 tham số', ...x }).body.contents.at(-1).parts.map((p) => p.text || '').join('');
   assert.ok(text({ scope: ['1. So sánh 2 tỉ lệ'] }).includes('BÀI KIỂM TRA') && text({ scope: ['1. So sánh 2 tỉ lệ'] }).includes('- 1. So sánh 2 tỉ lệ'));
@@ -562,6 +575,7 @@ test('quick tasks and similar problems ask for low thinking; grading, solutions 
   assert.equal(think('similar', { kind: 'mcq', question: 'Tính P(A).', options: ['1', '2', '3', '4'] }), 'low');
   assert.equal(think('practice', { kind: 'essay', topic: 'Xác suất', level: 'Trung bình' }), undefined);
   assert.equal(think('practice', { kind: 'mcq', topic: 'Xác suất', level: 'Trung bình' }), undefined);
+  assert.equal(think('practice', { kind: 'mcq', topic: 'Bài 1: Xác suất', scope: ['Bayes'] }), 'low');
   assert.equal(think('quiz', { level: 'Trung bình' }), undefined);
   assert.equal(think('grade', { problem: 'Tung 2 đồng xu.', answer: '1/4' }), undefined);
   assert.equal(think('solve', { problem: 'Tung 2 đồng xu.' }), undefined);
