@@ -61,8 +61,10 @@ ${p.scope.map((s) => `- ${String(s).slice(0, 120)}`).join('\n').slice(0, 1200)}
 SINH VIÊN PHẢI TỰ NHẬN RA PHƯƠNG PHÁP. Đề và phương án của câu tính KHÔNG nêu tên công thức, định lí, phân phối phải dùng, KHÔNG viết "thống kê Z", "tiêu chuẩn T", "Z = 1,34". Chỉ nêu dữ kiện của tình huống và hỏi điều người trong cuộc cần biết: xác suất, số trung bình, khoảng giá trị, kết luận.
 - Sai: "Giá trị thống kê kiểm định Z để so sánh hai tỉ lệ là bao nhiêu?"
 - Đúng: "Với mức ý nghĩa 5%, có thể cho rằng tỉ lệ hài lòng ở hai chi nhánh khác nhau không?", phương án gồm kết luận kèm giá trị tính được, ví dụ "Chưa đủ cơ sở, vì giá trị quan sát 1,34 nhỏ hơn 1,96".
-Dữ kiện quyết định cách giải (tổng thể có phân phối chuẩn hay không, phương sai đã biết hay chưa, cỡ mẫu) phải có đủ trong đề. Khi kết luận cần giá trị tra bảng, giá trị đó nằm trong phương án hoặc lời giải, không nằm trong đề.
-Trong mỗi phương án, phép so sánh số phải đúng và khớp với kết luận của phương án đó; phương án sai là sai vì tính nhầm hoặc chọn nhầm cách làm.${/^Bài [567]:/.test(p.topic) ? `
+Dữ kiện quyết định cách giải (tổng thể có phân phối chuẩn hay không, phương sai đã biết hay chưa, cỡ mẫu) phải có đủ trong đề. Sinh viên có sẵn bảng tra, nên đề câu tính KHÔNG cho giá trị tra bảng và KHÔNG nhắc tên Student, Fisher, khi bình phương, Poisson, chuẩn tắc.
+- Sai: "(Biết giá trị tới hạn của phân phối Student với 24 bậc tự do là 2,064)", "(z(0,025) = 1,96)".
+- Đúng: bỏ hẳn phần trong ngoặc; giá trị đó chỉ xuất hiện trong lời giải.
+Phương án sai phải là kết quả của một lỗi thật (tính nhầm, chọn nhầm cách làm, tra nhầm cột). Không viết phương án có phép so sánh vô lí nhìn là loại được: "1,34 lớn hơn 1,96" là SAI, hãy đổi số cho phép so sánh đúng, ví dụ "2,15 lớn hơn 1,96".${/^Bài [567]:/.test(p.topic) ? `
 BẢNG GIÁ TRỊ TỚI HẠN (α là diện tích bên phải). CHỈ dùng giá trị có trong bảng, không dùng giá trị nhớ sẵn; chọn mức ý nghĩa và cỡ mẫu sao cho bậc tự do có trong bảng. Kiểm định hai phía mức 5% dùng cột 0,025:
 ${CRITICAL}` : ''}
 Trả JSON: {"questions": [{"prompt": "...", "options": ["A","B","C","D"], "answer": <chỉ số 0-3>, "topic": "<chủ đề>", "solution": "<markdown, tối đa 120 từ: dòng đầu nêu dấu hiệu trong đề cho biết phải dùng cách nào, rồi các phép tính, rồi kết luận>"}]}
@@ -301,7 +303,7 @@ LANGUAGE OVERRIDE: write every text value of the JSON in English (keep JSON keys
     },
     promptChars: SYSTEM.length + text.length,
     fileCount: files.length,
-    // 'quick': no maths in it, the fastest model may answer. 'low': think less so they answer sooner (similar problems of both kinds and lesson checks included: at full thinking no strong model finished a check in 70 s and the weakest wrote it); grading, solutions and
+    // 'quick': no maths in it, the fastest model may answer. 'low': think less so they answer sooner (similar problems of both kinds and lesson checks included: at full thinking a check took 58-75 s, at low about 35 s); grading, solutions and
     // new exercise sets keep the model's default. Applied per model in callModels (each Gemini family has its own setting).
     think: task === 'translate' ? 'quick' : ['ocr', 'strategy', 'similar', 'mathNotes', 'reflect', 'explain', 'story'].includes(task) || (task === 'practice' && p.scope?.length) ? 'low' : undefined,
   };
