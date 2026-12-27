@@ -1,9 +1,10 @@
 // Hero of each mode's home page (bản A, chosen from docs/hero-v2/): one picture that says how this mode learns.
+// «Bắt đầu / Học tiếp» above it is the one filled button of the page, so here they are outlined.
 // Static markup only; links lead to real pages or to the mode's tools (#trang-chu?cong-cu=…).
 import { getProgress } from './progress.js';
 import { showLab } from './lab.js';
 
-const btn = (href, t, ghost) => `<a class="btn ${ghost ? 'btn-ghost' : 'btn-primary'}" href="${href}">${t}</a>`;
+const btn = (href, t, ghost) => `<a class="btn ${ghost ? 'btn-ghost' : ''}" href="${href}">${t}</a>`;
 const LESSONS = ['Xác suất và công thức tính', 'Biến ngẫu nhiên', 'Một số phân phối thông dụng', 'Mẫu ngẫu nhiên', 'Ước lượng khoảng', 'Kiểm định giả thiết', 'So sánh 2 tham số'];
 
 const A = {

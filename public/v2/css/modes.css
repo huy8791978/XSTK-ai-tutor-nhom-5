@@ -15,7 +15,7 @@
   --ultra: #2F4FE0; --ultra-fill: #3B5BFF; --ultra-2: #2F4FE0; --ultra-deep: #2440BF; --ultra-wash: #EBEFFF; --placeholder: #6B7186;
   --rail: #FFFFFF; --rail-ink: #2B2F3D; --rail-dim: #5E6478; --rail-cur: #EBEFFF; --rail-cur-ink: #2F4FE0;
   --gold: #FFD02F; --on-gold: #16181F; --dot: #D9DDEA;
-  --display: "Space Grotesk", "Plus Jakarta Sans", sans-serif; --body: "Plus Jakarta Sans", system-ui, sans-serif; --r: 12px; --r-lg: 18px;
+  --display: "Space Grotesk", "Space Grotesk tạm", system-ui, sans-serif; --body: "Plus Jakarta Sans", "Plus Jakarta Sans tạm", system-ui, sans-serif; --r: 12px; --r-lg: 18px;
   --ease: cubic-bezier(.34, 1.4, .64, 1);
 }
 :root[data-mode="khong-gian"][data-theme="dark"] {
@@ -28,7 +28,7 @@
   --ultra: #4A55C0; --ultra-fill: #5E6AD2; --ultra-2: #4F5BC4; --ultra-deep: #3E48B0; --ultra-wash: #EEEFFB; --placeholder: #6E727D;
   --rail: #F4F4F6; --rail-ink: #2A2C33; --rail-dim: #5C606B; --rail-cur: #E6E7F5; --rail-cur-ink: #3E48B0;
   --gold: #7C86E0; --on-gold: #0F1014;
-  --display: "IBM Plex Sans", system-ui, sans-serif; --body: "IBM Plex Sans", system-ui, sans-serif; --r: 6px; --r-lg: 8px;
+  --display: "IBM Plex Sans", "IBM Plex Sans tạm", system-ui, sans-serif; --body: "IBM Plex Sans", "IBM Plex Sans tạm", system-ui, sans-serif; --r: 6px; --r-lg: 8px;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
 :root[data-mode="logic"][data-theme="dark"] {
@@ -41,7 +41,7 @@
   --ultra: #1A8917; --ultra-fill: #1A8917; --ultra-2: #156D12; --ultra-deep: #115A0F; --ultra-wash: #EEF6EE; --placeholder: #6B6B6B;
   --rail: #FAFAFA; --rail-ink: #242424; --rail-dim: #6B6B6B; --rail-cur: #EEF6EE; --rail-cur-ink: #156D12;
   --gold: #1A8917; --on-gold: #FFFFFF;
-  --display: "Newsreader", Georgia, serif; --body: "Literata", Georgia, serif; --r: 4px; --r-lg: 6px;
+  --display: "Newsreader", "Newsreader tạm", "Times New Roman", serif; --body: "Literata", "Literata tạm", "Times New Roman", serif; --r: 4px; --r-lg: 6px;
   --ease: cubic-bezier(.25, .1, .25, 1);
 }
 :root[data-mode="ngon-ngu"][data-theme="dark"] {
@@ -54,7 +54,7 @@
   --ultra: #0E7A38; --ultra-fill: #0E7A38; --ultra-2: #0B6A30; --ultra-deep: #08502A; --ultra-wash: rgba(14, 122, 56, .10); --placeholder: #6E687B;
   --rail: #FAF9FC; --rail-ink: #18151F; --rail-dim: #5F596C; --rail-cur: rgba(14, 122, 56, .12); --rail-cur-ink: #0E7A38;
   --gold: #1ED760; --on-gold: #08130C;
-  --display: "Lexend", system-ui, sans-serif; --body: "Lexend", system-ui, sans-serif; --r: 14px; --r-lg: 18px;
+  --display: "Lexend", "Lexend tạm", system-ui, sans-serif; --body: "Lexend", "Lexend tạm", system-ui, sans-serif; --r: 14px; --r-lg: 18px;
   --ease: cubic-bezier(.22, .9, .3, 1);
 }
 :root[data-mode="am-nhac"][data-theme="dark"] {
@@ -68,7 +68,7 @@
   --ultra: #2A8000; --ultra-fill: #2A8000; --ultra-2: #2F8F00; --ultra-deep: #1F5E00; --ultra-wash: #EAF7DD; --placeholder: #777777; --xp: #58CC02;
   --rail: #FFFFFF; --rail-ink: #4B4B4B; --rail-dim: #6F6F6F; --rail-cur: #EAF7DD; --rail-cur-ink: #2A8000;
   --gold: #FFC800; --on-gold: #3C3C3C;
-  --display: "Nunito", system-ui, sans-serif; --body: "Nunito", system-ui, sans-serif; --r: 14px; --r-lg: 18px;
+  --display: "Nunito", "Nunito tạm", system-ui, sans-serif; --body: "Nunito", "Nunito tạm", system-ui, sans-serif; --r: 14px; --r-lg: 18px;
   --ease: cubic-bezier(.34, 1.56, .64, 1);
 }
 :root[data-mode="van-dong"][data-theme="dark"] {
@@ -81,7 +81,7 @@
   --ultra: #4752C4; --ultra-fill: #5865F2; --ultra-2: #4752C4; --ultra-deep: #3C45A5; --ultra-wash: #EEF0FE; --placeholder: #6D6F78;
   --rail: #E3E5E8; --rail-ink: #313338; --rail-dim: #5C5E66; --rail-cur: #D4D7DC; --rail-cur-ink: #060607;
   --gold: #5865F2; --on-gold: #FFFFFF; --live: #23A55A;
-  --r: 8px; --r-lg: 8px; --display: "Be Vietnam Pro", system-ui, sans-serif;
+  --r: 8px; --r-lg: 8px; --display: "Be Vietnam Pro", "Be Vietnam Pro tạm", system-ui, sans-serif;
   --ease: cubic-bezier(.3, 1.2, .5, 1);
 }
 :root[data-mode="giao-tiep"][data-theme="dark"] {
@@ -94,7 +94,7 @@
   --ultra: #4C6A5A; --ultra-fill: #557363; --ultra-2: #4C6A5A; --ultra-deep: #3F5C4C; --ultra-wash: #E7EEE9; --placeholder: #6E687A;
   --rail: #EFECF4; --rail-ink: #2E2A38; --rail-dim: #625C6E; --rail-cur: #E2EAE4; --rail-cur-ink: #3F5C4C;
   --gold: #9CC3AD; --on-gold: #1B1A21;
-  --display: "Quicksand", system-ui, sans-serif; --body: "Quicksand", system-ui, sans-serif; --r: 16px; --r-lg: 22px;
+  --display: "Quicksand", "Quicksand tạm", system-ui, sans-serif; --body: "Quicksand", "Quicksand tạm", system-ui, sans-serif; --r: 16px; --r-lg: 22px;
   --ease: cubic-bezier(.4, 0, .2, 1);
 }
 :root[data-mode="noi-tam"][data-theme="dark"] {
@@ -107,7 +107,7 @@
   --ultra: #2F6B3A; --ultra-fill: #2F6B3A; --ultra-2: #285C32; --ultra-deep: #1F4A27; --ultra-wash: #E3EEDD; --placeholder: #66705F; --earth: #8A5A33;
   --rail: #E7EDDF; --rail-ink: #1F2A1F; --rail-dim: #56614F; --rail-cur: #D3E3C9; --rail-cur-ink: #23532C;
   --gold: #8BBE5A; --on-gold: #142014;
-  --display: "Bricolage Grotesque", system-ui, sans-serif; --r: 14px; --r-lg: 24px;
+  --display: "Bricolage Grotesque", "Bricolage Grotesque tạm", system-ui, sans-serif; --r: 14px; --r-lg: 24px;
   --ease: cubic-bezier(.2, .9, .25, 1);
 }
 :root[data-mode="tu-nhien"][data-theme="dark"] {
@@ -162,6 +162,8 @@
 .mb-mode[aria-pressed="true"] { background: var(--ultra-fill); color: var(--on-fill); border-color: transparent; }
 .mb-vibe { border: 1.5px solid var(--ultra); color: var(--ultra); }
 .mb-vibe small { font-size: 11px; opacity: .8; }
+.mb-side { display: none; align-items: center; min-height: 40px; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--sheet); color: var(--ink-2); font: 600 13px/1 var(--body); cursor: pointer; }
+.mb-side:hover { border-color: var(--ultra); color: var(--ultra); }
 .mb-status { display: flex; gap: 8px; margin-left: auto; }
 .mb-plan { color: var(--ink-3); }
 .mb-xp { cursor: default; gap: 9px; }
@@ -176,6 +178,8 @@
 @media (min-width: 1280px) {
   body.has-side .stage { grid-template-columns: minmax(0, 1fr) 20px var(--side-w, 380px); gap: 0; }
   body.has-side .view { padding-right: 8px; }
+  body:not(.has-side) .side { display: none; }
+  .mb-side { display: inline-flex; }
   body.has-side .side-handle { display: block; }
   body.has-side .side { position: sticky; top: 16px; max-height: calc(100svh - 32px); overflow: auto; scrollbar-width: thin; }
   :root[data-mode="logic"] body.has-side .stage { grid-template-columns: minmax(0, 1fr) 20px var(--side-w, 42%); }
@@ -519,6 +523,8 @@ body.focus main { padding-top: 76px; }
   body.focus .focus-menu { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); }
   body.focus.rail-open .focus-menu { left: 14px; }
   body.focus .tabs { display: none; }
+  body.focus::after { content: ""; position: fixed; z-index: 33; inset: auto 0 0; height: calc(76px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); } /* the Menu button and the microphone stand on this strip, not on the text */
+  body.focus .vc { bottom: calc(12px + env(safe-area-inset-bottom)); }
   body.focus .rail { padding: 18px 12px calc(76px + env(safe-area-inset-bottom)); } /* the Menu button stays on top of it */
   body.focus .menu { display: block; max-height: 68vh; max-height: 68svh; overflow-y: auto; overscroll-behavior: contain; }
   body.focus main { padding-top: 0; padding-bottom: 96px; }
@@ -679,7 +685,7 @@ body.side-resizing { cursor: col-resize; user-select: none; }
 
 /* Ngôn ngữ: easier reading. Sans for the interface (menu, buttons, labels), Literata only for what is read at length,
    at 19px with 1.8 line height, a 66-character measure and room between paragraphs. */
-:root[data-mode="ngon-ngu"] { --body: "Be Vietnam Pro", system-ui, sans-serif; --read: "Literata", Georgia, serif; }
+:root[data-mode="ngon-ngu"] { --body: "Be Vietnam Pro", "Be Vietnam Pro tạm", system-ui, sans-serif; --read: "Literata", "Literata tạm", "Times New Roman", serif; }
 :root[data-mode="ngon-ngu"] :is(.view .rich, .lede, .desk-hero p, .myth, .story-box .rich, .story-hist .rich, .para) { font-family: var(--read); }
 :root[data-mode="ngon-ngu"] .view .rich { font-size: 19px; line-height: 1.8; color: #2A2A2A; font-optical-sizing: auto; text-wrap: pretty; hyphens: manual; }
 :root[data-mode="ngon-ngu"][data-theme="dark"] .view .rich { color: #DEDEDE; }

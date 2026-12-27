@@ -195,6 +195,20 @@ test('v2: sessions are counted per intelligence for the profile analysis', async
   assert.ok(JSON.parse(insightPayload(S)).theoTriTue.length === 3);
 });
 
+test('fonts: every file is on the site, nothing comes from Google, and a stand-in with all Vietnamese letters is ready', () => {
+  const pub = new URL('../', root), css = readFileSync(new URL('fonts/fonts.css', pub), 'utf8');
+  for (const [, f] of css.matchAll(/url\("([^"]+)"\)/g)) assert.ok(existsSync(new URL(`fonts/${f}`, pub)), f);
+  for (const f of ['index.html', 'chinh-sach.html', 'dieu-khoan.html', 'v2/index.html', 'v2/chinh-sach.html', 'v2/dieu-khoan.html']) {
+    const html = readFileSync(new URL(f, pub), 'utf8');
+    assert.match(html, /fonts\/fonts\.css/, f); assert.doesNotMatch(html, /fonts\.g(oogleapis|static)\.com/, f);
+    for (const [, p] of html.matchAll(/rel="preload" href="([^"]+)"/g)) assert.ok(existsSync(new URL(p, new URL(f, pub))), p);
+  }
+  for (const f of ['css/app.css', 'v2/css/app.css', 'v2/css/modes.css']) for (const [, name] of readFileSync(new URL(f, pub), 'utf8').matchAll(/--(?:display|body|read): "([^"]+)"/g)) {
+    assert.match(readFileSync(new URL(f, pub), 'utf8'), new RegExp(`"${name}", "${name} tạm"`), `${f}: ${name} has no stand-in`);
+    assert.ok(css.includes(`font-family: "${name}";`) && css.includes(`font-family: "${name} tạm";`), `${name} is not in fonts.css`);
+  }
+});
+
 test('a wide table inside a tool panel scrolls in its box instead of widening the page on phones', () => {
   const css = readFileSync(new URL('../public/v2/css/modes.css', import.meta.url), 'utf8');
   assert.match(css, /^\.tool \{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\)/m);

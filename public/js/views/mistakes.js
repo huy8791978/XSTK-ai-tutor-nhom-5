@@ -34,7 +34,7 @@ export function render(root) {
   root.append(
     h('section.panel.ticket', { style: 'margin-bottom:24px', 'aria-label': 'Theo tính năng' },
       h('div.board', {},
-        h('div.row.top-tier', {}, h('b', {}, 'Tổng lỗi'), h('span', {}, `${s.n} phiên đã ghi · ${p.sessions.filter((x) => x.score < 5).length} phiên dưới 5 điểm`), h('em', { style: 'font-size:48px;color:var(--red)' }, String(s.mistakeCount))),
+        h('div.row.top-tier', {}, h('b', {}, 'Tổng lỗi'), h('span', {}, `${s.n} phiên đã ghi · ${p.sessions.filter((x) => x.score < 5).length} phiên dưới 5 điểm`), h('em', { style: `font-size:48px;color:var(--${s.mistakeCount ? 'red' : 'ink'})` }, String(s.mistakeCount))),
         ...(rows.length ? rows.map((r) => h('div.row', {}, h('b', {}, r.name), h('span', {}, `${r.n} phiên · ${r.low} phiên dưới 5 điểm · điểm TB ${fmtScore(r.avg)}`), h('em', {}, String(r.mistakes))))
           : [h('div.row', {}, h('b', {}, '—'), h('span', {}, 'Chưa có dữ liệu.'), h('em', {}, '0'))]))),
     h('div.work', {},

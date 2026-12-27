@@ -22,8 +22,8 @@
   --green: #0E9F6E;
   --green-ink: #08704D;
   --green-wash: #E2F5EC;
-  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --body: "Be Vietnam Pro", system-ui, sans-serif;
+  --display: "Barlow Condensed", "Barlow Condensed tạm", sans-serif;
+  --body: "Be Vietnam Pro", "Be Vietnam Pro tạm", system-ui, sans-serif;
   --r: 4px;
   --r-lg: 4px;
   --ease: cubic-bezier(.16, 1, .3, 1);
@@ -473,7 +473,7 @@ a.row.thread-row { color: inherit; text-decoration: none; }
 a.row.thread-row:hover strong { color: var(--ultra); text-decoration: underline; text-underline-offset: 3px; }
 a.row.thread-row small { display: inline; }
 .reply { border-left-width: 1px; }
-.chip[aria-pressed="true"] { border-color: var(--ultra-fill); color: #fff; background: var(--ultra-fill); }
+.chip[aria-pressed="true"] { border-color: var(--ultra); color: var(--ultra); background: var(--ultra-wash); box-shadow: inset 0 0 0 1px var(--ultra); } /* a choice, not an action: only buttons are filled */
 
 /* Header: title + actions on one row, the description spans the full width below */
 .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px; }
@@ -672,6 +672,10 @@ kbd.key.val { background: var(--paper); color: var(--ink); border: 1px solid var
 .vc { position: fixed; right: 16px; bottom: 16px; z-index: 35; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
 .vc > * { pointer-events: auto; }
 .vc-row { display: flex; align-items: center; gap: 8px; }
+/* Only the microphone stands over the page; the other two come out while it is pointed at, focused or listening. */
+.vc .vc-row { pointer-events: none; } .vc .vc-row > * { pointer-events: auto; } .vc:is(:hover, :focus-within) .vc-row { pointer-events: auto; }
+.vc .vc-row > :where(.vc-help, .vc-always:not(.on)) { visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s; }
+.vc:is(:hover, :focus-within) .vc-row > *, .vc:has(.vc-mic.on, .vc-panel:not([hidden])) .vc-row > * { visibility: visible; opacity: 1; }
 .vc-mic { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--ultra-fill); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 22px -6px rgba(var(--shade), .5); touch-action: none; -webkit-user-select: none; user-select: none; }
 .vc-mic .ic { width: 22px; height: 22px; }
 .vc-mic.on { background: var(--red); animation: vc-pulse 1.2s ease-in-out infinite; }
@@ -727,7 +731,7 @@ dialog.mi-pick h2 { font: 700 26px/1.15 var(--display); margin: 0 0 6px; }
 .mi-card b { font-size: 15.5px; }
 .mi-card > span:last-child { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
 
-/* The outline that marks "this part suits you". */
+/* The outline that marks "this part suits you". Not gold: gold is where you are (focus, current step). */
 [data-mi="ngon-ngu"] :is(.definition, .reveal, .prob-text, .lesson-list .q, .field:has(textarea:not([name^="ask"]):not([name^="exp-"]))),
 [data-mi="logic"] :is(.board, .detents, .casio, .katex-display),
 [data-mi="khong-gian"] :is(figure.viz, .mm-wrap, .pane canvas, .board-canvas),
@@ -737,7 +741,7 @@ dialog.mi-pick h2 { font: 700 26px/1.15 var(--display); margin: 0 0 6px; }
 [data-mi="giao-tiep"][data-page="van-dap"] .field,
 [data-mi="noi-tam"] :is(.field:has(textarea[name^="exp-"]), .odo, .polya-guide),
 [data-mi="noi-tam"]:is([data-page="ho-so"], [data-page="thong-ke"], [data-page="on-tap"]) .pane .panel {
-  outline: 2px solid var(--gold); outline-offset: 5px; border-radius: var(--r);
+  outline: 2px solid color-mix(in srgb, var(--ultra) 40%, transparent); outline-offset: 5px; border-radius: var(--r);
 }
 /* What comes first. */
 [data-mi="khong-gian"] .work > :has(figure.viz, .mm-wrap, .qtable, .sim canvas) { order: -1; }
@@ -749,7 +753,7 @@ dialog.mi-pick h2 { font: 700 26px/1.15 var(--display); margin: 0 0 6px; }
 [data-mi="van-dong"] .stack > .toolbar { order: -1; }
 [data-mi="van-dong"] :is(.btn, .opt) { min-height: 52px; }
 [data-mi="am-nhac"] .btn-row > .btn:is(:has(use[href="#i-speaker"]), :has(use[href="#i-mic"])) { order: -1; }
-[data-mi="am-nhac"] .btn:not(.sound-btn):is(:has(use[href="#i-speaker"]), :has(use[href="#i-mic"])) { border-color: var(--gold); background: var(--gold-wash); color: var(--gold-ink); min-height: 48px; }
+[data-mi="am-nhac"] .btn:not(.sound-btn, .btn-primary):is(:has(use[href="#i-speaker"]), :has(use[href="#i-mic"])) { border-color: var(--ultra); background: var(--ultra-wash); color: var(--ultra); min-height: 48px; }
 [data-mi="am-nhac"] .vc-mic { width: 64px; height: 64px; }
 [data-mi="tu-nhien"] .stack > :has(.drows, .qtable) { order: -1; }
 [data-mi="giao-tiep"] details:has(textarea[name^="ask"]) > summary { font-weight: 700; color: var(--ultra); }

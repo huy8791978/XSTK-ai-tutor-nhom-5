@@ -17,7 +17,7 @@ export async function until(fn, what, ms = 10_000) {
 }
 
 const ROOT = fileURLToPath(new URL('../../public', import.meta.url));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 
 /** api(task, payload) → { status?, body }. down: paths that fail, to play a lost connection. */
 export async function serve(api) {
@@ -77,7 +77,7 @@ export async function launch() {
     const p = {
       errors, s,
       eval: async (f, ...a) => { const r = await s('Runtime.evaluate', { expression: `(${f})(...${JSON.stringify(a)})`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; },
-      open: async (hash = '') => { await s('Page.navigate', { url: `${url}/v2/${hash}` }); await until(() => p.eval(() => !!document.querySelector('.pane:not([hidden])') && document.body.classList.contains('vc-ready')).catch(() => false), `the page ${hash || 'home'}`); },
+      open: async (hash = '') => { await s('Page.navigate', { url: `${url}/v2/${hash}` }); await until(() => p.eval(() => !!document.querySelector('.pane:not([hidden])') && document.body.classList.contains('vc-ready')).catch(() => false), `the page ${hash || 'home'}`); await p.eval(() => document.fonts.ready.then(() => true)); }, // a font that arrives moves the buttons
       go: async (route) => { await p.eval((r) => { location.hash = r; }, route); await until(() => p.eval((r) => document.body.dataset.page === r.split('?')[0], route), `page ${route}`); },
       text: (sel = 'main') => p.eval((q) => [...document.querySelectorAll(q)].filter((e) => e.checkVisibility()).map((e) => e.innerText).join('\n'), sel),
       /** A real click in the middle of the first visible match (optionally by its text); fails when something else is on top. */

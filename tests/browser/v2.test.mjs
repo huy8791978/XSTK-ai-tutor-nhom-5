@@ -76,6 +76,23 @@ flow('Thiên nhiên: the plant stays when the browser takes its WebGL away, as p
   await until(async () => await painted() > 1000, 'another plant without WebGL');
 });
 
+flow('the page keeps its room: tools open where one works, the choice is kept, only the microphone floats', { store: as('logic') }, async (p) => {
+  const side = () => p.eval(() => ({ open: document.querySelector('.side').checkVisibility(), button: document.querySelector('.mb-side')?.innerText, room: Math.round(document.querySelector('.view').getBoundingClientRect().width) }));
+  await p.open('#kiem-dinh');
+  await until(async () => (await side()).open, 'the tools on a calculation page');
+  await p.go('ho-so');
+  await until(async () => (await side()).button === 'Hiện công cụ', 'the tools put away on another page');
+  assert.ok((await side()).room > 850, 'the page has the whole width');
+  await p.click('.mb-side');
+  assert.ok((await side()).open);
+  await p.go('kiem-dinh'); await p.go('ho-so');
+  await until(async () => (await side()).open, 'the choice of this page is kept');
+  const floating = () => p.eval(() => [...document.querySelectorAll('.vc button')].filter((b) => b.checkVisibility({ visibilityProperty: true })).map((b) => b.className));
+  assert.deepEqual(await floating(), ['vc-mic']);
+  await p.eval(() => document.querySelector('.vc-mic').focus());
+  await until(async () => (await floating()).length === 3, 'the other two come out with it');
+});
+
 flow('lesson check: a failed one lowers the level, unless its question is reported', { store: as('logic', { 'xstk.profile.v1': JSON.stringify({ id: 'XS·1', sessions: [{ serial: 'a', at: 1, score: 10, lesson: 1, feature: 'lesson-check', topic: 'Bài 1', mistakes: [] }] }) }) }, async (p) => {
   await p.open('#lo-trinh');
   const level = () => p.eval(() => document.querySelector('.path .lv').dataset.lv);

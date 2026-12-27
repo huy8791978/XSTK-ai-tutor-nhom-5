@@ -4,13 +4,13 @@
 // (body[data-mi] rules in app.css). hint says, on each page, what was brought forward.
 export const MI = [
   { id: 'ngon-ngu', icon: 'pen', name: 'Ngôn ngữ', about: 'Bạn hiểu bài nhất khi đọc, viết và giải thích bằng lời.', hint: 'Định nghĩa, lời giải thích và lời giải được đưa lên trước, hình vẽ xếp sau.', routes: ['tu-luan', 'ly-thuyet', 'dinh-li', 'cong-thuc'] },
-  { id: 'logic', icon: 'sigma', name: 'Logic – Toán học', about: 'Bạn thích lập luận từng bước, công thức và con số.', hint: 'Các bước giải, công thức và cách bấm máy được đưa lên trước và viền vàng.', routes: ['trac-nghiem', 'kiem-dinh', 'uoc-luong', 'phan-phoi', 'bang-tra'] },
-  { id: 'khong-gian', icon: 'map', name: 'Hình ảnh – Không gian', about: 'Bạn nhớ bài qua hình vẽ, đồ thị, sơ đồ.', hint: 'Đồ thị, mô phỏng và bản đồ được đưa lên trước, vẽ to hơn và viền vàng.', routes: ['ban-do', 'bang-tra', 'mo-phong'] },
+  { id: 'logic', icon: 'sigma', name: 'Logic – Toán học', about: 'Bạn thích lập luận từng bước, công thức và con số.', hint: 'Các bước giải, công thức và cách bấm máy được đưa lên trước và viền xanh.', routes: ['trac-nghiem', 'kiem-dinh', 'uoc-luong', 'phan-phoi', 'bang-tra'] },
+  { id: 'khong-gian', icon: 'map', name: 'Hình ảnh – Không gian', about: 'Bạn nhớ bài qua hình vẽ, đồ thị, sơ đồ.', hint: 'Đồ thị, mô phỏng và bản đồ được đưa lên trước, vẽ to hơn và viền xanh.', routes: ['ban-do', 'bang-tra', 'mo-phong'] },
   { id: 'van-dong', icon: 'dice', name: 'Vận động', about: 'Bạn học bằng cách tự tay làm: thử, kéo, viết, bấm.', hint: 'Ô nhập, bảng viết tay và nút thao tác được đưa lên trước, nút bấm to hơn.', routes: ['mo-phong', 'mini-game', 'cham-bai'] },
   { id: 'am-nhac', icon: 'music', name: 'Âm nhạc – Nhịp điệu', about: 'Bạn nhớ tốt qua âm thanh, giọng đọc và nhịp điệu.', hint: 'Nút Đọc to, micro và giọng nói được đưa lên trước và làm nổi bật.', routes: ['mini-game', 'giong-noi', 'cong-thuc'] },
-  { id: 'tu-nhien', icon: 'leaf', name: 'Tự nhiên – Phân loại', about: 'Bạn thích quan sát số liệu thật, phân loại và tìm quy luật.', hint: 'Bảng số liệu, bảng tra và dữ liệu thực tế được đưa lên trước và viền vàng.', routes: ['so-lieu', 'phan-phoi', 'mo-phong'] },
+  { id: 'tu-nhien', icon: 'leaf', name: 'Tự nhiên – Phân loại', about: 'Bạn thích quan sát số liệu thật, phân loại và tìm quy luật.', hint: 'Bảng số liệu, bảng tra và dữ liệu thực tế được đưa lên trước và viền xanh.', routes: ['so-lieu', 'phan-phoi', 'mo-phong'] },
   { id: 'giao-tiep', icon: 'talk', name: 'Giao tiếp', about: 'Bạn học tốt khi hỏi đáp, trao đổi với người khác.', hint: 'Ô hỏi gia sư, hội thoại và thảo luận được đưa lên trước và làm nổi bật.', routes: ['dien-dan', 'van-dap', 'giong-noi'] },
-  { id: 'noi-tam', icon: 'card', name: 'Nội tâm', about: 'Bạn học tốt khi tự suy ngẫm, tự đánh giá và theo dõi tiến bộ.', hint: 'Ô tự suy nghĩ, điểm số và câu hỏi tự kiểm tra được đưa lên trước và viền vàng.', routes: ['ho-so', 'thong-ke', 'on-tap'] },
+  { id: 'noi-tam', icon: 'card', name: 'Nội tâm', about: 'Bạn học tốt khi tự suy ngẫm, tự đánh giá và theo dõi tiến bộ.', hint: 'Ô tự suy nghĩ, điểm số và câu hỏi tự kiểm tra được đưa lên trước và viền xanh.', routes: ['ho-so', 'thong-ke', 'on-tap'] },
 ];
 
 const KEY = 'xstk.mi';

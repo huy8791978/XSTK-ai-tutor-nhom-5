@@ -1,4 +1,4 @@
-// The mode switcher at the top of every page, and everything a mode changes outside the page itself: fonts, theme,
+// The mode switcher at the top of every page, and everything a mode changes outside the page itself: theme,
 // the side column and the mode's always-on tools (js/studio/*). Switching never reloads: work in progress stays.
 import { h, icon } from './ui.js';
 import { miOf, getMI } from './mi.js';
@@ -10,23 +10,15 @@ export const STUDIO = { 'khong-gian': 'spatial', logic: 'logic', 'ngon-ngu': 'li
 /** The studio module of a mode (cached by the module loader). */
 export const studioOf = (id) => (STUDIO[id] ? import(`./studio/${STUDIO[id]}.js`) : Promise.resolve(null));
 
-const fontsLoaded = new Set();
-function loadFonts(m) {
-  if (!m?.fonts || fontsLoaded.has(m.id)) return;
-  fontsLoaded.add(m.id);
-  document.head.append(h('link', { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?${m.fonts}&display=swap` }));
-}
-
 let cleanup = null, sideRoute = null;
 const side = () => document.querySelector('.side');
 
 /** Apply the current mode everywhere. first: on load (index.html already set theme and mode before paint). */
 export async function applyMode(first = false) {
-  const id = getMI(), m = miOf(id), root = document.documentElement;
+  const id = getMI(), root = document.documentElement;
   root.dataset.mode = id || '';
   if (!id) delete root.dataset.mode;
   document.body.dataset.mi = id || ''; // the per-page emphasis rules of the main site still apply
-  loadFonts(m);
   if (!first) setTheme(themeFor(id), false); else setTheme(root.dataset.theme, false);
   cleanup?.(); cleanup = null; sideRoute = null;
   paintBar();
@@ -34,6 +26,20 @@ export async function applyMode(first = false) {
   if (getMI() !== id) return; // switched again meanwhile
   cleanup = mod?.global?.() || null;
   fillSide();
+}
+
+// On a wide screen the side column takes 40% of the width: open by itself only where one reads or works on a problem
+// (Nội tâm keeps its journal everywhere). The student's own choice, per page, wins. Narrow screens show it below the page.
+const WORK = ['ly-thuyet', 'dinh-li', 'cham-bai', 'trac-nghiem', 'tu-luan', 'kiem-dinh', 'uoc-luong', 'phan-phoi', 'bang-tra', 'so-lieu'];
+const OKEY = 'xstk.v2.side';
+const picks = () => { try { return JSON.parse(localStorage.getItem(OKEY)) || {}; } catch { return {}; } };
+const sideOpen = (id, route) => picks()[route] ?? (id === 'noi-tam' || WORK.includes(route));
+function toggleSide() {
+  const route = document.body.dataset.page, open = !document.body.classList.contains('has-side');
+  try { localStorage.setItem(OKEY, JSON.stringify({ ...picks(), [route]: open })); } catch { /* private mode: this visit only */ }
+  document.body.classList.toggle('has-side', open);
+  paintBar();
+  bar.querySelector('.mb-side')?.focus();
 }
 
 /** Side column: the mode's companion tools next to every page except the home page (which shows them all). */
@@ -44,7 +50,8 @@ export async function fillSide() {
   if (getMI() !== id) return;
   const show = Boolean(mod?.side) && route !== 'trang-chu';
   el.hidden = !show;
-  document.body.classList.toggle('has-side', show);
+  document.body.classList.toggle('has-side', show && sideOpen(id, route));
+  paintBar();
   if (!show) { el.replaceChildren(); sideRoute = null; return; }
   if (sideRoute === `${id}|${route}`) return;
   sideRoute = `${id}|${route}`;
@@ -56,12 +63,13 @@ export async function fillSide() {
 const bar = document.querySelector('nav.modebar') || h('nav.modebar', { 'aria-label': 'Chế độ học theo đa trí tuệ' });
 export function paintBar() {
   const id = getMI(), p = getProgress(), lv = levelOf(p.xp);
-  const m = miOf(id);
+  const m = miOf(id), open = document.body.classList.contains('has-side');
   bar.replaceChildren(
     m ? h('p.mb-cur', {}, icon(m.icon), h('span', {}, 'Trí tuệ của bạn: '), h('b', {}, m.name), h('button.mb-change', { type: 'button', onclick: () => chooseMode(true) }, 'Đổi')) : '',
     h('div.mb-status', {},
       id === 'van-dong' ? h('span.mb-xp', { title: `Cấp ${lv.level}: ${lv.into}/${lv.need} XP` },
-        h('b', {}, `${p.streak} ngày`), h('span.xpbar', { role: 'progressbar', 'aria-label': 'XP của cấp này', 'aria-valuemin': 0, 'aria-valuemax': lv.need, 'aria-valuenow': lv.into }, h('i', { style: `transform:scaleX(${lv.into / lv.need})` })), h('small', {}, `${p.xp} XP`)) : ''));
+        h('b', {}, `${p.streak} ngày`), h('span.xpbar', { role: 'progressbar', 'aria-label': 'XP của cấp này', 'aria-valuemin': 0, 'aria-valuemax': lv.need, 'aria-valuenow': lv.into }, h('i', { style: `transform:scaleX(${lv.into / lv.need})` })), h('small', {}, `${p.xp} XP`)) : '',
+      side()?.hidden === false ? h('button.mb-side', { type: 'button', 'aria-expanded': String(open), 'aria-controls': 'side', onclick: toggleSide }, open ? 'Ẩn công cụ' : 'Hiện công cụ') : ''));
 }
 
 // Side column width: drag the handle (or ←/→ on it); remembered in this browser.

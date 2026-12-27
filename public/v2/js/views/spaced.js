@@ -23,7 +23,7 @@ export function render(root) {
     const q = reviewQueue(load().sessions, getState());
     const due = q.filter((x) => x.isDue);
     if (!q.length) {
-      list.replaceChildren(h('div.board', {}, h('div.row.top-tier', {}, h('b', {}, 'Lịch ôn'), h('span', {}, t('Chưa có lỗi nào được ghi. Làm bài tập, vấn đáp hoặc chấm bài; chủ đề làm sai sẽ tự vào lịch ôn.')), h('em', {}, '0'))),
+      list.replaceChildren(h('div.board', {}, h('div.row.top-tier', {}, h('b', {}, 'Lịch ôn'), h('span', {}, t('Chưa có lỗi nào được ghi. Làm bài tập, vấn đáp hoặc chấm bài; chủ đề làm sai sẽ tự vào lịch ôn.')), h('em', { style: 'color:var(--ink)' }, '0'))),
         h('div.btn-row', { style: 'margin-top:14px' }, h('a.btn.btn-primary', { href: '#trac-nghiem' }, 'Làm bài trắc nghiệm')));
       return;
     }

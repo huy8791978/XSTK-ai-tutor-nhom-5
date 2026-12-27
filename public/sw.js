@@ -1,5 +1,5 @@
 // Offline support. Same-origin files: network first (a deploy is seen at once), the cache when offline.
-// Versioned CDN files (KaTeX, MathLive, fonts): cache first. /api/* (AI, forum, voice) is never cached.
+// Versioned CDN files (KaTeX, MathLive): cache first. /api/* (AI, forum, voice) is never cached.
 const CACHE = 'xstk-v1';
 // tests/sw.test.mjs checks this lists every module, so a new page cannot be forgotten.
 const SHELL = [
@@ -89,7 +89,7 @@ self.addEventListener('fetch', (e) => {
     }).catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match('index.html'))));
     return;
   }
-  if (/^(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(url.hostname)) {
+  if (url.hostname === 'cdn.jsdelivr.net') {
     e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
       if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
       return res;

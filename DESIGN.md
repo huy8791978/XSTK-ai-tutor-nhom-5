@@ -249,7 +249,7 @@ Four inks on cool paper, named after what they do on a printed ticket.
 - **Hairline** (rule): light dividers between steps and around inset blocks.
 - **Hairline Strong** (rule-2): panel borders, input borders, waiting step tickets, chart axes, Galton pegs.
 - **Row Rule** (row-rule): the faint divider between result-board rows, mistakes and plan items.
-- **Fill tokens** (ultra-fill, rail, ink-fill): the surfaces that carry white text (primary button and chosen chip, the rail and mobile top bar, toast and bubbles; ok-fill and err-fill for voice bubbles that report success or failure). In light they equal ultra and ink; they exist so the dark theme can keep them deep while ultra and ink turn light. **Deep Ultramarine** (ultra-deep) is the ridge under the primary button and the text of a key idea.
+- **Fill tokens** (ultra-fill, rail, ink-fill): the surfaces that carry white text (primary button, the rail and mobile top bar, toast and bubbles; ok-fill and err-fill for voice bubbles that report success or failure). In light they equal ultra and ink; they exist so the dark theme can keep them deep while ultra and ink turn light. **Deep Ultramarine** (ultra-deep) is the ridge under the primary button and the text of a key idea.
 - **Field neutrals** (placeholder, preview-empty, drop-border, drop-bg): placeholder text, the empty formula preview, the dashed drop-zone border and its faint fill.
 
 ### Group and topic colours
@@ -261,14 +261,14 @@ Four inks on cool paper, named after what they do on a printed ticket.
 
 **The Red Is Earned Rule.** Red marks a score, a mistake or a rejection region, never decoration or a generic call to action. The one red control is a microphone while it listens. The primary action is ultramarine.
 
-**The Gold Is Focus Rule.** Gold signals where you are (focus ring, current step, selection), what suits you (the outline around parts that fit the chosen intelligence) and what was printed (serials). One exception: the single call to action on the home ticket is gold, because it sits on ultramarine. No other page has a gold primary button. Gold text on paper always uses gold-ink, never raw gold.
+**The Gold Is Focus Rule.** Gold signals where you are (focus ring, current step, selection) and what was printed (serials). What suits the chosen intelligence is outlined in a pale ultramarine instead. One exception: the single call to action on the home ticket is gold, because it sits on ultramarine. No other page has a gold primary button. Gold text on paper always uses gold-ink, never raw gold.
 
 ### Dark theme
 The same four inks on a dark ground, for studying at night. `index.html` sets `data-theme` on `<html>` before the first paint: the student's choice (header moon/sun button, stored as `xstk.theme`), else the system's. Every colour is a token, so the dark set is only token values in `app.css`:
 - **Ground and surfaces:** paper #0D1029, sheet #151A3B, rule #262D5C, rule-2 #3A4280, row-rule #20264F.
 - **Text:** ink #E7EAFA, ink-2 #C3C9E8, ink-3 #A3AAD0.
 - **Inks lifted for a dark ground:** ultra #9AA8FF (text, lines, curves), red #FF5D72 / red-ink #FF9AA8, gold-ink #F5CD4A, green #2FC48D / green-ink #6EDDB3; washes darken (ultra-wash #1F2757, red-wash #3A1522, gold-wash #3A3010, green-wash #0F3328).
-- **Fills that carry white text keep their own tokens** so they stay deep enough: ultra-fill #3346C4 (primary button, chosen chip, own message), rail #141C5E (rail, home ticket, draw cage), ink-fill #2B3266 (toast, bubbles). The mobile top bar becomes sheet.
+- **Fills that carry white text keep their own tokens** so they stay deep enough: ultra-fill #3346C4 (primary button, own message), rail #141C5E (rail, home ticket, draw cage), ink-fill #2B3266 (toast, bubbles). The mobile top bar becomes sheet.
 - **Textures:** the drop-zone waves sit just above the ground (#1E2550), never light lines on dark; the select chevron and ticket band take the light ultramarine.
 - Canvases (Galton board, 3D mind map) and the 2D mind map read the inks from CSS and repaint on `themechange`. The handwriting board stays white paper in both themes.
 
@@ -288,12 +288,15 @@ The same four inks on a dark ground, for studying at night. `index.html` sets `d
 
 - **Shared by all eight:** page titles are sentence case at 700, not uppercase; the header keeps its hairline frame but no fill and no picture; the focus halo is a tint of the mode's primary. Only Vận động keeps a ridge (4px) under the primary button. Each lesson keeps one colour in every mode.
 - **Theme:** a mode opens in the theme above until the student picks light or dark. That pick (`xstk.v2.theme`) then holds in all eight modes.
+- **One filled button:** on a mode's home page only «Bắt đầu / Học tiếp» is filled; the buttons in the hero are outlined.
+- **Side column:** from 1280px it is open by itself only on pages where one reads or works on a problem (everywhere in Nội tâm). «Ẩn công cụ / Hiện công cụ» in the mode bar changes it, remembered per page.
 - **Hero:** each mode opens with one scene that shows its way of learning. Thiên nhiên grows a plant with the student's progress, chosen from twelve kinds. Each is one ink-and-watercolour picture (`public/v2/img/cay`) that `public/v2/js/plants.js` cuts into stems, leaves and flowers: they unfold in one unbroken growth, and a stage is that growth held part of the way. With reduced motion the plant stands still.
 
 ## Typography
 
-**Display Font:** Barlow Condensed (with Arial Narrow, sans-serif), weights 600-800
-**Body Font:** Be Vietnam Pro (with system-ui, sans-serif), weights 400-700
+**Display Font:** Barlow Condensed, weights 600-800
+**Body Font:** Be Vietnam Pro, weights 400-700
+**Loading:** every font of both sites is served from `public/fonts`. Until one arrives, its «tạm» stand-in in `fonts.css` shows: Arial or Times New Roman stretched to the same width and line height. Never fall back to Georgia or Arial Narrow: on Windows they break Vietnamese letters.
 
 **Character:** A condensed, heavy numeral face straight off a result board, paired with a Vietnamese-first humanist sans that carries every diacritic cleanly through long explanations.
 
@@ -357,6 +360,7 @@ Printed, firm, ultramarine-outlined.
 ### Chips (Tags)
 - **Style:** filled wash with matching ink, 600 12.5px, padding 4px 9px, 6px radius, no border.
 - **Variants:** mistake (red-wash/red-ink), topic (its family colour), ok (green), gold (serial context). Paired with a session serial tag in the serial type.
+- **Choice chips** (`.chip`, tabs of a page): the chosen one takes ultra-wash with ultramarine text and a 2px ultramarine edge. Only buttons that act are filled.
 
 ### Cards / Containers (Panels)
 - **Corner Style:** 4px.
@@ -402,7 +406,7 @@ Two three.js scenes with React controls (`lab/`, styles in `public/css/lab.css`,
 Answers are sheet cards with a hairline; the student's own messages are ultra-fill, aligned right. The first paragraph of a longer answer is lifted as the key idea: ultra-wash, 600 weight, under an 11px tracked "Ý chính". Bold terms read as highlighter: gold-wash over the lower part of the line and a dotted gold-ink underline.
 
 ### Voice Controls
-A 52px ultramarine microphone fixed at the bottom right (in the bottom bar on mobile, with the two pills at the foot of the «Thêm» sheet), red and pulsing while it listens, with two 34px pills for always-on listening and help. What was heard appears in a small dark bubble: green for done, red for failed, gold when it needs a spoken confirmation.
+A 52px ultramarine microphone fixed at the bottom right (in the bottom bar on mobile, with the two pills at the foot of the «Thêm» sheet), red and pulsing while it listens, with two 34px pills for always-on listening and help, which show only while it is pointed at, focused or listening. What was heard appears in a small dark bubble: green for done, red for failed, gold when it needs a spoken confirmation.
 
 ### Stamps and Medal
 Progress is stamped, not scored with badges. The profile shows 112px dashed circular stamps, slightly turned; unearned ones are dotted at 40%. A newly finished step brings a dark notice with a gold medal, and a short chime if the student turned sound on.
