@@ -16,13 +16,15 @@ const PHONE = { w: 375, h: 812 };
 
 describe('/v2/', { concurrency: 3 }, () => { // tabs do not share anything
 let chrome;
-before(async () => { chrome = await launch(); });
+/** On GitHub: the reason of a failure as an annotation, readable on the run's page without opening the log. */
+const say = (name) => (e) => { if (process.env.CI) console.log(`\n::error title=${name.replace(/[:,]/g, ' ')}::${String(e.message).slice(0, 1500).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`); throw e; };
+before(async () => { chrome = await launch().catch(say('Chrome')); });
 after(() => chrome?.close());
 
 /** One student on one server; anything the page throws fails the test. */
 const flow = (name, opts, fn, api = good) => test(name, { timeout: 60_000 }, async () => {
   const srv = await serve(api), p = await chrome.page(srv.url, opts);
-  try { await fn(p, srv); assert.deepEqual(p.errors, [], 'errors in the console'); } finally { await p.close(); srv.close(); }
+  try { await fn(p, srv); assert.deepEqual(p.errors, [], 'errors in the console'); } catch (e) { say(name)(e); } finally { await p.close(); srv.close(); }
 });
 const profile = (p) => p.eval(() => JSON.parse(localStorage.getItem('xstk.profile.v1') || '{"sessions":[]}').sessions);
 
