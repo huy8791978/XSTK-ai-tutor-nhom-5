@@ -4,6 +4,7 @@
 import { h, rich } from '../ui.js';
 import { binomPmf, poissonPmf, normalRange, ciMean, ciProp, sizeMean } from '../statlib.js';
 import { tool, fm, val, field } from './kit.js';
+import { plainMath } from '../md.js';
 
 const CONF = { label: 'Độ tin cậy (vd 0,95)', value: '0,95' };
 export const FORMULAS = [
@@ -22,7 +23,7 @@ export const FORMULAS = [
 ];
 
 export function sandbox(id = 'sandbox') {
-  const pick = h('select', { 'aria-label': 'Chọn công thức' }, FORMULAS.map((f, i) => h('option', { value: i }, f.name.replace(/\$/g, '').replace(/\\/g, ''))));
+  const pick = h('select', { 'aria-label': 'Chọn công thức' }, FORMULAS.map((f, i) => h('option', { value: i }, plainMath(f.name))));
   const box = h('div.sb-inputs'), out = h('div.sb-out', { 'aria-live': 'polite' });
   let fields = [];
   const compute = () => {

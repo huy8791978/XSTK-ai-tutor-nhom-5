@@ -2,6 +2,7 @@
 import { h, rich, run, toast } from '../ui.js';
 import { mathField } from '../mathinput.js';
 import { VISIT } from '../api.js';
+import { tr } from '../i18n.js';
 import { isMod, modToken, setMod, clearMod } from '../role.js';
 
 export const meta = { title: 'Diễn đàn XSTK', lede: 'Nơi người học trao đổi về Xác suất Thống kê: đặt câu hỏi, chia sẻ cách giải, thảo luận đề thi.\nHãy lịch sự và không đăng thông tin cá nhân.' };
@@ -11,6 +12,9 @@ const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
+// Shown while the forum has few posts: questions to start from. They only fill the form in; the student writes and posts.
+const FEW = 5, STARTERS = [['Khi nào dùng phân phối Poisson thay cho nhị thức?', 'Phân phối thông dụng'], ['P(A/B) và P(B/A) khác nhau thế nào?', 'Xác suất có điều kiện & Bayes'],
+  ['Khoảng tin cậy 95% nghĩa là gì?', 'Ước lượng tham số'], ['Khi nào dùng z, khi nào dùng t để kiểm định trung bình?', 'Kiểm định giả thuyết']];
 const when = (t) => new Date(t).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
 export async function api(path, body) {
@@ -139,12 +143,13 @@ function index(root) {
   const load = (btn) => run(btn || bReload, listBox, async () => {
     const d = await api(`?topic=${encodeURIComponent(filter.value)}`);
     if (filter.options.length === 1) d.topics.forEach((t) => filter.append(h('option', {}, t)));
-    if (!d.threads.length) return h('div.panel.empty', {}, h('p', {}, 'Chưa có bài viết nào. Hãy mở đầu cuộc thảo luận!'));
-    return h('div.panel', {}, h('div.board', {}, d.threads.map((t) => {
+    const ideas = d.threads.length < FEW && !filter.value ? starters() : '';
+    if (!d.threads.length) return [h('div.panel.empty', {}, h('p', {}, 'Chưa có bài viết nào. Hãy mở đầu cuộc thảo luận!')), ideas];
+    return [h('div.panel', {}, h('div.board', {}, d.threads.map((t) => {
       const row = h('a.row.thread-row', { href: `#dien-dan?id=${t.id}` },
         h('b', {}, t.topic), h('span', {}, h('strong', {}, t.title), h('small.muted', {}, ` · ${t.author} · ${when(t.last)}`)), h('em', {}, `${t.replies}`));
       return isMod() ? h('div.thread-mod', {}, row, delButton('thread', t.id, () => load())) : row;
-    })));
+    }))), ideas];
   }, 'Đang tải diễn đàn…');
   const bReload = h('button.btn.btn-ghost', { type: 'button', onclick: () => load() }, 'Tải lại');
   filter.onchange = () => load();
@@ -161,11 +166,15 @@ function index(root) {
     h('label.field', { for: title.id }, h('span', {}, 'Tiêu đề'), title),
     h('div.toolbar', { style: 'margin:0' }, h('label.field', { for: topic.id }, h('span', {}, 'Chủ đề'), topic), name.el),
     body, h('div.btn-row', {}, bPost), msg);
-  const bNew = h('button.btn.btn-primary', { type: 'button', onclick: () => {
-    form.hidden = !form.hidden;
+  const toggle = (on) => {
+    form.hidden = !on;
     if (!topic.options.length) [...filter.options].slice(1).forEach((o) => topic.append(h('option', {}, o.value)));
-    if (!form.hidden) title.focus();
-  } }, 'Viết bài mới');
+    if (on) title.focus();
+  };
+  const bNew = h('button.btn.btn-primary', { type: 'button', onclick: () => toggle(form.hidden) }, 'Viết bài mới');
+  const starters = () => h('section.panel.starters', { 'aria-label': 'Gợi ý để mở đầu' }, h('h2', {}, 'Gợi ý để mở đầu'),
+    h('p.muted', {}, 'Diễn đàn còn ít bài. Chọn một câu rồi viết thêm cho thành bài của bạn.'),
+    h('div.btn-row', {}, STARTERS.map(([q, tp]) => h('button.chip', { type: 'button', onclick: () => { toggle(true); title.value = tr(q); topic.value = tp; body.querySelector('textarea').focus(); } }, q))));
   bPost.onclick = () => run(bPost, msg, async () => {
     store.set(NAME_KEY, name.input.value.trim());
     const r = await api('', { title: title.value, topic: topic.value, body: body.querySelector('textarea').value, author: name.input.value });

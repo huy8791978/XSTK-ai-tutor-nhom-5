@@ -142,12 +142,12 @@
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Menu: minutes per feature */
-.nav .min { margin-left: auto; flex: none; white-space: nowrap; padding-left: 6px; font: 500 11.5px/1 var(--body); color: var(--rail-dim); font-variant-numeric: tabular-nums; }
+.nav .min { margin-left: auto; flex: none; white-space: nowrap; padding-left: 6px; font: 500 12px/1 var(--body); color: var(--rail-dim); font-variant-numeric: tabular-nums; }
 
 /* ---------- 3. Mode bar ---------- */
 .modebar { display: flex; align-items: center; gap: 10px; margin: -8px 0 22px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
 .modebar::-webkit-scrollbar { display: none; }
-.modebar:empty::before { content: ""; height: 42px; } /* the filled bar's height, reserved before the JS runs */
+.modebar:empty::before { content: ""; height: 46px; } /* the filled bar's height, reserved before the JS runs */
 .stage:has(.view:empty) ~ .foot { visibility: hidden; }
 .view:empty { min-height: 100vh; min-height: 100svh; } /* keeps the footer below the fold until the first page renders */
 .mb-modes { display: flex; gap: 6px; }
@@ -161,7 +161,7 @@
 .mb-mode:active, .mb-vibe:active { transform: scale(.96); }
 .mb-mode[aria-pressed="true"] { background: var(--ultra-fill); color: var(--on-fill); border-color: transparent; }
 .mb-vibe { border: 1.5px solid var(--ultra); color: var(--ultra); }
-.mb-vibe small { font-size: 11px; opacity: .8; }
+.mb-vibe small { font-size: 12px; opacity: .8; }
 .mb-side { display: none; align-items: center; min-height: 40px; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--sheet); color: var(--ink-2); font: 600 13px/1 var(--body); cursor: pointer; }
 .mb-side:hover { border-color: var(--ultra); color: var(--ultra); }
 .mb-status { display: flex; gap: 8px; margin-left: auto; }
@@ -649,10 +649,10 @@ pre.tpl { margin: 0; padding: 14px; border-radius: var(--r); background: var(--p
 .pick-opt > span { display: grid; gap: 2px; }
 .pick-opt small { font-weight: 500; color: var(--ink-3); }
 dialog.vibe .vibe-body { max-height: 86dvh; overflow: auto; padding-bottom: 20px; }
-.mb-cur { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 6px 4px 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--sheet); color: var(--ink-2); font-size: 14px; white-space: nowrap; }
+.mb-cur { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 0 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--sheet); color: var(--ink-2); font-size: 14px; white-space: nowrap; }
 .mb-cur b { color: var(--ink); }
 .mb-cur .ic { width: 17px; height: 17px; color: var(--ultra); }
-.mb-change { min-height: 32px; padding: 4px 12px; border-radius: 999px; border: 0; background: var(--ultra-fill); color: var(--on-fill); font: 600 13px/1 var(--body); cursor: pointer; }
+.mb-change { min-width: 56px; min-height: 44px; padding: 4px 16px; border-radius: 999px; border: 0; background: var(--ultra-fill); color: var(--on-fill); font: 600 13px/1 var(--body); cursor: pointer; }
 
 /* Drag handle between the page and the side column (desktop): drag or arrow keys change its width. */
 .side-handle { display: none; align-self: stretch; position: sticky; top: 0; height: calc(100svh - 32px); cursor: col-resize; touch-action: none; }
@@ -663,7 +663,7 @@ body.side-resizing { cursor: col-resize; user-select: none; }
 .ticket-serial { position: static; display: block; text-align: right; margin-bottom: 4px; }
 /* Menu hover: a clear tint of the mode's accent on every rail (the plain wash was too faint on light rails). */
 :root[data-mode] .nav a:hover:not([aria-current="page"]) { background: color-mix(in srgb, var(--ultra) 13%, var(--rail)); color: var(--rail-ink); }
-:root[data-mode] .nav a[aria-current="page"] { background: color-mix(in srgb, var(--ultra) 20%, var(--rail)); }
+:root[data-mode] .nav a[aria-current="page"] { background: color-mix(in srgb, var(--ultra) 20%, var(--rail)); color: color-mix(in srgb, var(--rail-cur-ink) 60%, var(--ink)); }
 /* Âm nhạc: surfaces are see-through glass; dialogs must be solid so the page behind does not show through. */
 :root[data-mode="am-nhac"][data-theme="dark"] dialog { background: #1C1A22; }
 :root[data-mode="am-nhac"]:not([data-theme="dark"]) dialog { background: #FAF9FC; }
@@ -737,6 +737,7 @@ body.side-resizing { cursor: col-resize; user-select: none; }
 .dh-cover svg { position: absolute; left: 0; right: 0; bottom: 24px; width: 100%; height: 90px; fill: currentColor; }
 /* Vận động: path of lessons */
 .dh-streak { justify-self: start; padding: 6px 14px; border: 2px solid var(--rule-2); border-radius: 14px; font-weight: 800; color: #A35400; }
+:root[data-theme="dark"] .dh-streak { color: #FFC800; }
 .dh-path { position: relative; height: 330px; }
 .dh-dot { position: absolute; left: var(--x); top: var(--y); width: 60px; height: 56px; border-radius: 50%; display: grid; place-items: center; font: 900 19px var(--display); color: #fff; text-decoration: none; background: #46A302; box-shadow: 0 6px 0 #2F7300; transition: transform .2s var(--ease); }
 .dh-dot:hover { transform: translateY(-3px); }

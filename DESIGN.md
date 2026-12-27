@@ -290,6 +290,9 @@ Each of Gardner's eight intelligences has its own world, with every feature in a
 - **Theme:** a mode opens in the theme above until the student picks light or dark. That pick (`xstk.v2.theme`) then holds in all eight modes.
 - **One filled button:** on a mode's home page only «Bắt đầu / Học tiếp» is filled; the buttons in the hero are outlined.
 - **Side column:** from 1280px it is open by itself only on pages where one reads or works on a problem (everywhere in Nội tâm). «Ẩn công cụ / Hiện công cụ» in the mode bar changes it, remembered per page.
+- **Menu:** on a computer the groups after «Công cụ của bạn» are folded, so the menu fits an 800px screen; the group of the current page is open, and what the student opens is remembered. The phone's sheet shows everything. Each tool has an icon of its own.
+- **Page introduction:** on a phone it is one line with «Xem thêm».
+- **Smallest text on screen:** 12px.
 - **Hero:** each mode opens with one scene that shows its way of learning. Thiên nhiên grows a plant with the student's progress, chosen from twelve kinds. Each is one ink-and-watercolour picture (`public/img/cay`) that `public/js/plants.js` cuts into stems, leaves and flowers: they unfold in one unbroken growth, and a stage is that growth held part of the way. With reduced motion the plant stands still.
 
 ## Typography

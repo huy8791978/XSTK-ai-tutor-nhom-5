@@ -49,14 +49,40 @@ function applyNav() {
       ...m.routes.map((r) => navEl.querySelector(`a[data-route="${r}"]`)));
     navEl.querySelectorAll('.nav-g').forEach((g) => { if (!g.nextElementSibling || g.nextElementSibling.matches('.nav-g')) g.remove(); }); // a group left empty
     // The mode's own tools, only while that mode is on.
-    const tools = (TOOLS[m.id] || []).map(([tid, label]) => h('a', { href: `#trang-chu?cong-cu=${tid}`, 'data-tool': tid }, icon(m.icon), h('span.full', {}, label)));
+    const tools = (TOOLS[m.id] || []).map(([tid, label, ic]) => h('a', { href: `#trang-chu?cong-cu=${tid}`, 'data-tool': tid }, icon(ic), h('span.full', {}, label)));
     navEl.querySelector(`a[data-route="${m.routes.at(-1)}"]`)?.after(h('p.nav-g.mi-g', {}, 'Công cụ của bạn'), ...tools);
   }
-  markNav(); paintTabs(current);
+  markNav(); paintTabs(current); foldNav();
 }
+// On a computer the other menu groups are folded, so the menu fits the screen. Open: the group of the current page and
+// those the student opened (remembered). The phone's sheet shows them all.
+const NKEY = 'xstk.nav', phone = matchMedia('(max-width: 860px)');
+const opened = new Set((() => { try { return JSON.parse(localStorage.getItem(NKEY)) || []; } catch { return []; } })());
+function foldNav() {
+  navEl.querySelectorAll('.nav-g:not(.mi-g)').forEach((g) => {
+    const items = [];
+    for (let n = g.nextElementSibling; n && !n.matches('.nav-g'); n = n.nextElementSibling) items.push(n);
+    const id = items[0].dataset.g, fold = !phone.matches && Boolean(getMI());
+    const paint = (on) => { items.forEach((a) => { a.hidden = !on; }); head?.setAttribute('aria-expanded', String(on)); };
+    const head = fold ? h('button.nav-g', { type: 'button', onclick: () => {
+      const on = items[0].hidden;
+      on ? opened.add(id) : opened.delete(id);
+      try { localStorage.setItem(NKEY, JSON.stringify([...opened])); } catch { /* private mode: this visit only */ }
+      paint(on);
+    } }, h('span', {}, g.textContent), icon('down')) : null;
+    if (head) g.replaceWith(head); else if (g.matches('button')) g.replaceWith(h('p.nav-g', {}, g.textContent));
+    paint(!fold || opened.has(id) || items.some((a) => a.dataset.route === (ROUTES[routeKey()] ? routeKey() : 'trang-chu')));
+  });
+}
+phone.addEventListener('change', foldNav);
 const view = document.querySelector('[data-view]');
 const title = document.querySelector('[data-title]');
 const lede = document.querySelector('[data-lede]');
+// Phone: the introduction of a page takes one line; «Xem thêm» opens the rest.
+const ledeMore = document.querySelector('.lede-more');
+const openLede = (on) => { top.classList.toggle('open', on); ledeMore.setAttribute('aria-expanded', String(on)); ledeMore.textContent = on ? 'Thu gọn' : 'Xem thêm'; };
+ledeMore.onclick = () => openLede(!top.classList.contains('open'));
+function paintLede(mod) { lede.textContent = mod.meta.lede; ledeMore.hidden = !mod.meta.lede; openLede(false); }
 const serial = document.querySelector('[data-serial]');
 const top = document.querySelector('.top');
 let turn = 0;
@@ -64,15 +90,17 @@ async function go() {
   // No page in the address (the bare site link): always the home page.
   const key = ROUTES[routeKey()] ? routeKey() : 'trang-chu', mine = ++turn;
   document.querySelectorAll('[data-route]').forEach((a) => (a.dataset.route === key ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  foldNav();
   document.querySelector('.nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   paintTabs(key);
   if (document.activeElement?.closest?.('.nav, .tabs')) document.getElementById('main').focus({ preventScroll: true });
   note.remove();
   if (!pages[key]) {
     // The page you are on stays until the new one is here; a slow network gets a word about it.
-    const slow = setTimeout(() => { note.replaceChildren(loading('Đang mở trang…')); view.before(note); scrollTo({ top: 0 }); }, 300);
+    const slow = setTimeout(() => { if (view.querySelector('.boot')) return; note.replaceChildren(loading('Đang mở trang…')); view.before(note); scrollTo({ top: 0 }); }, 300);
     try { pages[key] = await ROUTES[key](); } catch (e) {
       console.warn('page', key, e);
+      view.querySelector('.boot')?.remove();
       if (mine === turn) { note.replaceChildren(h('div.error', { role: 'alert' }, 'Chưa mở được trang này. Kiểm tra mạng rồi bấm Thử lại; nếu vẫn lỗi, hãy tải lại trang.'), h('div.btn-row', {}, h('button.btn.btn-primary', { type: 'button', onclick: go }, 'Thử lại'))); view.before(note); scrollTo({ top: 0 }); }
       return;
     } finally { clearTimeout(slow); }
@@ -89,7 +117,8 @@ function show(key, mod) {
   document.body.dataset.page = key; // not data-route: that name marks the nav links
   document.querySelector('.profile-btn').hidden = key === 'ho-so';
   top.dataset.g = document.querySelector(`.nav [data-route="${key}"]`)?.dataset.g || ''; // header picture of the menu group (none on home)
-  title.textContent = mod.meta.title; lede.textContent = mod.meta.lede;
+  view.querySelector('.boot')?.remove();
+  title.textContent = mod.meta.title; paintLede(mod);
   document.title = `${tr(mod.meta.title)} · AI Classroom`;
   // Each feature keeps its own pane, hidden while you are elsewhere, so work in progress survives switching.
   // Pages showing shared or freshly computed data are rebuilt on every visit.
@@ -147,7 +176,7 @@ addEventListener('profile-change', () => { const n = load().sessions.length; if 
 // ---- EN/VI switch without reload: everything on screen stays, and is shown in the new language.
 addEventListener('langchange', () => {
   const mod = pages[current];
-  if (mod) { title.textContent = mod.meta.title; lede.textContent = mod.meta.lede; document.title = `${tr(mod.meta.title)} · AI Classroom`; }
+  if (mod) { title.textContent = mod.meta.title; paintLede(mod); document.title = `${tr(mod.meta.title)} · AI Classroom`; }
   // Mode tools in the side column: fixed text knows both languages already.
   for (const el of document.querySelectorAll('.side .rich')) if (el._tr?.[getLang()] != null && el._shown !== getLang()) { rerich(el, el._tr[getLang()]); el._shown = getLang(); }
   translateContent(getLang());

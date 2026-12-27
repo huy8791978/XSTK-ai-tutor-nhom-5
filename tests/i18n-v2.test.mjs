@@ -38,7 +38,7 @@ test('hero texts, menu tool names and page labels translate', () => {
   for (const [, s] of hero.matchAll(/>([^<>]+)</g)) check('hero.js', s);
   for (const [, s] of hero.matchAll(/(?:title|aria-label)="([^"]+)"/g)) check('hero.js', s);
   for (const [, s] of readFileSync(new URL('mi.js', ROOT), 'utf8').matchAll(/"([^"\n]+)"/g)) check('mi.js', s);
-  const page = readFileSync(new URL('../index.html', ROOT), 'utf8');
+  const page = readFileSync(new URL('../index.html', ROOT), 'utf8').replace(/<script>[\s\S]*?<\/script>/g, '');
   for (const [, s] of page.matchAll(/(?:title|aria-label|placeholder)="([^"]+)"/g)) check('index.html', s);
   for (const [, s] of page.matchAll(/>([^<>]+)</g)) check('index.html', s);
   assert.deepEqual(missing, []);

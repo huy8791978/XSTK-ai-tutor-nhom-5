@@ -69,7 +69,7 @@ svg.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-wid
 }
 .rosette { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 .brand { color: #fff; text-decoration: none; font: 800 34px/0.95 var(--display); letter-spacing: .01em; padding: 0 8px; }
-.brand small { display: block; margin-top: 8px; font: 600 11px/1.4 var(--body); letter-spacing: .08em; text-wrap: balance; text-transform: uppercase; color: var(--ultra-dim); }
+.brand small { display: block; margin-top: 8px; font: 600 12px/1.4 var(--body); letter-spacing: .06em; text-wrap: balance; text-transform: uppercase; color: var(--ultra-dim); }
 .nav { margin-top: 32px; display: grid; gap: 2px; }
 .nav a {
   display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: var(--r);
@@ -130,7 +130,7 @@ select { appearance: none; padding-right: 40px; cursor: pointer;
 .panel + .panel { margin-top: 0; }
 .stack { display: grid; gap: 18px; }
 .panel h2 { font: 700 24px/1.1 var(--display); letter-spacing: .01em; }
-.panel h3 { font: 700 18px/1.2 var(--display); letter-spacing: .02em; text-transform: uppercase; color: var(--ultra); margin: 20px 0 8px; }
+.panel :is(h3, .h-small) { font: 700 18px/1.2 var(--display); letter-spacing: .02em; text-transform: uppercase; color: var(--ultra); margin: 20px 0 8px; }
 .muted { color: var(--ink-3); }
 .sticky-col { position: sticky; top: 24px; }
 
@@ -157,7 +157,7 @@ select { appearance: none; padding-right: 40px; cursor: pointer;
 .drop strong { color: var(--ultra); }
 .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .files { display: flex; flex-wrap: wrap; gap: 10px; }
-.file { position: relative; width: 96px; border: 1px solid var(--rule); border-radius: var(--r); overflow: hidden; background: var(--paper); font-size: 11.5px; }
+.file { position: relative; width: 96px; border: 1px solid var(--rule); border-radius: var(--r); overflow: hidden; background: var(--paper); font-size: 12px; }
 .file img { display: block; width: 100%; height: 76px; object-fit: cover; }
 .file .doc { height: 76px; display: grid; place-items: center; color: var(--ultra); }
 .file .doc svg { width: 30px; height: 30px; }
@@ -184,7 +184,7 @@ select { appearance: none; padding-right: 40px; cursor: pointer;
 
 /* Tags */
 .tag { display: inline-flex; align-items: center; gap: 6px; font: 600 12.5px/1.2 var(--body); padding: 4px 9px; border-radius: 6px; background: var(--red-wash); color: var(--red-ink); }
-.tag.topic { background: var(--ultra-wash); color: var(--ultra); }
+.tag.topic { background: var(--ultra-wash); color: color-mix(in srgb, var(--ultra) 72%, var(--ink)); }
 .tag.ok { background: var(--green-wash); color: var(--green-ink); }
 .tag.gold { background: var(--gold-wash); color: var(--gold-ink); }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -301,7 +301,7 @@ body { --keyboard-accent-color: #1B2A8C; --keyboard-toolbar-text-active: #1B2A8C
 .viz { margin-top: 16px; max-width: 640px; }
 .viz svg { width: 100%; height: auto; display: block; overflow: visible; }
 .viz figcaption { margin-top: 6px; font-size: 13.5px; color: var(--ink-3); }
-.viz text { font: 600 11px var(--body); fill: var(--ink-3); }
+.viz text { font: 600 12px var(--body); fill: var(--ink-3); }
 .viz .bar { fill: var(--ultra); transform-box: fill-box; transform-origin: bottom; animation: grow .9s var(--ease) both; }
 .viz .bar.hl { fill: var(--red); }
 @keyframes grow { from { transform: scaleY(0); } }
@@ -347,7 +347,7 @@ body { --keyboard-accent-color: #1B2A8C; --keyboard-toolbar-text-active: #1B2A8C
   .rail .brand, .rail .serial { display: none; }
   .rosette { display: none; }
   .tabs { display: flex; align-items: center; gap: 2px; }
-  .tabs a, .tabs [data-more] { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 4px 0; display: grid; place-content: center; justify-items: center; gap: 4px; border: 0; border-radius: var(--r); background: none; color: var(--ultra-ink); font: 500 11px/1.2 var(--body); letter-spacing: -.02em; white-space: nowrap; text-decoration: none; cursor: pointer; }
+  .tabs a, .tabs [data-more] { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 4px 0; display: grid; place-content: center; justify-items: center; gap: 4px; border: 0; border-radius: var(--r); background: none; color: var(--ultra-ink); font: 500 12px/1.2 var(--body); letter-spacing: -.03em; white-space: nowrap; text-decoration: none; cursor: pointer; }
   .tabs :is([aria-current], [data-on]) { background: var(--paper); color: var(--ultra); font-weight: 600; }
   .tabs [aria-expanded="true"] { background: rgba(255, 255, 255, .14); color: #fff; }
   .tabs :focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
@@ -472,7 +472,7 @@ a.row.thread-row { color: inherit; text-decoration: none; }
 a.row.thread-row:hover strong { color: var(--ultra); text-decoration: underline; text-underline-offset: 3px; }
 a.row.thread-row small { display: inline; }
 .reply { border-left-width: 1px; }
-.chip[aria-pressed="true"] { border-color: var(--ultra); color: var(--ultra); background: var(--ultra-wash); box-shadow: inset 0 0 0 1px var(--ultra); } /* a choice, not an action: only buttons are filled */
+.chip[aria-pressed="true"] { border-color: var(--ultra); color: color-mix(in srgb, var(--ultra) 72%, var(--ink)); background: var(--ultra-wash); box-shadow: inset 0 0 0 1px var(--ultra); } /* a choice, not an action: only buttons are filled */
 
 /* Header: title + actions on one row, the description spans the full width below */
 .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px; }
@@ -700,8 +700,11 @@ kbd.key.val { background: var(--paper); color: var(--ink); border: 1px solid var
 :root { --g-hoc: #2637A8; --g-luyen: #F2B705; --g-hoi: #0E9F6E; --g-theo-doi: #D7263D; }
 
 /* Menu in 4 groups, each with its own colour (on the dark rail: the lighter tints) */
-.nav-g { margin: 14px 12px 4px; font: 700 11px/1.35 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--ultra-dim); }
+.nav-g { margin: 14px 12px 4px; font: 700 12px/1.35 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--ultra-dim); }
 .nav-g:first-child { margin-top: 0; }
+button.nav-g { display: flex; align-items: center; justify-content: space-between; min-height: 40px; margin: 4px 0 0; padding: 0 12px; border: 0; border-radius: var(--r); background: none; text-align: left; cursor: pointer; }
+button.nav-g:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+button.nav-g .ic { width: 16px; height: 16px; transition: transform .2s var(--ease); } button.nav-g[aria-expanded="true"] .ic { transform: rotate(180deg); }
 .nav a { padding-block: 8px; }
 .nav a[data-g="hoc"] .ic { color: #AEB9F2; }
 .nav a[data-g="luyen"] .ic { color: var(--gold); }
@@ -776,7 +779,7 @@ dialog.mi-pick h2 { font: 700 26px/1.15 var(--display); margin: 0 0 6px; }
 .detents li[data-state="current"] { border-color: var(--gold); background: var(--gold-wash); color: var(--ink); }
 .detents li[data-state="current"] b { color: var(--gold-ink); }
 .detents li[data-state="done"]::after, .detents li[data-done]::after { content: "Đã xong"; position: absolute; top: 8px; right: 10px; transform: rotate(-12deg); border: 2px solid var(--green-ink); color: var(--green-ink);
-  font: 800 11px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; padding: 3px 5px; border-radius: 3px; pointer-events: none; animation: stamp .45s var(--ease) both; }
+  font: 800 12px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; padding: 3px 5px; border-radius: 3px; pointer-events: none; animation: stamp .45s var(--ease) both; }
 :root:lang(en) .detents li[data-state="done"]::after, :root:lang(en) .detents li[data-done]::after { content: "Done"; }
 @keyframes stamp { from { transform: rotate(-12deg) scale(1.8); opacity: 0; } }
 @media (max-width: 860px) { .detents li[data-state="done"]::after, .detents li[data-done]::after { top: 6px; right: 6px; } }
@@ -805,7 +808,7 @@ dialog.mi-pick h2 { font: 700 26px/1.15 var(--display); margin: 0 0 6px; }
 
 /* AI answers: the first paragraph shown as the key idea; bold terms like a highlighter */
 .msg.ai > .rich > p:first-child:not(:only-child) { border: 1px solid var(--ultra-dim); background: var(--ultra-wash); padding: 8px 12px; border-radius: var(--r); font-weight: 600; color: var(--ultra-deep); }
-.msg.ai > .rich > p:first-child:not(:only-child)::before { content: "Ý chính"; display: block; font: 700 11px/1.4 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--ultra); }
+.msg.ai > .rich > p:first-child:not(:only-child)::before { content: "Ý chính"; display: block; font: 700 12px/1.4 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--ultra); }
 :root:lang(en) .msg.ai > .rich > p:first-child:not(:only-child)::before { content: "Key idea"; }
 .rich strong { background: linear-gradient(transparent 62%, var(--gold-wash) 62%); border-bottom: 1.5px dotted var(--gold-ink); padding-inline: .14em; margin-inline: -.14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .msg.me .rich strong { background: none; border-bottom: 0; }
@@ -883,7 +886,8 @@ dialog.consent .btn-row { justify-content: flex-end; margin-top: 16px; }
 }
 
 /* On the home page the hero is the title: hide the page title card, keep the header buttons */
-body[data-page="trang-chu"] .top h1, body[data-page="trang-chu"] .top .lede, body[data-page="trang-chu"] .top::after { display: none; }
+body[data-page="trang-chu"] .top h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* read aloud, not shown */
+body[data-page="trang-chu"] .top .lede, body[data-page="trang-chu"] .lede-more, body[data-page="trang-chu"] .top::after { display: none; }
 @media (min-width: 861px) { body[data-page="trang-chu"] .top { background: none; border: 0; padding: 0; margin-bottom: 14px; } }
 /* Logo link to the home page: the rail carries it on a computer; on a phone the rail is a bottom bar, so it sits in the top bar */
 .home-link { display: none; }
@@ -1114,3 +1118,19 @@ dialog.camera::backdrop { background: rgba(var(--shade), .55); }
   .path-head .btn-row { width: 100%; } .path-head .btn, .path-test .btn { width: 100%; }
   body[data-page="trang-chu"] .today { margin-top: 16px; }
 }
+
+/* ---- Until the app has loaded: the page's name (index.html) and this waiting frame, which appears only when it takes a while. */
+.boot { display: grid; gap: 14px; color: var(--ink-3); animation: boot-in .3s .25s both; }
+.boot i { height: 88px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--sheet); } .boot i:first-of-type { height: 160px; }
+@keyframes boot-in { from { opacity: 0; } }
+
+/* Phone: a page's introduction is one line, the rest on demand. */
+.lede-more { display: none; }
+@media (max-width: 860px) {
+  .top .lede { grid-column: 1 / -1; padding-right: 84px; }
+  .top.open .lede-more { align-self: start; margin-top: -5px; }
+  .top:not(.open) .lede { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+  .lede-more { display: block; grid-row: 3; grid-column: 2; justify-self: end; align-self: center; min-height: 44px; margin: -12px 0; padding: 0; border: 0; background: none; color: inherit; font: 600 13px/1 var(--body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+}
+.panel.starters { margin-top: 16px; display: grid; gap: 10px; } .starters .chip { white-space: normal; text-align: left; }
+sub { font-size: .72em; line-height: 0; }

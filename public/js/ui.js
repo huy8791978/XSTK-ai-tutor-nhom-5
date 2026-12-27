@@ -103,6 +103,7 @@ export function toast(msg) {
  */
 export async function run(btn, out, fn, loadingText) {
   const label = btn.textContent;
+  const had = document.activeElement === btn; // pressed, not a list that loads by itself
   btn.disabled = true; btn.setAttribute('aria-busy', 'true');
   out.replaceChildren(loading(loadingText));
   out.scrollIntoView?.({ block: 'nearest', behavior: smooth() });
@@ -117,7 +118,7 @@ export async function run(btn, out, fn, loadingText) {
   }
   btn.disabled = false;
   // Disabling the pressed button dropped keyboard focus on <body>: give it back, the answer is read via aria-live.
-  if (document.activeElement === document.body && btn.isConnected && !btn.closest('[hidden]')) btn.focus({ preventScroll: true });
+  if (had && document.activeElement === document.body && btn.isConnected && !btn.closest('[hidden]')) btn.focus({ preventScroll: true });
 }
 
 function countdown(btn, label, secs) {

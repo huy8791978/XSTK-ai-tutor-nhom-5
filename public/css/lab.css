@@ -29,7 +29,7 @@
 .lab-sum dd { margin: 0; font: 800 28px/1.1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
 .lab-side .lab-more { font-size: 14px; }
 @media (max-width: 960px) { .lab { grid-template-columns: 1fr; min-height: 0; } .lab-stage { height: 340px; } }
-@media (max-width: 480px) { .lab-bars { gap: 4px; } .lab-bars small { font-size: 11px; } .lab-sum { gap: 6px 20px; } }
+@media (max-width: 480px) { .lab-bars { gap: 4px; } .lab-bars small { font-size: 12px; } .lab-sum { gap: 6px 20px; } }
 
 .dh-galton { height: 470px; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; }
 .dh-galton:has(.lab-none) { display: none; }

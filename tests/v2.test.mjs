@@ -215,6 +215,22 @@ test('the first version is kept in v1/ and not served; old /v2/ links lead here'
   assert.doesNotMatch(['index.html', 'manifest.webmanifest', 'sw.js'].map((f) => readFileSync(new URL(f, root), 'utf8')).join(''), /["'/]v2\//);
 });
 
+test('menu tools of a mode have icons of their own, all drawn in index.html', async () => {
+  const { TOOLS } = await import('../public/js/mi.js');
+  const html = readFileSync(new URL('index.html', root), 'utf8');
+  for (const [mode, list] of Object.entries(TOOLS)) {
+    assert.equal(new Set(list.map(([, , ic]) => ic)).size, list.length, mode);
+    for (const [id, , ic] of list) assert.ok(html.includes(`<symbol id="i-${ic}"`), `${id}: ${ic}`);
+  }
+});
+
+test('no screen label is smaller than 12px (print sheets aside)', () => {
+  for (const f of ['css/app.css', 'css/modes.css', 'css/lab.css']) {
+    const css = readFileSync(new URL(f, root), 'utf8').replace(/@media print \{[\s\S]*?\n\}/g, '');
+    assert.deepEqual([...css.matchAll(/font(?:-size)?:[^;}]*?\b(\d+(?:\.\d+)?)px/g)].filter((m) => Number(m[1]) < 12).map((m) => m[0]), [], f);
+  }
+});
+
 test('a wide table inside a tool panel scrolls in its box instead of widening the page on phones', () => {
   const css = readFileSync(new URL('../public/css/modes.css', import.meta.url), 'utf8');
   assert.match(css, /^\.tool \{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\)/m);

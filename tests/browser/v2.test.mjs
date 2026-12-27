@@ -93,6 +93,29 @@ flow('the page keeps its room: tools open where one works, the choice is kept, o
   await until(async () => (await floating()).length === 3, 'the other two come out with it');
 });
 
+flow('the menu fits a computer screen: groups fold, the current one is open, a choice is kept', { store: as('logic') }, async (p) => {
+  await p.open();
+  const menu = () => p.eval(() => { const n = document.querySelector('.nav'); return { fits: n.scrollHeight <= n.clientHeight + 1, open: [...n.querySelectorAll('button.nav-g')].map((b) => b.getAttribute('aria-expanded')).join() }; });
+  assert.deepEqual(await menu(), { fits: true, open: 'false,false,false,false' });
+  await p.go('on-tap');
+  assert.equal((await menu()).open, 'false,false,false,true');
+  await p.click('button.nav-g'); // «Học»
+  await p.go('kiem-dinh');
+  assert.equal((await menu()).open, 'true,false,false,false');
+  assert.equal(await p.eval(() => { location.hash = 'trang-chu'; return document.querySelectorAll('h1').length; }), 1);
+});
+
+flow('phone: the introduction takes one line until asked; the forum offers questions that only fill the form in', { ...PHONE, store: as('logic') }, async (p) => {
+  await p.open('#kiem-dinh');
+  const h = () => p.eval(() => document.querySelector('.lede').getBoundingClientRect().height);
+  const one = await h(); assert.ok(one < 30, `${one}px`);
+  await p.click('.lede-more'); assert.ok(await h() > one);
+  assert.equal(await p.eval(() => document.querySelectorAll('.nav button.nav-g, .nav a[hidden]').length), 0, 'the phone sheet shows every page');
+  await p.go('dien-dan');
+  await p.click('.starters .chip', 'P(A/B) và P(B/A) khác nhau thế nào?');
+  assert.deepEqual(await p.eval(() => [document.querySelector('#f-title').value, document.querySelector('#f-new-topic').value]), ['P(A/B) và P(B/A) khác nhau thế nào?', 'Xác suất có điều kiện & Bayes']);
+}, () => ({ body: { threads: [], topics: ['Xác suất có điều kiện & Bayes'] } }));
+
 flow('lesson check: a failed one lowers the level, unless its question is reported', { store: as('logic', { 'xstk.profile.v1': JSON.stringify({ id: 'XS·1', sessions: [{ serial: 'a', at: 1, score: 10, lesson: 1, feature: 'lesson-check', topic: 'Bài 1', mistakes: [] }] }) }) }, async (p) => {
   await p.open('#lo-trinh');
   const level = () => p.eval(() => document.querySelector('.path .lv').dataset.lv);
@@ -122,7 +145,7 @@ flow('out of AI requests: says so, counts down, saves nothing; the other pages s
   await p.go('bang-tra'); assert.match(await p.text('.top h1'), /Bảng tra/i);
 }, out);
 
-flow('English and back: loaded on demand, no Vietnamese left on screen, work in progress stays', { store: as('van-dong') }, async (p) => {
+flow('English and back: loaded on demand, no Vietnamese left on screen, work in progress stays', { store: as('van-dong', { 'xstk.nav': '["hoc","luyen","hoi","theo-doi"]' }) }, async (p) => {
   const vi = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữự]/i;
   const loaded = () => p.eval(() => performance.getEntriesByType('resource').some((r) => r.name.endsWith('/js/en.js')));
   await p.open('#trac-nghiem');

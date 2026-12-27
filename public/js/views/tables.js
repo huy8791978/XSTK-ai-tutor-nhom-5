@@ -5,6 +5,7 @@ import { tr as t, dec } from '../i18n.js';
 import { densityPlot } from '../viz.js';
 import { laplace, normPdf, zUpper, tUpper, chiUpper, fUpper, tCdf, chi2Cdf, fCdf, tPdf, chi2Pdf, fPdf } from '../statlib.js';
 
+const sub = (s) => s.split(/_(α)/).map((x, i) => (i % 2 ? h('sub', {}, x) : x)); // 't_α(5)' → t with α below the line
 export const meta = { title: 'Bảng tra phân phối', lede: 'Tra hàm Laplace Φ(x), phân vị Student, χ² và Fisher như bảng in cuối giáo trình, nhưng thấy được diện tích trên đồ thị.\nKết quả tính chính xác bằng máy, không dùng AI.' };
 
 export const vn = (x, d = 4) => (Number.isFinite(x) ? dec(+x.toFixed(d)).replace('-', '−') : '—');
@@ -60,13 +61,13 @@ export function render(root) {
       ? [['Φ(x)', 'P{0 ≤ Z ≤ x}', laplace(x)], ['P(Z < x)', `${dec(0.5)} + Φ(x)`, 0.5 + laplace(x)], ['P(Z > x)', `${dec(0.5)} − Φ(x)`, right]]
       : [['P(X < x)', 'Diện tích bên trái', 1 - right], ['P(X > x)', 'Diện tích bên phải (α)', right]];
     board.replaceChildren(
-      h('div.row.top-tier', {}, h('b', {}, mode === 'q' ? D.sym(dfs) : 'x'), h('span', {}, mode === 'q' ? `${t('Phân vị trên mức')} α = ${vn(right)}` : t('Giá trị đã nhập')), h('em', {}, vn(x))),
+      h('div.row.top-tier', {}, h('b', {}, ...(mode === 'q' ? sub(D.sym(dfs)) : ['x'])), h('span', {}, mode === 'q' ? `${t('Phân vị trên mức')} α = ${vn(right)}` : t('Giá trị đã nhập')), h('em', {}, vn(x))),
       ...rows.map(([a, b, v]) => h('div.row', {}, h('b', {}, a), h('span', {}, t(b)), h('em', {}, vn(v)))));
     // The printed table: the row of upper quantiles for this df.
-    table.replaceChildren(h('h3', {}, dist === 'z' ? t('Các phân vị hay dùng') : `${t('Hàng bảng tra')} ${D.sym(dfs).replace('_α', '')}`),
-      h('div.qtable', { role: 'table', 'aria-label': 'Bảng phân vị' },
+    table.replaceChildren(h('h2.h-small', {}, dist === 'z' ? t('Các phân vị hay dùng') : `${t('Hàng bảng tra')} ${D.sym(dfs).replace('_α', '')}`),
+      h('div.qtable', { role: 'table', tabindex: 0, 'aria-label': 'Bảng phân vị' },
         h('div.qt-row', { role: 'row' }, h('span', { role: 'columnheader' }, 'α'), ...ALPHAS.map((a) => h('span', { role: 'columnheader' }, vn(a, 3)))),
-        h('div.qt-row', { role: 'row' }, h('span', { role: 'rowheader' }, D.sym(dfs)), ...ALPHAS.map((a) => h('span', { role: 'cell', 'data-hl': mode === 'q' && Math.abs(a - right) < 1e-9 ? '' : null }, vn(D.q(a, dfs), 3))))),
+        h('div.qt-row', { role: 'row' }, h('span', { role: 'rowheader' }, ...sub(D.sym(dfs))), ...ALPHAS.map((a) => h('span', { role: 'cell', 'data-hl': mode === 'q' && Math.abs(a - right) < 1e-9 ? '' : null }, vn(D.q(a, dfs), 3))))),
       ...(dist === 'z' ? [h('p.muted', { style: 'margin-top:8px' }, t('Giáo trình làm tròn: z₀,₀₅ ≈ 1,65; z₀,₀₂₅ ≈ 1,96; z₀,₀₀₅ ≈ 2,58.'))] : []));
   };
   const show = (msg, bad) => { board.replaceChildren(fieldError(root, msg, bad)); plot.replaceChildren(); table.replaceChildren(); };

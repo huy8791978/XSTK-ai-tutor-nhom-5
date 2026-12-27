@@ -15,7 +15,7 @@ const A = {
   logic: () => `<div class="dh-text"><h2 id="desk-h">Mỗi kết luận đều đi qua từng bước</h2>
     <p>Giả thiết, miền bác bỏ, tiêu chuẩn, kết luận. Bạn thấy rõ mình đang ở bước nào và vì sao.</p>
     <div class="btn-row">${btn('#kiem-dinh', 'Giải bài kiểm định')}${btn('#trang-chu?cong-cu=sandbox', 'Mở hộp cát', true)}</div></div>
-    <div class="dh-proof" aria-label="Ví dụ các bước kiểm định"><div><b>1</b>H₀: μ = 1000 ; H₁: μ &lt; 1000</div><div><b>2</b>W = (−∞ ; −z_α) = (−∞ ; −1,65)</div><div class="on"><b>3</b>Z_qs = (980 − 1000) / (60/√36) = −2</div><div><b>4</b>Z_qs ∈ W ⇒ bác bỏ H₀</div></div>`,
+    <div class="dh-proof" aria-label="Ví dụ các bước kiểm định"><div><b>1</b>H₀: μ = 1000 ; H₁: μ &lt; 1000</div><div><b>2</b><span>W = (−∞ ; −z<sub>α</sub>) = (−∞ ; −1,65)</span></div><div class="on"><b>3</b><span>Z<sub>qs</sub> = (980 − 1000) / (60/√36) = −2</span></div><div><b>4</b><span>Z<sub>qs</sub> ∈ W ⇒ bác bỏ H₀</span></div></div>`,
   'ngon-ngu': () => `<div class="dh-mag"><div class="dh-mast"><span>AI Classroom · Ngôn ngữ</span><span>Bài 1 · Xác suất</span></div>
     <h2 id="desk-h">Hiểu xác suất qua từng câu chữ</h2>
     <div class="dh-cols"><p>Xác suất là tỉ lệ dự đoán về một hiện tượng mà <mark class="dh-hl">chưa biết trước kết quả xảy ra như thế nào</mark>.<span class="dh-ask" aria-hidden="true">Kể chuyện giúp mình</span> Mỗi định nghĩa ở đây được viết thành lời, kèm ví dụ và lí do, để bạn đọc chậm, gạch chân và tự diễn đạt lại.</p></div>
