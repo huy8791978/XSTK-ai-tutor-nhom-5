@@ -435,9 +435,9 @@ body:has(.player.on) .eq i:nth-child(2) { animation-delay: -.3s; } body:has(.pla
 :root[data-mode="van-dong"] .panel { border-width: 2px; }
 :root[data-mode="van-dong"] .top h1, :root[data-mode="van-dong"] .desk-hero h2, :root[data-mode="van-dong"] .tool > h2 { font-weight: 900; }
 .fc-stage { display: grid; justify-items: center; gap: 16px; padding: 10px 0; }
-.fc { position: relative; width: min(420px, 100%); aspect-ratio: 3 / 2; perspective: 1000px; cursor: grab; touch-action: pan-y; user-select: none; transition: transform .26s var(--ease), opacity .26s; }
+.fc { position: relative; display: grid; grid-template: minmax(max-content, 1fr) / minmax(0, 1fr); width: min(420px, 100%); aspect-ratio: 3 / 2; perspective: 1000px; cursor: grab; touch-action: pan-y; user-select: none; transition: transform .26s var(--ease), opacity .26s; }
 .fc.dragging { transition: none; cursor: grabbing; }
-.fc-face { position: absolute; inset: 0; display: grid; place-items: center; padding: 22px; text-align: center; border-radius: 22px; border: 2px solid var(--rule-2); border-bottom-width: 6px; background: var(--sheet); font: 800 21px/1.35 var(--body); backface-visibility: hidden; transition: transform .45s var(--ease); overflow: auto; }
+.fc-face { grid-area: 1 / 1; min-width: 0; display: grid; place-items: center; padding: 22px; text-align: center; border-radius: 22px; border: 2px solid var(--rule-2); border-bottom-width: 6px; background: var(--sheet); font: 800 21px/1.35 var(--body); backface-visibility: hidden; transition: transform .45s var(--ease); overflow: auto; }
 .fc-back { transform: rotateY(180deg); background: var(--ultra-wash); border-color: var(--ultra); font-weight: 700; font-size: 18px; }
 .fc.flipped .fc-front { transform: rotateY(-180deg); }
 .fc.flipped .fc-back { transform: rotateY(0); }
